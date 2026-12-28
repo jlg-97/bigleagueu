@@ -9,8 +9,11 @@ import { query } from './lib/db.js';
 import { buildQuery, getView, POSITIONS } from './lib/stats.js';
 import { allowedTeams } from './lib/nflTeams.js';
 import { assignColors } from './lib/colors.js';
+import { readHash, paramsToFilters, filtersToQuery } from './lib/urlState.js';
+import { SITE_NAME } from './config.js';
 
-const readRoute = () => (window.location.hash.replace('#/', '') || 'stats').split('?')[0];
+const readRoute = () => readHash().route;
+const pageOf = (route) => (route === 'compare' ? 'compare' : 'stats');
 
 const DEFAULTS = {
   stats: { selections: [], side: 'O', pos: 'ALL' },
@@ -22,13 +25,30 @@ export default function App() {
   const [route, setRoute] = useState(readRoute);
   const [meta, setMeta] = useState(null);
   const [lookups, setLookups] = useState(null); // schools, conferences, seasons, colors
-  const [filters, setFilters] = useState({ stats: { ...base, ...DEFAULTS.stats }, compare: { ...base, ...DEFAULTS.compare } });
+  const [filters, setFilters] = useState(() => {
+    const init = { stats: { ...base, ...DEFAULTS.stats }, compare: { ...base, ...DEFAULTS.compare } };
+    const { route: r, params } = readHash();
+    const fromUrl = paramsToFilters(params); // a shared link opens with its filters
+    if (fromUrl && r !== 'about') init[pageOf(r)] = { ...init[pageOf(r)], ...fromUrl };
+    return init;
+  });
+  const [copied, setCopied] = useState(false);
   const [rows, setRows] = useState([]);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const onHash = () => setRoute(readRoute());
+    const onHash = () => {
+      const { route: r, params } = readHash();
+      setRoute(r);
+      const fromUrl = paramsToFilters(params);
+      if (fromUrl && r !== 'about') {
+        setFilters((all) => {
+          const cur = all[pageOf(r)];
+          return filtersToQuery({ ...cur, ...fromUrl }) === filtersToQuery(cur) ? all : { ...all, [pageOf(r)]: { ...base, ...DEFAULTS[pageOf(r)], ...fromUrl } };
+        });
+      }
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -47,9 +67,14 @@ export default function App() {
           schoolColors: Object.fromEntries(schoolRows.map((r) => [r.school, r])),
           seasons,
         });
+        // Fill in the latest season, and drop shared-link selections that don't exist.
+        const schoolSet = new Set(schoolRows.map((r) => r.school));
+        const confSet = new Set(schoolRows.map((r) => r.conference));
+        const valid = (sel) => sel.filter((x) => (x.kind === 'conference' ? confSet.has(x.name) : schoolSet.has(x.name)));
+        const okSeason = (v) => (v === 'career' || seasons.includes(Number(v)) ? v : String(seasons[0]));
         setFilters((f) => ({
-          stats: { ...f.stats, season: f.stats.season ?? String(seasons[0]) },
-          compare: { ...f.compare, season: f.compare.season ?? String(seasons[0]) },
+          stats: { ...f.stats, selections: valid(f.stats.selections), season: okSeason(f.stats.season) },
+          compare: { ...f.compare, selections: valid(f.compare.selections), season: okSeason(f.compare.season) },
         }));
       } catch (e) {
         setError(e.message);
@@ -57,7 +82,7 @@ export default function App() {
     })();
   }, []);
 
-  const page = route === 'compare' ? 'compare' : 'stats';
+  const page = pageOf(route);
   const f = filters[page];
   const set = (patch) => setFilters((all) => ({ ...all, [page]: { ...all[page], ...patch } }));
   const view = getView(f.side, f.pos);
@@ -76,6 +101,26 @@ export default function App() {
     return () => { stale = true; };
   }, [f, lookups, route, page]);
 
+  // Keep the URL in step with the filters (without adding browser history entries).
+  useEffect(() => {
+    if (route === 'about' || !f.season) return;
+    const qs = filtersToQuery(f);
+    const target = `#/${page}${qs ? `?${qs}` : ''}`;
+    if (window.location.hash !== target) window.history.replaceState(null, '', target);
+  }, [f, route, page]);
+
+  const share = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: document.title, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    } catch { /* user closed the share sheet */ }
+  };
+
   const posLabel = POSITIONS[f.side].find((p) => p.v === f.pos)?.label;
   const subtitle = [
     f.side === 'O' ? 'Offense' : 'Defense',
@@ -87,6 +132,9 @@ export default function App() {
     page === 'compare'
       ? f.selections.map((s) => s.name).join(' vs ') || 'Pick schools or conferences to compare'
       : f.selections.map((s) => s.name).join(', ') || 'Every NFL player, by college';
+  useEffect(() => {
+    document.title = route === 'about' ? `About | ${SITE_NAME}` : f.selections.length ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: college football alumni in the NFL`;
+  }, [title, route, f.selections.length]);
   const defaultSort = view.cols.includes(view.cards[0]) ? view.cards[0] : 'games';
 
   return (
@@ -103,7 +151,17 @@ export default function App() {
                 <h1>{title}</h1>
                 <p className="sub">{subtitle}</p>
               </div>
-              {busy && <span className="status">{lookups ? 'Updating…' : 'Loading stats…'}</span>}
+              <div className="head-actions">
+                {busy && <span className="status">{lookups ? 'Updating…' : 'Loading stats…'}</span>}
+                {lookups && (
+                  <button type="button" className="share" onClick={share}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" /><path d="M16 6l-4-4-4 4" /><path d="M12 2v14" />
+                    </svg>
+                    {copied ? 'Link copied' : 'Share'}
+                  </button>
+                )}
+              </div>
             </div>
             {error && <p className="error">Something went wrong: {error}</p>}
             {lookups && (

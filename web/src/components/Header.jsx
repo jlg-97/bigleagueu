@@ -1,6 +1,6 @@
 import { SITE_NAME, KOFI_URL } from '../config.js';
 import { Logo, Wordmark, CoffeeIcon } from './Brand.jsx';
-import { fmtTime } from '../lib/time.js';
+import { fmtTime, fmtShort } from '../lib/time.js';
 
 
 export default function Header({ route, meta }) {
@@ -23,12 +23,12 @@ export default function Header({ route, meta }) {
         </nav>
         <div className="header-right">
           <div className="freshness">
-            <span><strong>Data as of</strong> {fmtTime(meta?.data_as_of)}</span>
-            <span><strong>Last checked</strong> {fmtTime(meta?.last_checked)}</span>
+            <span><strong>Data as of</strong> <span className="long">{fmtTime(meta?.data_as_of)}</span><span className="short">{fmtShort(meta?.data_as_of)}</span></span>
+            <span><strong>Last checked</strong> <span className="long">{fmtTime(meta?.last_checked)}</span><span className="short">{fmtShort(meta?.last_checked)}</span></span>
           </div>
-          <a className="coffee" href={KOFI_URL} target="_blank" rel="noopener noreferrer">
+          <a className="coffee" href={KOFI_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee">
             <CoffeeIcon />
-            Buy me a coffee
+            <span className="coffee-text">Buy me a coffee</span>
           </a>
         </div>
       </div>

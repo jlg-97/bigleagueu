@@ -1,10 +1,26 @@
 # Lets GitHub Actions deploy the site by signing in to AWS with a short-lived token (OIDC).
 # No AWS keys are stored in GitHub.
 
-variable "github_repo" {
-  description = "GitHub repo allowed to deploy (owner/name)"
-  type        = string
-  default     = "jlg-97/bigleagueu"
+variable "github_owner" {
+  type    = string
+  default = "jlg-97"
+}
+
+variable "github_repo_name" {
+  type    = string
+  default = "bigleagueu"
+}
+
+# GitHub's numeric IDs never change, even if a repo is renamed or deleted and its name reused.
+# Look them up with: gh api repos/jlg-97/bigleagueu --jq '.owner.id, .id'
+variable "github_owner_id" {
+  type    = string
+  default = "267272928"
+}
+
+variable "github_repo_id" {
+  type    = string
+  default = "1506016609"
 }
 
 resource "aws_iam_openid_connect_provider" "github" {
@@ -25,10 +41,14 @@ data "aws_iam_policy_document" "github_trust" {
       values   = ["sts.amazonaws.com"]
     }
     # Only workflows running on the main branch of this repo.
+    # Newer repos send the ID-pinned format; the classic one is kept as a fallback.
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/heads/main"]
+      values = [
+        "repo:${var.github_owner}@${var.github_owner_id}/${var.github_repo_name}@${var.github_repo_id}:ref:refs/heads/main",
+        "repo:${var.github_owner}/${var.github_repo_name}:ref:refs/heads/main",
+      ]
     }
   }
 }

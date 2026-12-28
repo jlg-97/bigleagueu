@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import Filters from './components/Filters.jsx';
 import Cards from './components/Cards.jsx';
@@ -121,6 +122,7 @@ export default function App() {
           <a href="#/about">How this works</a>
         </footer>
       </main>
+      <Footer meta={meta} />
     </>
   );
 }

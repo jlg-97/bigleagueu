@@ -8,9 +8,12 @@ DIST=$(terraform -chdir=infra output -raw distribution_id)
 
 (cd web && npm run build)
 
-# Hashed asset files can be cached for a year; everything else should be re-checked.
+# Hashed asset files never change, so browsers can keep them for a year.
 aws s3 sync web/dist/assets "s3://$BUCKET/assets" --delete --cache-control "public, max-age=31536000, immutable"
-aws s3 sync web/dist "s3://$BUCKET" --delete --exclude "assets/*" --cache-control "public, max-age=300"
+# Data files: browsers always re-check; CloudFront keeps a copy for up to 5 minutes.
+aws s3 sync web/dist/data "s3://$BUCKET/data" --delete --cache-control "public, max-age=0, s-maxage=300, must-revalidate"
+# The page itself: re-checked after a minute.
+aws s3 sync web/dist "s3://$BUCKET" --delete --exclude "assets/*" --exclude "data/*" --cache-control "public, max-age=60"
 
 aws cloudfront create-invalidation --distribution-id "$DIST" --paths "/*" --query 'Invalidation.Id' --output text
 echo "Deployed. Live at: $(terraform -chdir=infra output -raw site_url)"

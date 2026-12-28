@@ -34,7 +34,7 @@ export default function App() {
 
   // First load: start the in-browser database and read the lookup lists.
   useEffect(() => {
-    fetch('data/meta.json').then((r) => r.json()).then(setMeta).catch(() => {});
+    fetch('data/meta.json', { cache: 'no-cache' }).then((r) => r.json()).then(setMeta).catch(() => {});
     (async () => {
       try {
         const schoolRows = await query('select school, conference, color, alt_color, search_terms from dim_schools order by nfl_players desc');

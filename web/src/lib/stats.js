@@ -1,0 +1,119 @@
+// What to show for each side of the ball and position, and the SQL that fetches it.
+import { lit } from './sql.js';
+
+export const POSITIONS = {
+  O: [
+    { v: 'ALL', label: 'All offense' },
+    { v: 'QB', label: 'Quarterbacks' },
+    { v: 'RB', label: 'Running backs' },
+    { v: 'WR', label: 'Wide receivers' },
+    { v: 'TE', label: 'Tight ends' },
+    { v: 'OL', label: 'Offensive line' },
+  ],
+  D: [
+    { v: 'ALL', label: 'All defense' },
+    { v: 'DL', label: 'Defensive line' },
+    { v: 'LB', label: 'Linebackers' },
+    { v: 'DB', label: 'Defensive backs' },
+  ],
+};
+
+// Every stat the site can show: SQL to compute it per player, column label, decimals.
+export const STATS = {
+  games: { label: 'GP', sql: 'sum(f.games)' },
+  completions: { label: 'Cmp', sql: 'sum(f.completions)' },
+  pass_attempts: { label: 'Att', sql: 'sum(f.pass_attempts)' },
+  passing_yards: { label: 'Pass Yds', card: 'Passing yards', sql: 'sum(f.passing_yards)' },
+  passing_tds: { label: 'Pass TD', card: 'Passing TDs', sql: 'sum(f.passing_tds)' },
+  interceptions_thrown: { label: 'INT', sql: 'sum(f.interceptions_thrown)' },
+  carries: { label: 'Car', sql: 'sum(f.carries)' },
+  rushing_yards: { label: 'Rush Yds', card: 'Rushing yards', sql: 'sum(f.rushing_yards)' },
+  rushing_tds: { label: 'Rush TD', card: 'Rushing TDs', sql: 'sum(f.rushing_tds)' },
+  targets: { label: 'Tgt', sql: 'sum(f.targets)' },
+  receptions: { label: 'Rec', sql: 'sum(f.receptions)' },
+  receiving_yards: { label: 'Rec Yds', card: 'Receiving yards', sql: 'sum(f.receiving_yards)' },
+  rec_ypg: { label: 'Yds/G', sql: 'sum(f.receiving_yards) / nullif(sum(f.games), 0)', decimals: 1, noTotal: true },
+  receiving_tds: { label: 'Rec TD', card: 'Receiving TDs', sql: 'sum(f.receiving_tds)' },
+  scrimmage_yards: { label: 'Scrim Yds', card: 'Scrimmage yards', sql: 'sum(f.rushing_yards + f.receiving_yards)' },
+  scrimmage_tds: { label: 'Scrim TD', card: 'Scrimmage TDs', sql: 'sum(f.rushing_tds + f.receiving_tds)' },
+  total_tackles: { label: 'Tkl', card: 'Tackles', sql: 'sum(f.total_tackles)' },
+  tackles_for_loss: { label: 'TFL', sql: 'sum(f.tackles_for_loss)' },
+  sacks: { label: 'Sacks', card: 'Sacks', sql: 'sum(f.sacks)', decimals: 1 },
+  qb_hits: { label: 'QB Hits', sql: 'sum(f.qb_hits)' },
+  interceptions: { label: 'INT', card: 'Interceptions', sql: 'sum(f.interceptions)' },
+  passes_defended: { label: 'PD', sql: 'sum(f.passes_defended)' },
+  forced_fumbles: { label: 'FF', sql: 'sum(f.forced_fumbles)' },
+};
+
+const DEF_COLS = ['games', 'total_tackles', 'tackles_for_loss', 'sacks', 'qb_hits', 'interceptions', 'passes_defended', 'forced_fumbles'];
+const REC_COLS = ['games', 'targets', 'receptions', 'receiving_yards', 'rec_ypg', 'receiving_tds'];
+
+// Table columns, head-to-head cards, and the milestone (e.g. 1,000-yard seasons) per view.
+const VIEWS = {
+  'O:ALL': { cols: ['games', 'passing_yards', 'rushing_yards', 'receiving_yards', 'scrimmage_tds'], cards: ['scrimmage_yards', 'scrimmage_tds'], milestone: null },
+  'O:QB': { cols: ['games', 'completions', 'pass_attempts', 'passing_yards', 'passing_tds', 'interceptions_thrown', 'rushing_yards', 'rushing_tds'], cards: ['passing_yards', 'passing_tds'], milestone: { stat: 'passing_yards', min: 4000, label: '4,000-yard' } },
+  'O:RB': { cols: ['games', 'carries', 'rushing_yards', 'rushing_tds', 'receptions', 'receiving_yards', 'receiving_tds'], cards: ['rushing_yards', 'rushing_tds'], milestone: { stat: 'rushing_yards', min: 1000, label: '1,000-yard' } },
+  'O:WR': { cols: REC_COLS, cards: ['receiving_yards', 'receiving_tds'], milestone: { stat: 'receiving_yards', min: 1000, label: '1,000-yard' } },
+  'O:TE': { cols: REC_COLS, cards: ['receiving_yards', 'receiving_tds'], milestone: { stat: 'receiving_yards', min: 1000, label: '1,000-yard' } },
+  'O:OL': { cols: ['games'], cards: ['games', 'pro_bowls'], milestone: null },
+  'D:ALL': { cols: DEF_COLS, cards: ['total_tackles', 'sacks'], milestone: null },
+  'D:DL': { cols: DEF_COLS, cards: ['total_tackles', 'sacks'], milestone: { stat: 'sacks', min: 10, label: '10-sack' } },
+  'D:LB': { cols: DEF_COLS, cards: ['total_tackles', 'sacks'], milestone: { stat: 'total_tackles', min: 100, label: '100-tackle' } },
+  'D:DB': { cols: DEF_COLS, cards: ['total_tackles', 'interceptions'], milestone: { stat: 'interceptions', min: 5, label: '5-interception' } },
+};
+STATS.games.card = 'Games played';
+
+export const getView = (side, pos) => VIEWS[`${side}:${pos}`] || VIEWS[`${side}:ALL`];
+
+// Builds one query that returns a row per (selection, player).
+// selections: [{kind:'school'|'conference', name}], empty = everyone.
+export function buildQuery(f) {
+  const view = getView(f.side, f.pos);
+  const statNames = [...new Set([...view.cols, ...view.cards, ...(view.milestone ? [view.milestone.stat] : [])])].filter((s) => STATS[s]);
+  const statSql = statNames.map((s) => `(${STATS[s].sql})::DOUBLE as ${s}`).join(',\n    ');
+
+  const ms = view.milestone;
+  const milestoneSql = ms
+    ? `count(*) filter (where f.${ms.stat} >= ${ms.min})::INTEGER`
+    : 'null::INTEGER';
+
+  const seasonWhere = f.season === 'career' ? '' : `and f.season = ${Number(f.season)}`;
+
+  const sels = f.selections.length
+    ? `values ${f.selections.map((s, i) => `(${i}, ${lit(s.kind)}, ${lit(s.name)})`).join(', ')}`
+    : `values (-1, 'all', 'all')`;
+
+  const where = [`p.side = ${lit(f.side)}`];
+  if (f.pos !== 'ALL') where.push(`p.position_group = ${lit(f.pos)}`);
+  if (f.status === 'active') where.push('p.is_active');
+  if (f.teams) where.push(`s.team in (${f.teams.map(lit).join(', ')})`);
+
+  return `
+with per_player as (
+  select
+    f.player_id,
+    arg_max(f.team, f.season) as team,
+    ${statSql},
+    ${milestoneSql} as milestones
+  from fct_player_season f
+  where f.season_type = 'REG' ${seasonWhere}
+  group by f.player_id
+),
+selections(idx, kind, name) as (${sels})
+select
+  sel.idx as sel_idx,
+  p.player_id, p.player_name, p.position, p.college, p.college_conference,
+  p.pro_bowls::INTEGER as pro_bowls,
+  s.* exclude (player_id)
+from per_player s
+join dim_players p using (player_id)
+join selections sel on
+     sel.kind = 'all'
+  or (sel.kind = 'school' and p.college = sel.name)
+  or (sel.kind = 'conference' and p.college_conference = sel.name)
+where ${where.join('\n  and ')}
+`;
+}
+
+export const fmt = (v, decimals = 0) =>
+  v == null || Number.isNaN(v) ? '–' : Number(v).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });

@@ -5,10 +5,13 @@ import Filters from './components/Filters.jsx';
 import Cards from './components/Cards.jsx';
 import PlayerTable from './components/PlayerTable.jsx';
 import About from './components/About.jsx';
+import LeaderFilters from './components/LeaderFilters.jsx';
+import Leaderboard from './components/Leaderboard.jsx';
+import { buildLeaderQuery, normalizeLeaders, leaderPos, STAT_NAMES, MIN_PLAYERS } from './lib/leaders.js';
 import { query } from './lib/db.js';
 import { buildQuery, getView, POSITIONS } from './lib/stats.js';
 import { allowedTeams } from './lib/nflTeams.js';
-import { assignColors } from './lib/colors.js';
+import { assignColors, schoolColor, confColor } from './lib/colors.js';
 import { readHash, paramsToFilters, filtersToQuery } from './lib/urlState.js';
 import { SITE_NAME } from './config.js';
 
@@ -20,11 +23,14 @@ const seasonLabel = ({ season, seasonType }) => {
   if (season === 'career') return seasonType === 'ALL' ? 'Career totals' : `Career ${type} totals`;
   return `${season} ${type}`;
 };
-const pageOf = (route) => (route === 'compare' ? 'compare' : 'stats');
+const pageOf = (route) => (route === 'compare' || route === 'leaders' ? route : 'stats');
+// Leaderboard filters always need a real position and a stat that fits it.
+const fix = (page, f) => (page === 'leaders' ? normalizeLeaders(f) : f);
 
 const DEFAULTS = {
   stats: { selections: [], side: 'O', pos: 'ALL' },
   compare: { selections: [{ kind: 'school', name: 'Ohio State' }, { kind: 'school', name: 'LSU' }], side: 'O', pos: 'WR' },
+  leaders: { selections: [], side: 'O', pos: 'WR', stat: 'receiving_yards', measure: 'total', group: 'school', limitConf: 'ALL' },
 };
 const base = { status: 'active', season: null, seasonType: 'ALL', nflConf: 'ALL', division: 'ALL', team: 'ALL' };
 
@@ -33,14 +39,14 @@ export default function App() {
   const [meta, setMeta] = useState(null);
   const [lookups, setLookups] = useState(null); // schools, conferences, seasons, colors
   const [filters, setFilters] = useState(() => {
-    const init = { stats: { ...base, ...DEFAULTS.stats }, compare: { ...base, ...DEFAULTS.compare } };
+    const init = Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k, { ...base, ...DEFAULTS[k] }]));
     const { route: r, params } = readHash();
     const fromUrl = paramsToFilters(params); // a shared link opens with its filters
-    if (fromUrl && r !== 'about') init[pageOf(r)] = { ...init[pageOf(r)], ...fromUrl };
+    if (fromUrl && r !== 'about') init[pageOf(r)] = fix(pageOf(r), { ...init[pageOf(r)], ...fromUrl });
     return init;
   });
   const [copied, setCopied] = useState(false);
-  const [rows, setRows] = useState([]);
+  const [result, setResult] = useState({ page: null, rows: [] }); // rows tagged with the page that asked for them
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(null);
 
@@ -52,7 +58,9 @@ export default function App() {
       if (fromUrl && r !== 'about') {
         setFilters((all) => {
           const cur = all[pageOf(r)];
-          return filtersToQuery({ ...cur, ...fromUrl }) === filtersToQuery(cur) ? all : { ...all, [pageOf(r)]: { ...base, ...DEFAULTS[pageOf(r)], ...fromUrl } };
+          return filtersToQuery({ ...cur, ...fromUrl }) === filtersToQuery(cur)
+            ? all
+            : { ...all, [pageOf(r)]: fix(pageOf(r), { ...base, ...DEFAULTS[pageOf(r)], ...fromUrl }) };
         });
       }
     };
@@ -79,10 +87,13 @@ export default function App() {
         const confSet = new Set(schoolRows.map((r) => r.conference));
         const valid = (sel) => sel.filter((x) => (x.kind === 'conference' ? confSet.has(x.name) : schoolSet.has(x.name)));
         const okSeason = (v) => (v === 'career' || seasons.includes(Number(v)) ? v : String(seasons[0]));
-        setFilters((f) => ({
-          stats: { ...f.stats, selections: valid(f.stats.selections), season: okSeason(f.stats.season) },
-          compare: { ...f.compare, selections: valid(f.compare.selections), season: okSeason(f.compare.season) },
-        }));
+        const confs = new Set([...confSet].filter((c) => c && c !== 'Other'));
+        setFilters((all) => Object.fromEntries(Object.entries(all).map(([k, v]) => [k, {
+          ...v,
+          selections: valid(v.selections),
+          season: okSeason(v.season),
+          ...(k === 'leaders' && v.limitConf !== 'ALL' && !confs.has(v.limitConf) ? { limitConf: 'ALL' } : {}),
+        }])));
       } catch (e) {
         setError(e.message);
       }
@@ -91,18 +102,20 @@ export default function App() {
 
   const page = pageOf(route);
   const f = filters[page];
-  const set = (patch) => setFilters((all) => ({ ...all, [page]: { ...all[page], ...patch } }));
+  const set = (patch) => setFilters((all) => ({ ...all, [page]: fix(page, { ...all[page], ...patch }) }));
+  const rows = result.page === page ? result.rows : [];
   const view = getView(f.side, f.pos);
   const colors = useMemo(() => (lookups ? assignColors(f.selections, lookups.schoolColors) : []), [f.selections, lookups]);
 
   // Re-run the query whenever a filter changes.
   useEffect(() => {
     if (!lookups || !f.season || route === 'about') return;
-    if (page === 'compare' && f.selections.length === 0) { setRows([]); return; }
+    if (page === 'compare' && f.selections.length === 0) { setResult({ page, rows: [] }); return; }
     let stale = false;
     setBusy(true);
-    query(buildQuery({ ...f, teams: allowedTeams(f) }))
-      .then((r) => { if (!stale) { setRows(r); setError(null); } })
+    const build = page === 'leaders' ? buildLeaderQuery : buildQuery;
+    query(build({ ...f, teams: allowedTeams(f) }))
+      .then((r) => { if (!stale) { setResult({ page, rows: r }); setError(null); } })
       .catch((e) => !stale && setError(e.message))
       .finally(() => !stale && setBusy(false));
     return () => { stale = true; };
@@ -130,19 +143,50 @@ export default function App() {
   };
 
   const posLabel = POSITIONS[f.side].find((p) => p.v === f.pos)?.label;
-  const subtitle = [
+  const nflScope = f.team !== 'ALL' ? `On the ${f.team}` : f.division !== 'ALL' ? `${f.division} teams` : f.nflConf !== 'ALL' ? `${f.nflConf} teams` : null;
+  const leaderSubtitle = page === 'leaders' && [
+    f.measure === 'players'
+      ? `Ranked by number of ${posLabel.toLowerCase()}`
+      : f.measure === 'avg'
+        ? `Ranked by ${STAT_NAMES[f.stat].toLowerCase()} per player (min. ${MIN_PLAYERS})`
+        : `Ranked by total ${STAT_NAMES[f.stat].toLowerCase()}`,
+    f.status === 'active' ? 'Active players' : 'All-time',
+    seasonLabel(f),
+    f.group === 'school' && f.limitConf !== 'ALL' ? `${f.limitConf} schools only` : null,
+    nflScope,
+  ].filter(Boolean).join(' · ');
+  const subtitle = leaderSubtitle || [
     f.side === 'O' ? 'Offense' : 'Defense',
     posLabel,
     f.status === 'active' ? 'Active players' : 'All-time',
     seasonLabel(f),
   ].filter(Boolean).join(' · ');
   const title =
-    page === 'compare'
+    page === 'leaders'
+      ? f.group === 'conference' ? `Which conference is ${leaderPos(f.pos).u}?` : `Who is ${leaderPos(f.pos).u}?`
+      : page === 'compare'
       ? f.selections.map((s) => s.name).join(' vs ') || 'Pick schools or conferences to compare'
       : f.selections.map((s) => s.name).join(', ') || 'Every NFL player, by college';
   useEffect(() => {
-    document.title = route === 'about' ? `About | ${SITE_NAME}` : f.selections.length ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: College Football Alumni in the NFL`;
-  }, [title, route, f.selections.length]);
+    document.title = route === 'about'
+      ? `About | ${SITE_NAME}`
+      : page === 'leaders' || f.selections.length ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: College Football Alumni in the NFL`;
+  }, [title, route, page, f.selections.length]);
+
+  // Leaderboard row -> open that school or conference in Compare with the same filters.
+  const pickLeader = (name) => {
+    setFilters((all) => ({
+      ...all,
+      compare: {
+        ...all.compare,
+        selections: [{ kind: f.group === 'conference' ? 'conference' : 'school', name }],
+        side: f.side, pos: f.pos, status: f.status, season: f.season, seasonType: f.seasonType,
+        nflConf: f.nflConf, division: f.division, team: f.team,
+      },
+    }));
+    window.location.hash = '#/compare';
+  };
+  const leaderColor = (r, i) => (f.group === 'conference' ? confColor(i) : schoolColor(lookups?.schoolColors[r.name]));
   const defaultSort = view.cols.includes(view.cards[0]) ? view.cards[0] : 'games';
 
   return (
@@ -155,7 +199,7 @@ export default function App() {
           <>
             <div className="page-head">
               <div>
-                <span className="lbl">{page === 'compare' ? 'Compare' : 'Stats'}</span>
+                <span className="lbl">{{ compare: 'Compare', leaders: 'Leaderboard' }[page] || 'Stats'}</span>
                 <h1>{title}</h1>
                 <p className="sub">{subtitle}</p>
               </div>
@@ -172,13 +216,19 @@ export default function App() {
               </div>
             </div>
             {error && <p className="error">Something went wrong: {error}</p>}
-            {lookups && (
+            {lookups && page === 'leaders' && (
+              <LeaderFilters f={f} set={set} conferences={lookups.conferences} seasons={lookups.seasons} />
+            )}
+            {lookups && page === 'leaders' && result.page === 'leaders' && (
+              <Leaderboard rows={rows} f={f} colorFor={leaderColor} onPick={pickLeader} />
+            )}
+            {lookups && page !== 'leaders' && (
               <Filters f={f} set={set} colors={colors} schools={lookups.schools} conferences={lookups.conferences} seasons={lookups.seasons} />
             )}
             {page === 'compare' && f.selections.length > 0 && rows.length > 0 && (
               <Cards rows={rows} selections={f.selections} colors={colors} view={view} status={f.status} />
             )}
-            {(page === 'stats' || f.selections.length > 0) && lookups && (
+            {(page === 'stats' || (page === 'compare' && f.selections.length > 0)) && lookups && (
               <PlayerTable rows={rows} view={view} colors={colors} defaultSort={defaultSort}
                 emptyText={f.seasonType === 'POST' && f.season === String(lookups.seasons[0])
                   ? `No ${f.season} playoff games yet. Try ${lookups.seasons[1]} or Career.`

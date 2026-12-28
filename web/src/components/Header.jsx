@@ -19,6 +19,7 @@ export default function Header({ route, meta }) {
         <nav aria-label="Main" className="nav">
           {link('stats', 'Stats')}
           {link('compare', 'Compare')}
+          {link('leaders', 'Leaderboard')}
           {link('about', 'About / FAQ')}
         </nav>
         <div className="header-right">

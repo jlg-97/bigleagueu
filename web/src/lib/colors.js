@@ -58,3 +58,11 @@ export function assignColors(selections, schoolColors) {
     return pick;
   });
 }
+
+// A school's own color (darkened if needed to read on white), for leaderboard rows.
+export function schoolColor(info) {
+  const c = info && [info.color, info.alt_color].find(valid);
+  return c ? readable(c) : '#1d3557';
+}
+// Conferences have no official colors here, so use the neutral palette in rank order.
+export const confColor = (i) => FALLBACK[i % FALLBACK.length];

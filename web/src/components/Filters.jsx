@@ -2,7 +2,7 @@ import Picker from './Picker.jsx';
 import { POSITIONS, SEASON_TYPES } from '../lib/stats.js';
 import { NFL_TEAMS, DIVISIONS } from '../lib/nflTeams.js';
 
-function Segmented({ label, options, value, onChange }) {
+export function Segmented({ label, options, value, onChange }) {
   return (
     <div className="field">
       <span className="lbl">{label}</span>
@@ -17,7 +17,7 @@ function Segmented({ label, options, value, onChange }) {
   );
 }
 
-function Select({ id, label, value, onChange, options }) {
+export function Select({ id, label, value, onChange, options }) {
   return (
     <div className="field sel">
       <label className="lbl" htmlFor={id}>{label}</label>

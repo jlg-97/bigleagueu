@@ -79,6 +79,23 @@ STATS.games.card = 'Games played';
 
 export const getView = (side, pos) => VIEWS[`${side}:${pos}`] || VIEWS[`${side}:ALL`];
 
+// One row per player and season for the chosen season(s) and games (regular season, playoffs or both),
+// so milestones like 1,000-yard seasons count only the games chosen.
+export function bySeasonSql(f) {
+  const conds = [];
+  if (f.season !== 'career') conds.push(`season = ${Number(f.season)}`);
+  if (f.seasonType === 'REG' || f.seasonType === 'POST') conds.push(`season_type = ${lit(f.seasonType)}`);
+  return `
+  select
+    player_id,
+    season,
+    arg_max(team, season_type = 'POST') as team,
+    ${BASE_COLS.map((c) => `sum(${c}) as ${c}`).join(', ')}
+  from fct_player_season
+  ${conds.length ? `where ${conds.join(' and ')}` : ''}
+  group by player_id, season`;
+}
+
 // Builds one query that returns a row per (selection, player).
 // selections: [{kind:'school'|'conference', name}], empty = everyone.
 export function buildQuery(f) {
@@ -91,11 +108,6 @@ export function buildQuery(f) {
     ? `count(*) filter (where f.${ms.stat} >= ${ms.min})::INTEGER`
     : 'null::INTEGER';
 
-  const conds = [];
-  if (f.season !== 'career') conds.push(`season = ${Number(f.season)}`);
-  if (f.seasonType === 'REG' || f.seasonType === 'POST') conds.push(`season_type = ${lit(f.seasonType)}`);
-  const seasonWhere = conds.length ? `where ${conds.join(' and ')}` : '';
-
   const sels = f.selections.length
     ? `values ${f.selections.map((s, i) => `(${i}, ${lit(s.kind)}, ${lit(s.name)})`).join(', ')}`
     : `values (-1, 'all', 'all')`;
@@ -106,18 +118,7 @@ export function buildQuery(f) {
   if (f.teams) where.push(`s.team in (${f.teams.map(lit).join(', ')})`);
 
   return `
-with by_season as (
-  -- regular season and playoff rows combined (or not) into one row per player and season,
-  -- so milestones like 1,000-yard seasons count the games chosen
-  select
-    player_id,
-    season,
-    arg_max(team, season_type = 'POST') as team,
-    ${BASE_COLS.map((c) => `sum(${c}) as ${c}`).join(', ')}
-  from fct_player_season
-  ${seasonWhere}
-  group by player_id, season
-),
+with by_season as (${bySeasonSql(f)}),
 per_player as (
   select
     f.player_id,

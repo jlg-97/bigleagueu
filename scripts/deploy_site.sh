@@ -3,8 +3,9 @@
 # Run from the repo root: ./scripts/deploy_site.sh
 set -euo pipefail
 
-BUCKET=$(terraform -chdir=infra output -raw site_bucket)
-DIST=$(terraform -chdir=infra output -raw distribution_id)
+# GitHub Actions passes these in; on your Mac they come from Terraform.
+BUCKET=${SITE_BUCKET:-$(terraform -chdir=infra output -raw site_bucket)}
+DIST=${DISTRIBUTION_ID:-$(terraform -chdir=infra output -raw distribution_id)}
 
 (cd web && npm run build)
 
@@ -16,4 +17,4 @@ aws s3 sync web/dist/data "s3://$BUCKET/data" --delete --cache-control "public, 
 aws s3 sync web/dist "s3://$BUCKET" --delete --exclude "assets/*" --exclude "data/*" --cache-control "public, max-age=60"
 
 aws cloudfront create-invalidation --distribution-id "$DIST" --paths "/*" --query 'Invalidation.Id' --output text
-echo "Deployed. Live at: $(terraform -chdir=infra output -raw site_url)"
+echo "Deployed. Live at: ${SITE_URL:-$(terraform -chdir=infra output -raw site_url)}"

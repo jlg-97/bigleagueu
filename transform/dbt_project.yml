@@ -24,12 +24,16 @@ seeds:
         name: varchar
         school: varchar
 
-# After every build, write data/site/meta.json for the site's "Data as of" line.
+# After every build, write data/site/meta.json: "Data as of" (nflverse stats publish time),
+# "Last checked", and each source's publish time (used to skip rebuilds when nothing changed).
 on-run-end:
   - >-
     COPY (
       select
-        (select pulled_at from read_json('../data/raw/nflverse/manifest.json', columns = {pulled_at: 'VARCHAR'})) as data_as_of,
-        strftime(timezone('UTC', now()), '%Y-%m-%dT%H:%M:%SZ')                       as last_checked,
-        (select max(season) from read_parquet('../data/site/fct_player_season.parquet')) as current_season
+        coalesce(m.stats_updated_at, m.pulled_at)                                        as data_as_of,
+        strftime(timezone('UTC', now()), '%Y-%m-%dT%H:%M:%SZ')                           as last_checked,
+        (select max(season) from read_parquet('../data/site/fct_player_season.parquet')) as current_season,
+        m.sources                                                                        as sources
+      from read_json('../data/raw/nflverse/manifest.json',
+                     columns = {pulled_at: 'VARCHAR', stats_updated_at: 'VARCHAR', sources: 'JSON'}) m
     ) TO '../data/site/meta.json' (FORMAT JSON)

@@ -1,0 +1,112 @@
+name: Refresh data and deploy
+
+# Scheduled runs check nflverse and rebuild only when it has posted new data.
+# Pushes to main always rebuild and deploy. All times below are UTC.
+on:
+  schedule:
+    - cron: "23 10 * * *"           # nightly, 2:23am Pacific
+    - cron: "7,37 17-23 * * 0"      # Sunday games (afternoon Pacific)
+    - cron: "7,37 0-7 * * 1"        # Sunday night games
+    - cron: "7,37 1-7 * * 2"        # Monday night
+    - cron: "7,37 1-7 * * 5"        # Thursday night
+    - cron: "7,37 17-23 * * 6"      # Saturday games (late season, playoffs)
+    - cron: "7,37 0-6 * * 0"        # Saturday night games
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if nflverse has no new data
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "transform/**"
+      - "ingest/**"
+      - "scripts/**"
+      - "requirements.txt"
+      - ".github/workflows/refresh.yml"
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+permissions:
+  id-token: write   # lets GitHub sign in to AWS without stored keys (OIDC)
+  contents: read
+  actions: write    # keepalive step below
+
+env:
+  AWS_REGION: us-west-2
+  SITE_URL: https://bigleagueu.com
+  SITE_BUCKET: ${{ vars.SITE_BUCKET }}
+  DISTRIBUTION_ID: ${{ vars.DISTRIBUTION_ID }}
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Check nflverse for new data
+        id: check
+        env:
+          FORCE: ${{ github.event_name == 'push' || inputs.force == true }}
+        run: |
+          mkdir -p data
+          aws s3 cp "s3://$SITE_BUCKET/data/meta.json" data/live_meta.json --only-show-errors || echo '{}' > data/live_meta.json
+          python3 ingest/check_fresh.py data/live_meta.json
+
+      - name: Update "Last checked" only
+        if: steps.check.outputs.changed != 'true'
+        run: ./scripts/touch_last_checked.sh
+
+      - uses: actions/setup-python@v5
+        if: steps.check.outputs.changed == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python packages
+        if: steps.check.outputs.changed == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Pull data
+        if: steps.check.outputs.changed == 'true'
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+        run: |
+          python ingest/pull_nflverse.py
+          python ingest/pull_cfbd.py
+
+      - name: Build and test with dbt
+        if: steps.check.outputs.changed == 'true'
+        working-directory: transform
+        run: dbt build --profiles-dir .
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.changed == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Deploy site
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          (cd web && npm ci)
+          ./scripts/deploy_site.sh
+
+      # GitHub pauses schedules after 60 days without repo activity (the off-season).
+      # Re-enabling the workflow nightly resets that clock.
+      - name: Keep schedule alive
+        if: github.event.schedule == '23 10 * * *'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/refresh.yml/enable"

@@ -7,5 +7,9 @@ output "distribution_id" {
 }
 
 output "site_url" {
+  value = "https://${var.domain_name}"
+}
+
+output "cloudfront_url" {
   value = "https://${aws_cloudfront_distribution.site.domain_name}"
 }

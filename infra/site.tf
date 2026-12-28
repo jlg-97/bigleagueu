@@ -73,7 +73,9 @@ resource "aws_cloudfront_distribution" "site" {
   comment             = "${var.project} website"
   default_root_object = "index.html"
   price_class         = "PriceClass_100" # US, Canada, Europe edge locations: the cheapest tier
+  aliases             = [var.domain_name, "www.${var.domain_name}"]
   http_version        = "http2and3"
+  is_ipv6_enabled     = true
 
   origin {
     origin_id                = "site-bucket"
@@ -88,6 +90,11 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods         = ["GET", "HEAD"]
     compress               = true
     cache_policy_id        = data.aws_cloudfront_cache_policy.optimized.id
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.www_redirect.arn
+    }
   }
 
   ordered_cache_behavior {
@@ -106,8 +113,9 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
 
-  # Free *.cloudfront.net certificate for now; a custom domain gets added later.
   viewer_certificate {
-    cloudfront_default_certificate = true
+    acm_certificate_arn      = aws_acm_certificate_validation.site.certificate_arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
   }
 }

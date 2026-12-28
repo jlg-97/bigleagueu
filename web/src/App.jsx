@@ -112,7 +112,8 @@ export default function App() {
   const share = async () => {
     const url = window.location.href;
     try {
-      if (navigator.share) await navigator.share({ title: document.title, url });
+      // The message says what's being compared, e.g. "Big Ten vs SEC: Offense · Tight ends · Active players".
+      if (navigator.share) await navigator.share({ title: document.title, text: `${title}: ${subtitle}`, url });
       else {
         await navigator.clipboard.writeText(url);
         setCopied(true);

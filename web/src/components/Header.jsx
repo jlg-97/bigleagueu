@@ -17,7 +17,16 @@ export default function Header({ route, meta }) {
   return (
     <header className="site-header">
       <div className="wrap header-row">
-        <a href="#/stats" className="brand">{SITE_NAME}</a>
+        <a href="#/stats" className="brand" aria-label={SITE_NAME}>
+          <svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true">
+            <rect x="18" y="22" width="10" height="58" rx="2" fill="#1d3557" />
+            <rect x="32" y="50" width="10" height="30" rx="2" fill="#1d3557" />
+            <rect x="46" y="58" width="10" height="22" rx="2" fill="#1d3557" />
+            <rect x="60" y="50" width="10" height="30" rx="2" fill="#1d3557" />
+            <rect x="74" y="12" width="10" height="68" rx="2" fill="#BB0000" />
+          </svg>
+          <span>{SITE_NAME.replace(/ U$/, '')} <span className="u">U</span></span>
+        </a>
         <nav aria-label="Main" className="nav">
           {link('stats', 'Stats')}
           {link('compare', 'Compare')}

@@ -39,6 +39,12 @@ export default function About() {
         left before USC joined the Big Ten in 2024.
       </p>
 
+      <h2>Do the stats include the playoffs?</h2>
+      <p>
+        By default, yes: <strong>Full season</strong> combines the regular season and playoffs. Use the{' '}
+        <strong>Games</strong> filter to see only the regular season or only the playoffs.
+      </p>
+
       <h2>What counts as active?</h2>
       <p>A player who has recorded a stat in the current NFL season.</p>
 

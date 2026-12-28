@@ -1,5 +1,5 @@
 import Picker from './Picker.jsx';
-import { POSITIONS } from '../lib/stats.js';
+import { POSITIONS, SEASON_TYPES } from '../lib/stats.js';
 import { NFL_TEAMS, DIVISIONS } from '../lib/nflTeams.js';
 
 function Segmented({ label, options, value, onChange }) {
@@ -47,6 +47,8 @@ export default function Filters({ f, set, colors, schools, conferences, seasons 
           options={POSITIONS[f.side].map((p) => [p.v, p.label])} />
         <Select id="season" label="Season" value={f.season} onChange={(season) => set({ season })}
           options={[...seasons.map((s) => [String(s), String(s)]), ['career', 'Career (all seasons)']]} />
+        <Select id="seasontype" label="Games" value={f.seasonType} onChange={(seasonType) => set({ seasonType })}
+          options={SEASON_TYPES.map((t) => [t.v, t.label])} />
         <Select id="nflconf" label="NFL conference" value={f.nflConf} onChange={(nflConf) => set({ nflConf, division: 'ALL', team: 'ALL' })}
           options={[['ALL', 'All'], ['AFC', 'AFC'], ['NFC', 'NFC']]} />
         <Select id="division" label="NFL division" value={f.division} onChange={(division) => set({ division, team: 'ALL' })}

@@ -9,7 +9,7 @@ const TEXT_COLS = [
   { key: 'team', label: 'NFL team' },
 ];
 
-export default function PlayerTable({ rows, view, colors, defaultSort }) {
+export default function PlayerTable({ rows, view, colors, defaultSort, emptyText = 'No players match these filters.' }) {
   const [sort, setSort] = useState({ key: defaultSort, dir: 'desc' });
   const [shown, setShown] = useState(PAGE);
   useEffect(() => { setSort({ key: defaultSort, dir: 'desc' }); }, [defaultSort]);
@@ -77,7 +77,7 @@ export default function PlayerTable({ rows, view, colors, defaultSort }) {
           Show {Math.min(PAGE, players.length - shown)} more
         </button>
       )}
-      {players.length === 0 && <p className="empty">No players match these filters.</p>}
+      {players.length === 0 && <p className="empty">{emptyText}</p>}
     </section>
   );
 }

@@ -45,6 +45,20 @@ export const STATS = {
   forced_fumbles: { label: 'FF', sql: 'sum(f.forced_fumbles)' },
 };
 
+// Raw columns in fct_player_season that the stats above are built from.
+const BASE_COLS = [
+  'games', 'completions', 'pass_attempts', 'passing_yards', 'passing_tds', 'interceptions_thrown',
+  'carries', 'rushing_yards', 'rushing_tds', 'targets', 'receptions', 'receiving_yards', 'receiving_tds',
+  'total_tackles', 'tackles_for_loss', 'sacks', 'qb_hits', 'interceptions', 'passes_defended', 'forced_fumbles',
+];
+
+// Which games count: full season (regular season + playoffs), regular season only, or playoffs only.
+export const SEASON_TYPES = [
+  { v: 'ALL', label: 'Full season' },
+  { v: 'REG', label: 'Regular season' },
+  { v: 'POST', label: 'Playoffs' },
+];
+
 const DEF_COLS = ['games', 'total_tackles', 'tackles_for_loss', 'sacks', 'qb_hits', 'interceptions', 'passes_defended', 'forced_fumbles'];
 const REC_COLS = ['games', 'targets', 'receptions', 'receiving_yards', 'rec_ypg', 'receiving_tds'];
 
@@ -77,7 +91,10 @@ export function buildQuery(f) {
     ? `count(*) filter (where f.${ms.stat} >= ${ms.min})::INTEGER`
     : 'null::INTEGER';
 
-  const seasonWhere = f.season === 'career' ? '' : `and f.season = ${Number(f.season)}`;
+  const conds = [];
+  if (f.season !== 'career') conds.push(`season = ${Number(f.season)}`);
+  if (f.seasonType === 'REG' || f.seasonType === 'POST') conds.push(`season_type = ${lit(f.seasonType)}`);
+  const seasonWhere = conds.length ? `where ${conds.join(' and ')}` : '';
 
   const sels = f.selections.length
     ? `values ${f.selections.map((s, i) => `(${i}, ${lit(s.kind)}, ${lit(s.name)})`).join(', ')}`
@@ -89,14 +106,25 @@ export function buildQuery(f) {
   if (f.teams) where.push(`s.team in (${f.teams.map(lit).join(', ')})`);
 
   return `
-with per_player as (
+with by_season as (
+  -- regular season and playoff rows combined (or not) into one row per player and season,
+  -- so milestones like 1,000-yard seasons count the games chosen
+  select
+    player_id,
+    season,
+    arg_max(team, season_type = 'POST') as team,
+    ${BASE_COLS.map((c) => `sum(${c}) as ${c}`).join(', ')}
+  from fct_player_season
+  ${seasonWhere}
+  group by player_id, season
+),
+per_player as (
   select
     f.player_id,
     arg_max(f.team, f.season) as team,
     ${statSql},
     ${milestoneSql} as milestones
-  from fct_player_season f
-  where f.season_type = 'REG' ${seasonWhere}
+  from by_season f
   group by f.player_id
 ),
 selections(idx, kind, name) as (${sels})

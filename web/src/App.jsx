@@ -13,13 +13,20 @@ import { readHash, paramsToFilters, filtersToQuery } from './lib/urlState.js';
 import { SITE_NAME } from './config.js';
 
 const readRoute = () => readHash().route;
+// "2026 full season", "2026 playoffs", "Career regular season totals"...
+const seasonLabel = ({ season, seasonType }) => {
+  if (!season) return null;
+  const type = { ALL: 'full season', REG: 'regular season', POST: 'playoffs' }[seasonType] || 'full season';
+  if (season === 'career') return seasonType === 'ALL' ? 'Career totals' : `Career ${type} totals`;
+  return `${season} ${type}`;
+};
 const pageOf = (route) => (route === 'compare' ? 'compare' : 'stats');
 
 const DEFAULTS = {
   stats: { selections: [], side: 'O', pos: 'ALL' },
   compare: { selections: [{ kind: 'school', name: 'Ohio State' }, { kind: 'school', name: 'LSU' }], side: 'O', pos: 'WR' },
 };
-const base = { status: 'active', season: null, nflConf: 'ALL', division: 'ALL', team: 'ALL' };
+const base = { status: 'active', season: null, seasonType: 'ALL', nflConf: 'ALL', division: 'ALL', team: 'ALL' };
 
 export default function App() {
   const [route, setRoute] = useState(readRoute);
@@ -127,7 +134,7 @@ export default function App() {
     f.side === 'O' ? 'Offense' : 'Defense',
     posLabel,
     f.status === 'active' ? 'Active players' : 'All-time',
-    f.season === 'career' ? 'Career totals' : f.season ? `${f.season} regular season` : null,
+    seasonLabel(f),
   ].filter(Boolean).join(' · ');
   const title =
     page === 'compare'
@@ -172,7 +179,10 @@ export default function App() {
               <Cards rows={rows} selections={f.selections} colors={colors} view={view} status={f.status} />
             )}
             {(page === 'stats' || f.selections.length > 0) && lookups && (
-              <PlayerTable rows={rows} view={view} colors={colors} defaultSort={defaultSort} />
+              <PlayerTable rows={rows} view={view} colors={colors} defaultSort={defaultSort}
+                emptyText={f.seasonType === 'POST' && f.season === String(lookups.seasons[0])
+                  ? `No ${f.season} playoff games yet. Try ${lookups.seasons[1]} or Career.`
+                  : undefined} />
             )}
           </>
         )}

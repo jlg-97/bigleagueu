@@ -1,10 +1,10 @@
 // Filters live in the URL so a comparison can be shared as a link, e.g.
-// #/compare?s=Ohio+State&s=LSU&pos=WR&season=career   (conferences use s=conf:SEC)
+// #/compare?s=Ohio+State&s=LSU&pos=WR&season=career&games=POST   (conferences use s=conf:SEC)
 import { MAX_SELECTIONS } from '../config.js';
 import { POSITIONS } from './stats.js';
 
 // filter key -> short URL name
-const KEYS = { side: 'side', pos: 'pos', status: 'status', season: 'season', nflConf: 'conf', division: 'div', team: 'team' };
+const KEYS = { side: 'side', pos: 'pos', status: 'status', season: 'season', seasonType: 'games', nflConf: 'conf', division: 'div', team: 'team' };
 
 export function readHash() {
   const [path, qs = ''] = window.location.hash.replace(/^#\/?/, '').split('?');
@@ -26,6 +26,7 @@ export function paramsToFilters(params) {
   const side = patch.side ?? 'O';
   if (patch.pos && !POSITIONS[side].some((p) => p.v === patch.pos)) patch.pos = 'ALL';
   if (patch.status && !['active', 'all'].includes(patch.status)) delete patch.status;
+  if (patch.seasonType && !['REG', 'POST'].includes(patch.seasonType)) delete patch.seasonType;
   return patch;
 }
 

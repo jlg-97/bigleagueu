@@ -16,10 +16,15 @@ export default function About() {
       </p>
 
       <h2>How often is it updated?</h2>
+      <p>The site checks for new stats on this schedule (Pacific time):</p>
+      <ul className="schedule">
+        <li><strong>Every day</strong> at 1:00 AM</li>
+        <li><strong>Saturday and Sunday</strong> every 30 minutes, 9:00 AM to midnight</li>
+        <li><strong>Monday and Thursday</strong> every 30 minutes, 5:00 PM to midnight</li>
+      </ul>
       <p>
-        The site checks for new data every night, and every 30 minutes on game days. New stats usually appear a few
-        hours after games end. The times at the top of every page show when the data last changed and when the site
-        last checked.
+        New stats usually appear within an hour or two after a game ends. <strong>Data as of</strong> is when
+        nflverse last published new stats. <strong>Last checked</strong> is when the site last looked for them.
       </p>
 
       <h2>Which school does a player count for?</h2>

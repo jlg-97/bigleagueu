@@ -1,41 +1,42 @@
-"""When did nflverse last publish each dataset we use?
+"""When did nflverse last upload each dataset we use?
 
-nflverse posts a small timestamp.json next to every data release, so we can
-check for new data in a second instead of downloading everything.
+Uses GitHub's record of when each release file was uploaded, which is exact.
+(nflverse's own timestamp.json is written at the end of its job and can lag the files.)
+Set GH_TOKEN or GITHUB_TOKEN for a higher API rate limit; it works without one too.
 """
 import json
+import os
 import urllib.request
-from datetime import datetime, timedelta, timezone
 
-BASE = "https://github.com/nflverse/nflverse-data/releases/download"
+API = "https://api.github.com/repos/nflverse/nflverse-data/releases/tags"
 
-# our dataset name -> nflverse release tag
-TAGS = {
-    "players": "players",
-    "rosters": "rosters",
-    "player_stats": "stats_player",
-    "draft_picks": "draft_picks",
+# our dataset -> (nflverse release tag, file name prefix we download)
+SOURCES = {
+    "players": ("players", "players.parquet"),
+    "rosters": ("rosters", "roster_"),
+    "player_stats": ("stats_player", "stats_player_week_"),
+    "draft_picks": ("draft_picks", "draft_picks.parquet"),
 }
 
-# nflverse writes times like "2026-12-27 20:03:14 EST"
-OFFSETS = {"UTC": 0, "GMT": 0, "EST": -5, "EDT": -4, "CST": -6, "CDT": -5, "CET": 1, "CEST": 2}
 
-
-def to_utc_iso(text):
-    stamp, _, zone = text.strip().rpartition(" ")
-    if zone not in OFFSETS:  # no zone given: treat as UTC
-        stamp, zone = text.strip(), "UTC"
-    local = datetime.strptime(stamp, "%Y-%m-%d %H:%M:%S")
-    utc = local - timedelta(hours=OFFSETS[zone])
-    return utc.replace(tzinfo=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+def _get(url):
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "bigleagueu"}
+    token = os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as r:
+        return json.load(r)
 
 
 def fetch_times():
-    """Return {dataset: last update time in UTC ISO format}."""
+    """Return {dataset: newest upload time (UTC ISO) of the parquet files we use}."""
     times = {}
-    for name, tag in TAGS.items():
-        with urllib.request.urlopen(f"{BASE}/{tag}/timestamp.json", timeout=30) as r:
-            times[name] = to_utc_iso(json.load(r)["last_updated"])
+    for name, (tag, prefix) in SOURCES.items():
+        assets = _get(f"{API}/{tag}")["assets"]
+        stamps = [a["updated_at"] for a in assets if a["name"].startswith(prefix) and a["name"].endswith(".parquet")]
+        if not stamps:
+            raise RuntimeError(f"No {prefix}*.parquet files found in nflverse release '{tag}'")
+        times[name] = max(stamps)
     return times
 
 

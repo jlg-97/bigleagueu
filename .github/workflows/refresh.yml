@@ -1,16 +1,9 @@
 name: Refresh data and deploy
 
-# Scheduled runs check nflverse and rebuild only when it has posted new data.
-# Pushes to main always rebuild and deploy. All times below are UTC.
+# AWS EventBridge Scheduler starts this on game days and nightly (see infra/scheduler.tf),
+# because GitHub's own cron is best-effort. Those runs check nflverse and rebuild only when
+# it has posted new data. Pushes to main always rebuild and deploy.
 on:
-  schedule:
-    - cron: "23 10 * * *"           # nightly, 2:23am Pacific
-    - cron: "7,37 17-23 * * 0"      # Sunday games (afternoon Pacific)
-    - cron: "7,37 0-7 * * 1"        # Sunday night games
-    - cron: "7,37 1-7 * * 2"        # Monday night
-    - cron: "7,37 1-7 * * 5"        # Thursday night
-    - cron: "7,37 17-23 * * 6"      # Saturday games (late season, playoffs)
-    - cron: "7,37 0-6 * * 0"        # Saturday night games
   workflow_dispatch:
     inputs:
       force:
@@ -34,13 +27,13 @@ concurrency:
 permissions:
   id-token: write   # lets GitHub sign in to AWS without stored keys (OIDC)
   contents: read
-  actions: write    # keepalive step below
 
 env:
   AWS_REGION: us-west-2
   SITE_URL: https://bigleagueu.com
   SITE_BUCKET: ${{ vars.SITE_BUCKET }}
   DISTRIBUTION_ID: ${{ vars.DISTRIBUTION_ID }}
+  GH_TOKEN: ${{ github.token }}   # higher GitHub API limit for reading nflverse upload times
 
 jobs:
   refresh:
@@ -104,11 +97,3 @@ jobs:
         run: |
           (cd web && npm ci)
           ./scripts/deploy_site.sh
-
-      # GitHub pauses schedules after 60 days without repo activity (the off-season).
-      # Re-enabling the workflow nightly resets that clock.
-      - name: Keep schedule alive
-        if: github.event.schedule == '23 10 * * *'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/refresh.yml/enable"

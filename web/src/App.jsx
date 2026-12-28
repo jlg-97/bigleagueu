@@ -133,7 +133,7 @@ export default function App() {
       ? f.selections.map((s) => s.name).join(' vs ') || 'Pick schools or conferences to compare'
       : f.selections.map((s) => s.name).join(', ') || 'Every NFL player, by college';
   useEffect(() => {
-    document.title = route === 'about' ? `About | ${SITE_NAME}` : f.selections.length ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: college football alumni in the NFL`;
+    document.title = route === 'about' ? `About | ${SITE_NAME}` : f.selections.length ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: College Football Alumni in the NFL`;
   }, [title, route, f.selections.length]);
   const defaultSort = view.cols.includes(view.cards[0]) ? view.cards[0] : 'games';
 

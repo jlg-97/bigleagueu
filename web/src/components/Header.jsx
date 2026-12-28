@@ -28,7 +28,7 @@ export default function Header({ route, meta }) {
           </div>
           <a className="coffee" href={KOFI_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee">
             <CoffeeIcon />
-            <span className="coffee-text">Buy me a coffee</span>
+            <span className="coffee-text">Buy me coffee</span>
           </a>
         </div>
       </div>

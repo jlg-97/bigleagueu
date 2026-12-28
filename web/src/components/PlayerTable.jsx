@@ -56,7 +56,13 @@ export default function PlayerTable({ rows, view, colors, defaultSort }) {
           <tbody>
             {players.slice(0, shown).map((r) => (
               <tr key={r.player_id}>
-                <th scope="row">{r.player_name}</th>
+                <th
+                  scope="row"
+                  className={r.sel_idx >= 0 ? 'has-school' : undefined}
+                  style={r.sel_idx >= 0 ? { '--sc': colors[r.sel_idx] } : undefined}
+                >
+                  {r.player_name}
+                </th>
                 <td>{r.position}</td>
                 <td style={{ color: r.sel_idx >= 0 ? colors[r.sel_idx] : undefined, fontWeight: 600 }}>{r.college}</td>
                 <td>{r.team}</td>

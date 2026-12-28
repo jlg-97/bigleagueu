@@ -70,6 +70,8 @@ a { color: var(--ink); }
 .t thead th:first-child, .t tbody th { position: sticky; left: 0; }
 .t tbody th { z-index: 1; background: #fff; box-shadow: inset -1px 0 0 #f1e9d8; }
 .t thead th:first-child { z-index: 2; background: #f8f1e1; }
+/* thin bar in the school's color, so you can tell whose player it is after scrolling */
+.t tbody th.has-school { box-shadow: inset 5px 0 0 var(--sc), inset -1px 0 0 #f1e9d8; }
 .t tbody tr:last-child th, .t tbody tr:last-child td { border-bottom: 0; }
 .t .num-col { text-align: right; }
 .sort-btn { width: 100%; min-height: 44px; padding: 0 8px; border: 0; background: none; cursor: pointer; font: 600 12px Inter, sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; text-align: inherit; }
@@ -112,8 +114,8 @@ a { color: var(--ink); }
   .header-row { gap: 10px 16px; padding-top: 10px; padding-bottom: 10px; }
   .header-right { display: contents; }
   .brand { order: 1; flex: 1; font-size: 20px; }
-  .coffee { order: 2; width: 40px; padding: 0; justify-content: center; }
-  .coffee-text { display: none; }
+  .brand { font-size: 19px; gap: 8px; }
+  .coffee { order: 2; height: 36px; padding: 0 12px; gap: 6px; font-size: 13px; }
   .nav { order: 3; width: 100%; gap: 22px; }
   .freshness { order: 4; width: 100%; flex-direction: row; flex-wrap: wrap; gap: 2px 14px; text-align: left; }
   .freshness .long { display: none; }
@@ -125,6 +127,12 @@ a { color: var(--ink); }
 
   .t th, .t td { padding: 10px 12px; }
   .t tbody th { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* very small phones (iPhone SE): coffee button shrinks to the icon */
+@media (max-width: 359px) {
+  .coffee { width: 36px; padding: 0; justify-content: center; }
+  .coffee-text { display: none; }
 }
 
 /* school / conference search */

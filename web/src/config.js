@@ -1,4 +1,4 @@
 // Site-wide settings. Change these in one place.
 export const SITE_NAME = 'Big League U';
-export const KOFI_URL = 'https://ko-fi.com/YOUR_KOFI_NAME';
+export const KOFI_URL = 'https://ko-fi.com/bigleagueu';
 export const MAX_SELECTIONS = 4;

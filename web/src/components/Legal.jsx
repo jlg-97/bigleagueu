@@ -119,10 +119,9 @@ export function Privacy() {
 
       <h2>Outside services</h2>
       <p>
-        Everything the site needs, including its fonts and its in-browser database engine (DuckDB), is served from
-        bigleagueu.com. Only if our copy of DuckDB's Parquet add-on fails to load does your browser fetch it from DuckDB's
-        official server (extensions.duckdb.org), which then receives your IP address and browser details like any website
-        request. If you tap "Buy me a coffee", you leave our site for Ko-fi, which has its own privacy policy.
+        The site's fonts are served from bigleagueu.com. Its in-browser database engine (DuckDB) is loaded from jsDelivr
+        and duckdb.org, which, like any website request, receive your IP address and browser details under their own
+        privacy policies. If you tap "Buy me a coffee", you leave our site for Ko-fi, which has its own privacy policy.
       </p>
 
       <h2>What we don't do</h2>

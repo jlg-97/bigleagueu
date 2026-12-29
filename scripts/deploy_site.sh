@@ -9,6 +9,7 @@
 #   4. CloudFront invalidation
 #   5. hashed files from older deploys are removed only once they are 7 days old
 set -euo pipefail
+shopt -s nullglob   # a folder with no .wasm files is fine
 
 # GitHub Actions passes these in; on your Mac they come from Terraform.
 BUCKET=${SITE_BUCKET:-$(terraform -chdir=infra output -raw site_bucket)}
@@ -27,7 +28,7 @@ upload_wasm() { # local file, S3 key
     --content-type application/wasm --content-encoding br --cache-control "$YEAR"
 }
 for f in web/dist/assets/*.wasm; do upload_wasm "$f" "assets/$(basename "$f")"; done
-while IFS= read -r f; do upload_wasm "$f" "${f#web/dist/}"; done < <(find web/dist/duckdb-ext -name '*.wasm')
+while IFS= read -r f; do upload_wasm "$f" "${f#web/dist/}"; done < <(find web/dist/duckdb-ext -name '*.wasm' 2>/dev/null)
 
 # 1b. Other hashed files: never deleted here (see step 5).
 aws s3 sync web/dist/assets "s3://$BUCKET/assets" --exclude "*.wasm" --size-only --cache-control "$YEAR"

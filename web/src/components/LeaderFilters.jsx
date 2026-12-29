@@ -41,7 +41,7 @@ export default function LeaderFilters({ f, set, conferences, seasons }) {
         <Segmented label="Players" value={f.status} options={[['active', 'Active'], ['all', 'All-time']]}
           onChange={(status) => set({ status })} />
         <Select id="lseason" label="Season" value={f.season} onChange={(season) => set({ season })}
-          options={[...seasons.map((s) => [String(s), String(s)]), ['career', 'Career (all seasons)']]} />
+          options={[['career', 'Career (all seasons)'], ...seasons.map((s) => [String(s), String(s)])]} />
         <Select id="lgames" label="Games" value={f.seasonType} onChange={(seasonType) => set({ seasonType })}
           options={SEASON_TYPES.map((t) => [t.v, t.label])} />
         <Select id="lnflconf" label="NFL conference" value={f.nflConf} onChange={(nflConf) => set({ nflConf, division: 'ALL', team: 'ALL' })}

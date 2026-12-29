@@ -13,6 +13,40 @@ export default function About() {
       <p>
         NFL stats come from <a href="https://github.com/nflverse">nflverse</a>, a free, open source NFL data project.
         School conferences and colors come from <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.
+        Seasons before 1999 come from <a href="https://en.wikipedia.org">Wikipedia</a> player pages
+        (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), as explained below.
+      </p>
+
+      <h2>How far back do the stats go?</h2>
+      <p>
+        nflverse's stats start in 1999. For players whose careers began earlier, we add their pre-1999 seasons from
+        Wikipedia, back to 1983, but only after they pass three checks: their 1999+ seasons on Wikipedia match nflverse,
+        their pre-1999 seasons plus 1999+ add up exactly to their official career totals, and each season lines up with
+        an NFL roster spot that year. About 4 in 10 of these players pass, including most Pro Bowlers.
+      </p>
+
+      <h2>What does the † mean?</h2>
+      <p>
+        A <strong>†</strong> next to a name means that player's career started before 1999, but his earlier seasons
+        didn't pass our checks, so we left them out rather than risk showing wrong numbers. His career totals count
+        1999 on only, and he won't appear in pre-1999 seasons. School and conference totals on the Leaderboard include
+        these partial careers, so totals that reach back before 1999 can run a bit low. Players who retired before 1999
+        aren't included yet.
+      </p>
+
+      <h2>Why are some stats blank for older seasons?</h2>
+      <p>
+        Teams didn't record tackles consistently before 1994, so tackles are blank for 1983 to 1993. Even today, tackle
+        counts are unofficial and can differ between sources. Tackles for loss are blank for every season before 1999.
+      </p>
+
+      <h2>Why does an old season show today's team?</h2>
+      <p>
+        Seasons are listed under the franchise's current team, so the team filters work across eras. For example, the
+        1988 Los Angeles Raiders count as LV, the Houston Oilers as TEN, the Baltimore Colts (through 1983) as IND, the
+        St. Louis and Phoenix Cardinals as ARI, the San Diego Chargers as LAC, and the St. Louis Rams as LA. The Browns
+        stay CLE and the Ravens start in 1996, as the NFL counts them. A player traded during a season shows one row for
+        that season, credited to the last team he played for.
       </p>
 
       <h2>How often is it updated?</h2>

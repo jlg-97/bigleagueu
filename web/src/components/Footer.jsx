@@ -34,7 +34,9 @@ export default function Footer({ meta }) {
       <div className="wrap footer-legal">
         <p>
           Stats from <a href="https://github.com/nflverse" target="_blank" rel="noopener noreferrer">nflverse</a> and{' '}
-          <a href="https://collegefootballdata.com" target="_blank" rel="noopener noreferrer">CollegeFootballData</a>.
+          <a href="https://collegefootballdata.com" target="_blank" rel="noopener noreferrer">CollegeFootballData</a>, with
+          pre-1999 seasons from{' '}
+          <a href="https://en.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a> (CC BY-SA).
           {' '}Not affiliated with or endorsed by the NFL, its teams, the NCAA or any college. Team and school names and
           colors are used only to identify them. Stats may lag official sources.
         </p>

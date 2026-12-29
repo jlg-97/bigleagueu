@@ -23,6 +23,41 @@ seeds:
       +column_types:
         name: varchar
         school: varchar
+    pre1999_seasons:            # loaded as text; stg_pre1999_seasons sets the real types (see ingest/pre1999)
+      +column_types:
+        player_id: varchar
+        season: varchar
+        season_type: varchar
+        team: varchar
+        games: varchar
+        completions: varchar
+        pass_attempts: varchar
+        passing_yards: varchar
+        passing_tds: varchar
+        interceptions_thrown: varchar
+        carries: varchar
+        rushing_yards: varchar
+        rushing_tds: varchar
+        targets: varchar
+        receptions: varchar
+        receiving_yards: varchar
+        receiving_tds: varchar
+        total_tackles: varchar
+        solo_tackles: varchar
+        assisted_tackles: varchar
+        tackles_for_loss: varchar
+        sacks: varchar
+        interceptions: varchar
+        passes_defended: varchar
+        forced_fumbles: varchar
+        source_url: varchar
+    pre1999_players:
+      +column_types:
+        player_id: varchar
+        player_name: varchar
+        pre1999_status: varchar
+        wikipedia_title: varchar
+        note: varchar
 
 # After every build, write data/site/meta.json: "Data as of" (nflverse stats publish time),
 # "Last checked", and each source's publish time (used to skip rebuilds when nothing changed).

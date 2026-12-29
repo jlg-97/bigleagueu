@@ -60,6 +60,10 @@ export default function Leaderboard({ rows, f, colorFor, onPick }) {
           </tbody>
         </table>
       </div>
+      {(f.season === 'career' || Number(f.season) < 1999) && (
+        <p className="footnote">Some players who started before 1999 are missing their earlier seasons, so these
+          totals can run a bit low. <a href="#/about">Details</a></p>
+      )}
     </section>
   );
 }

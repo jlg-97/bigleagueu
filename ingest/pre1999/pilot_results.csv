@@ -1,0 +1,51 @@
+gsis_id,player_name,position_group,wikipedia_title,revid,status,reason,pre1999_seasons,overlap_seasons_checked
+00-0002721,Cris Carter,WR,Cris Carter,1393329391,passed,"overlap 4/4 seasons match, career totals match on 3 stats",12,4
+00-0005720,Joey Galloway,WR,Joey Galloway,1391783724,passed,"overlap 10/12 seasons match, career totals match on 3 stats",4,12
+00-0008704,Charlie Jones,WR,"Charlie Jones (American football, born 1972)",1383811790,failed,no pre-1999 season rows found in tables,0,0
+00-0013643,Ron Rice,DB,Ron Rice (American football),1384015825,passed,"overlap 3/3 seasons match, career totals match on 2 stats",3,3
+00-0010379,Dan Marino,QB,Dan Marino,1391374733,passed,"overlap 1/1 seasons match, career totals match on 1 stats",16,1
+00-0004293,Trent Dilfer,QB,Trent Dilfer,1393660226,passed,"overlap 8/8 seasons match, career totals match on 3 stats",5,8
+00-0011434,Scott Mitchell,QB,Scott Mitchell (quarterback),1387707916,passed,"overlap 3/3 seasons match, career totals match on 1 stats",7,3
+00-0017200,Kurt Warner,QB,Kurt Warner,1393414949,passed,"overlap 9/11 seasons match, career totals match on 1 stats",1,11
+00-0010560,Shane Matthews,QB,Shane Matthews,1383823893,failed,no pre-1999 season rows found in tables,0,0
+00-0000251,Mike Alstott,RB,Mike Alstott,1392937307,passed,"overlap 7/8 seasons match, career totals match on 5 stats",3,8
+00-0011081,Natrone Means,RB,Natrone Means,1393708131,passed,"overlap 1/1 seasons match, career totals match on 2 stats",6,1
+00-0011675,Bam Morris,RB,Bam Morris,1383847030,passed,"overlap 1/1 seasons match, career totals match on 3 stats",5,1
+00-0005891,Spencer George,RB,Spencer George,1393349387,failed,no pre-1999 season rows found in tables,0,0
+00-0012480,Ken Oxendine,RB,Ken Oxendine,1383867787,failed,no pre-1999 season rows found in tables,0,0
+00-0002743,Ki-Jana Carter,RB,Ki-Jana Carter,1392307074,passed,"overlap 4/4 seasons match, career totals match on 5 stats",3,4
+00-0017337,Charles Way,RB,Charles Way,1393172589,failed,no pre-1999 season rows found in tables,0,0
+00-0005616,Irving Fryar,WR,Irving Fryar,1383813229,failed,"career receptions: pre-1999 851 + 1999-on 67 = 918, official 851; career receiving_yards: pre-1999 13179 + 1999-on 802 = 13981, official 12785; career receiving_tds: pre-1999 88 + 1999-on 7 = 95, official 84",18,2
+00-0007024,Marvin Harrison,WR,Marvin Harrison,1389348923,passed,"overlap 10/10 seasons match, career totals match on 3 stats",3,10
+00-0016811,Iheanyi Uwaezuoke,WR,Iheanyi Uwaezuoke,1383837364,failed,no pre-1999 season rows found in tables,0,0
+00-0017110,Chris Walsh,WR,Chris Walsh (American football),1383865488,failed,no pre-1999 season rows found in tables,0,0
+00-0008841,Reggie Jones,WR,Reggie Jones (wide receiver),1384029061,failed,no pre-1999 season rows found in tables,0,0
+00-0014722,Shannon Sharpe,TE,Shannon Sharpe,1392489232,passed,"overlap 5/5 seasons match, career totals match on 3 stats",9,5
+00-0002861,Byron Chamberlain,TE,Byron Chamberlain,1383811678,passed,"overlap 5/5 seasons match, career totals match on 3 stats",4,5
+00-0008723,Damon Jones,TE,Damon Jones (American football),1383994211,failed,no pre-1999 season rows found in tables,0,0
+00-0005101,Christian Fauria,TE,Christian Fauria,1383811904,passed,"overlap 9/9 seasons match, career totals match on 3 stats",4,9
+00-0006047,Andrew Glover,TE,Andrew Glover,1383862266,passed,"overlap 2/2 seasons match, career totals match on 3 stats",8,2
+00-0017712,Alfred Williams,DL,Alfred Williams,1383828010,failed,no pre-1999 season rows found in tables,0,0
+00-0013118,Robert Porcher,DL,Robert Porcher,1383842657,passed,"overlap 5/5 seasons match, career totals match on 2 stats",7,5
+00-0009978,Leonard Little,DL,Leonard Little,1392888416,passed,"overlap 10/11 seasons match, career totals match on 2 stats",1,11
+00-0003319,Ferric Collons,DL,Ferric Collons,1391683645,failed,no pre-1999 season rows found in tables,0,0
+00-0016674,Van Tuinei,DL,Van Tuinei,1393116547,failed,no pre-1999 season rows found in tables,0,0
+00-0017428,Mike Wells,DL,Mike Wells (defensive lineman),1390186974,passed,"overlap 3/3 seasons match, career totals match on 2 stats",5,3
+00-0014128,Angel Rubio,DL,Angel Rubio (American football),1387135558,failed,no pre-1999 season rows found in tables,0,0
+00-0007375,Eric Hicks,DL,Eric Hicks (American football),1383850884,passed,"overlap 9/9 seasons match, career totals match on 1 stats",1,9
+00-0003140,Dexter Coakley,LB,Dexter Coakley,1383807686,passed,"overlap 8/8 seasons match, career totals match on 2 stats",2,8
+00-0016112,Jason Taylor,LB,Jason Taylor (American football),1392547195,passed,"overlap 13/13 seasons match, career totals match on 2 stats",2,13
+00-0014004,Bill Romanowski,LB,Bill Romanowski,1387723752,passed,"overlap 5/5 seasons match, career totals match on 2 stats",11,5
+00-0011369,Barry Minter,LB,Barry Minter,1383843640,failed,no pre-1999 season rows found in tables,0,0
+00-0016311,Ratcliff Thomas,LB,Ratcliff Thomas,1384039222,failed,no pre-1999 season rows found in tables,0,0
+00-0006728,Ruffin Hamilton,LB,Ruffin Hamilton,1390615657,failed,no pre-1999 season rows found in tables,0,0
+00-0016568,Steve Tovar,LB,Steve Tovar,1383843074,failed,no pre-1999 season rows found in tables,0,0
+00-0002784,Chad Cascadden,LB,Chad Cascadden,1384026859,failed,no pre-1999 season rows found in tables,0,0
+00-0009561,Carnell Lake,DB,Carnell Lake,1390049535,passed,"overlap 2/2 seasons match, career totals match on 2 stats",10,2
+00-0008761,Henry Jones,DB,Henry Jones (American football),1383813180,failed,no pre-1999 season rows found in tables,0,0
+00-0010810,Tim McDonald,DB,Tim McDonald (American football),1391843446,failed,"career interceptions: pre-1999 18 + 1999-on 2 = 20, official 40; career sacks: pre-1999 5 + 1999-on 2 = 7, official 9.5",7,1
+00-0000939,Aaron Beasley,DB,Aaron Beasley,1383846976,passed,"overlap 6/6 seasons match, career totals match on 2 stats",3,6
+00-0016085,Cordell Taylor,DB,Cordell Taylor,1384012941,failed,no pre-1999 season rows found in tables,0,0
+00-0003187,George Coghill,DB,George Coghill (American football),1392984043,failed,no pre-1999 season rows found in tables,0,0
+00-0017948,Tyrone Williams,DB,Tyrone Williams (cornerback),1383816030,passed,"overlap 6/6 seasons match, career totals match on 1 stats",3,6
+00-0006395,Donovan Greer,DB,Donovan Greer,1383985397,failed,no pre-1999 season rows found in tables,0,0

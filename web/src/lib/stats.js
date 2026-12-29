@@ -133,6 +133,7 @@ select
   sel.idx as sel_idx,
   p.player_id, p.player_name, p.position, p.college, p.college_conference,
   p.pro_bowls::INTEGER as pro_bowls,
+  p.pre1999_status,
   s.* exclude (player_id)
 from per_player s
 join dim_players p using (player_id)

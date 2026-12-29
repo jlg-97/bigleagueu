@@ -9,7 +9,7 @@ const TEXT_COLS = [
   { key: 'team', label: 'NFL team' },
 ];
 
-export default function PlayerTable({ rows, view, colors, defaultSort, emptyText = 'No players match these filters.' }) {
+export default function PlayerTable({ rows, view, colors, defaultSort, emptyText = 'No players match these filters.', coversPre1999 = false }) {
   const [sort, setSort] = useState({ key: defaultSort, dir: 'desc' });
   const [shown, setShown] = useState(PAGE);
   useEffect(() => { setSort({ key: defaultSort, dir: 'desc' }); }, [defaultSort]);
@@ -62,6 +62,9 @@ export default function PlayerTable({ rows, view, colors, defaultSort, emptyText
                   style={r.sel_idx >= 0 ? { '--sc': colors[r.sel_idx] } : undefined}
                 >
                   {r.player_name}
+                  {coversPre1999 && r.pre1999_status === 'missing' && (
+                    <span className="dagger" title="Stats before 1999 aren't available for this player">†</span>
+                  )}
                 </th>
                 <td>{r.position}</td>
                 <td style={{ color: r.sel_idx >= 0 ? colors[r.sel_idx] : undefined, fontWeight: 600 }}>{r.college}</td>
@@ -78,6 +81,10 @@ export default function PlayerTable({ rows, view, colors, defaultSort, emptyText
         </button>
       )}
       {players.length === 0 && <p className="empty">{emptyText}</p>}
+      {coversPre1999 && players.some((r) => r.pre1999_status === 'missing') && (
+        <p className="footnote">† Stats before 1999 aren't available for this player, so totals include 1999 on only.{' '}
+          <a href="#/about">Why?</a></p>
+      )}
     </section>
   );
 }

@@ -24,12 +24,16 @@ select
     p.draft_round,
     p.draft_pick,
     coalesce(d.probowls, 0)                        as pro_bowls,
-    coalesce(d.allpro, 0)                          as all_pros
+    coalesce(d.allpro, 0)                          as all_pros,
+    -- careers that began before 1999: 'filled' if pre-1999 stats were added, 'missing' if not (shown with a dagger)
+    case when coalesce(p.rookie_season, p.draft_year) < 1999
+         then coalesce(pp.pre1999_status, 'missing') end as pre1999_status
 from {{ ref('stg_players') }} p
 cross join current_season cs
 left join {{ ref('int_player_college') }} pc using (player_id)
 left join {{ ref('dim_schools') }} s on s.school = pc.school
 left join {{ ref('stg_draft_picks') }} d using (player_id)
 left join {{ ref('nfl_teams') }} t on t.team = p.latest_team
+left join {{ ref('pre1999_players') }} pp using (player_id)
 -- only players who have recorded at least one stat
 where p.player_id in (select distinct player_id from {{ ref('stg_player_stats') }})

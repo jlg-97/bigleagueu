@@ -230,6 +230,7 @@ export default function App() {
             )}
             {(page === 'stats' || (page === 'compare' && f.selections.length > 0)) && lookups && (
               <PlayerTable rows={rows} view={view} colors={colors} defaultSort={defaultSort}
+                coversPre1999={f.season === 'career' || Number(f.season) < 1999}
                 emptyText={f.seasonType === 'POST' && f.season === String(lookups.seasons[0])
                   ? `No ${f.season} playoff games yet. Try ${lookups.seasons[1]} or Career.`
                   : undefined} />

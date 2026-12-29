@@ -74,8 +74,12 @@ flowchart LR
 nflverse player stats start in 1999. For the 1,171 skill and defensive players whose careers began earlier, each
 player's Wikipedia article was found by his Pro Football Reference ID, its season tables were parsed, and seasons were
 kept only if all three checks passed: the article's 1999+ seasons match nflverse, pre-1999 plus 1999+ totals equal
-the official career totals exactly, and every season matches an NFL roster spot in nflverse's rosters. 475 players
-passed (2,276 regular seasons, 1983 to 1998); the rest are flagged on the site. The results are committed as dbt seeds,
+the official career totals exactly, and every season matches an NFL roster spot in nflverse's rosters. 504 players
+passed (2,397 regular seasons, 1983 to 1998); the rest are flagged on the site.
+
+nflverse also has no player stats for three 1999-2000 games. Those lines are filled from the same Wikipedia pages,
+only for players whose careers then add up to their official totals (47 player-games), which also let 29 more players
+pass the pre-1999 check. Details are in [`ingest/missing_games/README.md`](ingest/missing_games/README.md). The results are committed as dbt seeds,
 so regular refreshes never touch Wikipedia. Details are in [`ingest/pre1999/README.md`](ingest/pre1999/README.md).
 
 ## Stack
@@ -138,3 +142,8 @@ cd web && npm install && npm run dev
 - **Player matching:** [Wikidata](https://www.wikidata.org) (CC0).
 
 Site numbers are our own calculations from these sources, which don't endorse this project. See [NOTICE.md](NOTICE.md) for licenses, the changes we make, software credits and what we don't use. Not affiliated with or endorsed by the NFL, its teams, the NCAA, any conference or any college.
+
+## License
+
+© 2026 Big League U (jlg-97). All rights reserved. The code is public to read, but it is not licensed for reuse. Data files
+keep the licenses of their sources listed in [NOTICE.md](NOTICE.md), so the pre-1999 files stay under CC BY-SA 4.0.

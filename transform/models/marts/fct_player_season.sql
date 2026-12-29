@@ -1,7 +1,14 @@
 -- One row per player, season and season type (REG or POST).
--- 1999 on comes from nflverse; earlier seasons come from the checked pre-1999 Wikipedia seed.
+-- 1999 on comes from nflverse, plus the few 1999-2000 games nflverse lacks (filled where they can be proven);
+-- earlier seasons come from the checked pre-1999 Wikipedia seed.
 -- A player traded mid-season gets one row, credited to the last team he played for.
-with nflverse as (
+with weekly as (
+    select * from {{ ref('stg_player_stats') }}
+    union all by name
+    select * from {{ ref('stg_missing_game_stats') }}
+),
+
+nflverse as (
     select
         player_id,
         season,
@@ -45,7 +52,7 @@ with nflverse as (
         sum(pat_made)                        as pat_made,
         sum(pt_att)                          as punts,
         sum(pt_yards)                        as punt_yards
-    from {{ ref('stg_player_stats') }}
+    from weekly
     -- a handful of stat rows belong to players missing from the players file; skip them
     where player_id in (select player_id from {{ ref('stg_players') }})
     group by player_id, season, season_type

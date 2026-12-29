@@ -14,7 +14,8 @@ as dbt seeds, so the site never depends on Wikipedia.
 ## Checks
 1. **Right player, right columns:** the page's 1999+ seasons match nflverse within small scorer differences.
 2. **Exact career totals:** pre-1999 Wikipedia seasons + 1999+ totals = the official career totals in the page's infobox
-   (counts exact, yards within 2 yards or 0.1%).
+   (counts exact; yards, pass attempts and completions within 2 or 0.1%, since nflverse counts spiked balls
+   differently). For quarterbacks this covers attempts, completions, yards, touchdowns and interceptions.
 3. **NFL roster:** every pre-1999 season matches an NFL roster spot that year in nflverse's rosters.
 
 Players who fail any check get no pre-1999 stats and are marked missing (a dagger on the site).

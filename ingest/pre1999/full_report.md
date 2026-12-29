@@ -2,7 +2,7 @@
 
 - Players: 1171
 - **Passed both checks: 475 (41%)**
-- Pre-1999 season rows written: 2726
+- Pre-1999 season rows written: 2724
 
 ## By position
 
@@ -66,9 +66,8 @@
 | Dave Moore | TE | no pre-1999 season rows found in tables |
 | Detron Smith | RB | no pre-1999 season rows found in tables |
 | Donnie Edwards | LB | career sacks: pre-1999 8.5 + 1999-on 16.5 = 25, official 23.5 |
-| Doug Flutie | QB | career passing_yards: pre-1999 46269 + 1999-on 9757 = 56026, official 14715; career rushing_yards: pre-1999 5253 + 1999-on 1041 = 6294, official 1634; career rushing_tds: pre-1999 69 + 1999-on 7 = 76, official 10 |
 | Ed McDaniel | LB | no pre-1999 season rows found in tables |
-| Elvis Grbac | QB | career passing_yards: pre-1999 6183 + 1999-on 10356 = 16539, official 16774 |
+| Elvis Grbac | QB | career pass_attempts: pre-1999 932 + 1999-on 1480 = 2412, official 2445; career completions: pre-1999 561 + 1999-on 865 = 1426, official 1446; career passing_tds: pre-1999 34 + 1999-on 60 = 94, official 99 |
 | Greg Ellis | DL | career sacks: pre-1999 3 + 1999-on 79.5 = 82.5, official 84 |
 | Henry Jones | DB | no pre-1999 season rows found in tables |
 | Joel Steed | DL | no pre-1999 season rows found in tables |
@@ -206,7 +205,7 @@
 | Corey Sears | DL | no pre-1999 season rows found in tables |
 | Corey Widmer | LB | no pre-1999 season rows found in tables |
 | Corwin Brown | DB | no pre-1999 season rows found in tables |
-| Cory Schlesinger | RB | career rushing_tds: pre-1999 1 + 1999-on 5 = 6, official 5; career receiving_tds: pre-1999 4 + 1999-on 7 = 11, official 9 |
+| Cory Schlesinger | RB | no pre-1999 season rows found in tables |
 | Craig Sauer | LB | no pre-1999 season rows found in tables |
 | Curtis Buckley | DB | no pre-1999 season rows found in tables |
 | Curtis Conway | WR | career receptions: pre-1999 285 + 1999-on 307 = 592, official 594 |
@@ -246,7 +245,7 @@
 | Derrick L. Alexander | DL | no Wikipedia page with matching PFR ID |
 | Derrick Mayes | WR | no pre-1999 season rows found in tables |
 | Derrick Ransom | DL | no pre-1999 season rows found in tables |
-| Dialleo Burks | WR | career receptions: pre-1999 13 + 1999-on 0 = 13, official 468; career receiving_yards: pre-1999 109 + 1999-on 0 = 109, official 6321; career receiving_tds: pre-1999 2 + 1999-on 0 = 2, official 121 |
+| Dialleo Burks | WR | career receptions: pre-1999 0 + 1999-on 0 = 0, official 468; career receiving_yards: pre-1999 0 + 1999-on 0 = 0, official 6321; career receiving_tds: pre-1999 0 + 1999-on 0 = 0, official 121 |
 | Dietrich Jells | WR | no pre-1999 season rows found in tables |
 | Dino Philyaw | RB | no pre-1999 season rows found in tables |
 | Don Davis | LB | no pre-1999 season rows found in tables |
@@ -359,10 +358,10 @@
 | Jason Garrett | QB | no pre-1999 season rows found in tables |
 | Jason Kaiser | DB | no pre-1999 season rows found in tables |
 | Jason Peter | DL | no pre-1999 season rows found in tables |
-| Jay Fiedler | QB | career passing_yards: pre-1999 41 + 1999-on 11619 = 11660, official 11844 |
+| Jay Fiedler | QB | career pass_attempts: pre-1999 7 + 1999-on 1685 = 1692, official 1717; career completions: pre-1999 3 + 1999-on 990 = 993, official 1008; career passing_yards: pre-1999 41 + 1999-on 11619 = 11660, official 11844 |
 | Jay Graham | RB | no pre-1999 season rows found in tables |
 | Jeff Brady | LB | no pre-1999 season rows found in tables |
-| Jeff George | QB | career rushing_yards: page has no pre-1999 rushing_yards but career total needs 242 more; career rushing_tds: page has no pre-1999 rushing_tds but career total needs 2 more |
+| Jeff George | QB | career interceptions_thrown: pre-1999 92 + 1999-on 21 = 113, official 112; career rushing_yards: page has no pre-1999 rushing_yards but career total needs 242 more; career rushing_tds: page has no pre-1999 rushing_tds but career total needs 2 more |
 | Jeff Gooch | LB | no pre-1999 season rows found in tables |
 | Jeff Kopp | LB | no pre-1999 season rows found in tables |
 | Jeff Lewis | QB | no pre-1999 season rows found in tables |
@@ -442,7 +441,7 @@
 | Kivuusama Mays | LB | no pre-1999 season rows found in tables |
 | Kurt Gouveia | LB | no pre-1999 season rows found in tables |
 | Kurt Schulz | DB | no Wikipedia page with matching PFR ID |
-| Kurt Warner | QB | career passing_yards: pre-1999 39 + 1999-on 31992 = 32031, official 32344 |
+| Kurt Warner | QB | career pass_attempts: pre-1999 11 + 1999-on 4018 = 4029, official 4070; career completions: pre-1999 4 + 1999-on 2637 = 2641, official 2666; career passing_tds: pre-1999 0 + 1999-on 206 = 206, official 208 |
 | Kywin Supernaw | DB | no pre-1999 season rows found in tables |
 | Lamar Campbell | DB | no pre-1999 season rows found in tables |
 | Lamar Smith | RB | career rushing_yards: pre-1999 1743 + 1999-on 3048 = 4791, official 4853 |
@@ -582,7 +581,7 @@
 | Rico Clark | DB | no pre-1999 season rows found in tables |
 | Riddick Parker | DL | no pre-1999 season rows found in tables |
 | Rob Holmberg | LB | no pre-1999 season rows found in tables |
-| Rob Johnson | QB | career passing_yards: pre-1999 1278 + 1999-on 4339 = 5617, official 5795; career rushing_yards: pre-1999 174 + 1999-on 659 = 833, official 877 |
+| Rob Johnson | QB | career pass_attempts: pre-1999 142 + 1999-on 638 = 780, official 806; career completions: pre-1999 92 + 1999-on 391 = 483, official 494; career passing_yards: pre-1999 1278 + 1999-on 4339 = 5617, official 5795 |
 | Rob Kelly | DB | no pre-1999 season rows found in tables |
 | Robert Bailey | DB | no pre-1999 season rows found in tables |
 | Robert Chancey | RB | no pre-1999 season rows found in tables |
@@ -607,7 +606,7 @@
 | Roosevelt Blackmon | DB | no pre-1999 season rows found in tables |
 | Roy Barker | DL | no pre-1999 season rows found in tables |
 | Ruffin Hamilton | LB | no pre-1999 season rows found in tables |
-| Ryan Leaf | QB | career passing_yards: pre-1999 1289 + 1999-on 2315 = 3604, official 3666 |
+| Ryan Leaf | QB | career pass_attempts: pre-1999 245 + 1999-on 397 = 642, official 655; career completions: pre-1999 111 + 1999-on 200 = 311, official 317; career passing_yards: pre-1999 1289 + 1999-on 2315 = 3604, official 3666 |
 | Ryan Stewart | DB | no pre-1999 season rows found in tables |
 | Ryan Wetnight | TE | no pre-1999 season rows found in tables |
 | Santana Dotson | DL | no pre-1999 season rows found in tables |
@@ -615,7 +614,7 @@
 | Scott Frost | DB | no pre-1999 season rows found in tables |
 | Scott Greene | RB | no pre-1999 season rows found in tables |
 | Scott Kowalkowski | LB | no pre-1999 season rows found in tables |
-| Scott Mitchell | QB | career passing_yards: pre-1999 14452 + 1999-on 1052 = 15504, official 15692 |
+| Scott Mitchell | QB | career pass_attempts: pre-1999 2091 + 1999-on 215 = 2306, official 2346; career completions: pre-1999 1184 + 1999-on 100 = 1284, official 1301; career passing_yards: pre-1999 14452 + 1999-on 1052 = 15504, official 15692 |
 | Scott Slutzker | TE | no pre-1999 season rows found in tables |
 | Scott Turner | DB | no pre-1999 season rows found in tables |
 | Sean Harris | LB | no pre-1999 season rows found in tables |
@@ -671,6 +670,7 @@
 | Tom Carter | DB | no pre-1999 season rows found in tables |
 | Tom McManus | LB | no pre-1999 season rows found in tables |
 | Tommy Bennett | DB | no Wikipedia page with matching PFR ID |
+| Tommy Maddox | QB | career completions: pre-1999 83 + 1999-on 603 = 686, official 683 |
 | Tony Blevins | DB | no pre-1999 season rows found in tables |
 | Tony Cline | TE | no pre-1999 season rows found in tables |
 | Tony Darden | DB | no pre-1999 season rows found in tables |

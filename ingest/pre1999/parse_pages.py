@@ -57,11 +57,20 @@ chiefs chargers rams raiders dolphins vikings patriots saints giants jets eagles
 titans oilers redskins commanders football team""".split()
 
 
+# Codes of non-NFL teams that can appear in a player's stats tables: CFL clubs and NFL Europe/World League teams.
+# Seasons with these are left out of the career check (and would fail the roster check anyway).
+# (BAL and LV are left out on purpose: they are also NFL codes.)
+NON_NFL_CODES = {"EDM", "BC", "BCL", "CGY", "CAL", "SSK", "SAS", "WPG", "HAM", "TOR", "MTL", "OTT", "OTW", "SAC",
+                 "SA", "SHR", "MEM", "BIR", "RH", "RHE", "FRA", "AMS", "BAR", "SCO", "BER", "LON"}
+
+
 def is_nfl_team(team):
     t = re.sub(r"\[[^\]]*\]", "", str(team)).strip()
     if not t or t.lower() in ("nan", "none"):
         return False
     parts = [x.strip() for x in re.split(r"[/,]", t) if x.strip()]
+    if parts and all(x in NON_NFL_CODES for x in parts):
+        return False
     # Team codes like LA, PHX, RAI, HOU (any era). Non-NFL tables (college, Arena, NFL Europe, CFL)
     # are already skipped by their section headings, and college rows use full school names.
     if parts and all(re.fullmatch(r"[A-Z]{2,4}", x) for x in parts):
@@ -83,6 +92,7 @@ INFOBOX = {
     "receptions": "receptions", "receiving yards": "receiving_yards", "receiving touchdowns": "receiving_tds",
     "sacks": "sacks", "interceptions": "interceptions", "passing touchdowns": "passing_tds",
     "pass completions": "completions", "pass attempts": "pass_attempts", "completions": "completions",
+    "passing completions": "completions", "passing attempts": "pass_attempts",
 }
 
 # Nflverse column -> our stat (regular season totals for the overlap and career checks)
@@ -217,12 +227,22 @@ def infobox_totals(soup):
             continue
         if not started:
             continue
-        th, td = tr.find("th"), tr.find("td")
+        # Stats sit in a table nested inside the infobox: read its own rows, not the row that holds it.
+        th, td = tr.find("th", recursive=False), tr.find("td", recursive=False)
+        if td is not None and td.find("table"):
+            continue
         if not th or not td:
             if "stats at" in text:
                 break
             continue
-        label = clean(th.get_text(" ", strip=True)).rstrip(":")
+        label = re.sub(r"\s*[–-]\s*", "–", clean(th.get_text(" ", strip=True)).rstrip(":"))
+        if label in ("touchdown–interception", "td–int", "touchdowns–interceptions"):
+            # QBs show "208–128": passing touchdowns and interceptions thrown in one line.
+            m = re.match(r"\s*([\d,]+)\s*[–-]\s*([\d,]+)", td.get_text(" ", strip=True))
+            if m:
+                out["passing_tds"] = float(m.group(1).replace(",", ""))
+                out["interceptions_thrown"] = float(m.group(2).replace(",", ""))
+            continue
         stat = INFOBOX.get(label)
         if stat:
             v = num(td.get_text(" ", strip=True))
@@ -232,13 +252,25 @@ def infobox_totals(soup):
 
 
 def close(a, b, stat=""):
-    """Counts (TDs, catches, attempts, sacks, INTs) must match exactly.
-    Yards may differ only by small official stat corrections: 2 yards or 0.1%, whichever is larger."""
+    """Counts (TDs, catches, carries, sacks, INTs) must match exactly.
+    Yards may differ only by small official stat corrections: 2 or 0.1%, whichever is larger. Pass attempts and
+    completions get the same small allowance, because nflverse's play-by-play counts spiked balls differently."""
     if a is None or b is None:
         return True
-    if stat.endswith("_yards"):
+    if stat.endswith("_yards") or stat in ("pass_attempts", "completions"):
         return abs(a - b) <= max(2, 0.001 * abs(b))
     return abs(a - b) < 0.01
+
+
+def post_close(wiki_post, nv_post, stat=""):
+    """Career check, path 2: the page's 1999-on total vs nflverse's. Its whole table must already equal the official
+    career total exactly, so this only confirms the same player and columns. Allows small scorer differences:
+    yards 5 or 0.5%, pass attempts and completions 1 or 0.5% (nflverse counts spikes and some throwaways
+    differently), and 1 for every other count."""
+    gap = abs(wiki_post - nv_post)
+    if stat.endswith("_yards") or stat in ("pass_attempts", "completions"):
+        return gap <= max(5 if stat.endswith("_yards") else 1, 0.005 * abs(nv_post))
+    return gap <= 1
 
 
 def near(a, b, stat=""):
@@ -357,8 +389,7 @@ def main():
             ok_nv = close(pre_sum + nv_total[k], target, k)
             # Path 2 (when nflverse's own count is slightly off): the page's whole table = official total exactly,
             # and its 1999-on part is within 1 (counts) or 0.5% (yards) of nflverse.
-            post_gap = abs(wiki_post[k] - nv_total[k])
-            post_ok = post_gap <= (max(5, 0.005 * nv_total[k]) if k.endswith("_yards") else 1)
+            post_ok = post_close(wiki_post[k], nv_total[k], k)
             ok_wiki = wiki_post_trusted and post_ok and close(pre_sum + wiki_post[k], target, k)
             if not has_pre and target - nv_total[k] > 0.5 and not ok_wiki:
                 career_problems.append(f"career {k}: page has no pre-1999 {k} but career total needs {target - nv_total[k]:g} more")

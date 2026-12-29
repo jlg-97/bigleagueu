@@ -15,7 +15,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0005395,Albert Fontenot,missing,Albert Fontenot,no pre-1999 season rows found in tables
 00-0011470,Alex Molden,filled,Alex Molden,"overlap 5/5 seasons match, career totals match on 2 stats"
 00-0016821,Alex Van Dyke,missing,Alex Van Dyke,no pre-1999 season rows found in tables
-00-0016838,Alex Van Pelt,filled,Alex Van Pelt,"overlap 5/5 seasons match, career totals match on 1 stats"
+00-0016838,Alex Van Pelt,filled,Alex Van Pelt,"overlap 5/5 seasons match, career totals match on 5 stats"
 00-0013298,Alfred Pupunu,missing,Alfred Pupunu,no pre-1999 season rows found in tables
 00-0017712,Alfred Williams,missing,Alfred Williams,no pre-1999 season rows found in tables
 00-0000129,Allen Aldridge,filled,Allen Aldridge,"overlap 3/3 seasons match, career totals match on 2 stats"
@@ -57,7 +57,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0007115,Artrell Hawkins,filled,Artrell Hawkins,"overlap 8/8 seasons match, career totals match on 2 stats"
 00-0000261,Ashley Ambrose,missing,Ashley Ambrose,no pre-1999 season rows found in tables
 00-0013796,Austin Robbins,missing,Austin Robbins,no pre-1999 season rows found in tables
-00-0006627,Az-Zahir Hakim,missing,Az-Zahir Hakim,"career receptions: pre-1999 20 + 1999-on 291 = 311, official 316; career receiving_yards: pre-1999 247 + 1999-on 3881 = 4128, official 4191"
+00-0006627,Az-Zahir Hakim,filled,Az-Zahir Hakim,passed once the missing 1999-2000 game was filled
 00-0011675,Bam Morris,filled,Bam Morris,"overlap 1/1 seasons match, career totals match on 3 stats"
 00-0016041,Barron Tanner,missing,Barron Tanner,no pre-1999 season rows found in tables
 00-0018259,Barron Wortham,filled,Barron Wortham,"overlap 2/2 seasons match, career totals match on 2 stats"
@@ -70,7 +70,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0017619,Bernard Whittington,filled,Bernard Whittington,"overlap 4/4 seasons match, career totals match on 1 stats"
 00-0006920,Bernardo Harris,filled,Bernardo Harris,"overlap 4/4 seasons match, career totals match on 2 stats"
 00-0012603,Bernie Parmalee,missing,Bernie Parmalee,no pre-1999 season rows found in tables
-00-0004888,Bert Emanuel,missing,Bert Emanuel,"career receiving_yards: pre-1999 4236 + 1999-on 581 = 4817, official 4852"
+00-0004888,Bert Emanuel,filled,Bert Emanuel,passed once the missing 1999-2000 game was filled
 00-0001176,Bertrand Berry,missing,Bertrand Berry,"career sacks: pre-1999 4 + 1999-on 58.5 = 62.5, official 65"
 00-0008435,Bill Johnson,missing,"",no Wikipedia page with matching PFR ID
 00-0014004,Bill Romanowski,filled,Bill Romanowski,"overlap 5/5 seasons match, career totals match on 2 stats"
@@ -96,7 +96,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0000727,Brad Banta,missing,"",no Wikipedia page with matching PFR ID
 00-0003738,Brad Culpepper,missing,Brad Culpepper,no pre-1999 season rows found in tables
 00-0008097,Brad Jackson,missing,Brad Jackson,no pre-1999 season rows found in tables
-00-0008442,Brad Johnson,filled,Brad Johnson (American football),"overlap 10/10 seasons match, career totals match on 3 stats"
+00-0008442,Brad Johnson,filled,Brad Johnson (American football),"overlap 10/10 seasons match, career totals match on 7 stats"
 00-0012446,Brad Ottis,missing,Brad Ottis,no pre-1999 season rows found in tables
 00-0015106,Brady Smith,filled,Brady Smith (American football),"overlap 7/7 seasons match, career totals match on 2 stats"
 00-0001098,Brandon Bennett,missing,Brandon Bennett,no pre-1999 season rows found in tables
@@ -107,10 +107,10 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0000136,Brent Alexander,filled,Brent Alexander,"overlap 7/7 seasons match, career totals match on 2 stats"
 00-0002186,Brentson Buckner,missing,Brentson Buckner,no pre-1999 season rows found in tables
 00-0000969,Brett Bech,missing,Brett Bech,no pre-1999 season rows found in tables
-00-0005106,Brett Favre,filled,Brett Favre,"overlap 12/12 seasons match, career totals match on 1 stats"
+00-0005106,Brett Favre,filled,Brett Favre,"overlap 12/12 seasons match, career totals match on 5 stats"
 00-0000172,Brian Alford,missing,Brian Alford,no pre-1999 season rows found in tables
 00-0004073,Brian Dawkins,filled,Brian Dawkins,"overlap 13/13 seasons match, career totals match on 2 stats"
-00-0006423,Brian Griese,filled,Brian Griese,"overlap 10/10 seasons match, career totals match on 1 stats"
+00-0006423,Brian Griese,filled,Brian Griese,"overlap 10/10 seasons match, career totals match on 5 stats"
 00-0009106,Brian Kelly,missing,"",no Wikipedia page with matching PFR ID
 00-0009237,Brian Kinchen,missing,Brian Kinchen,no pre-1999 season rows found in tables
 00-0009443,Brian Kozlowski,missing,Brian Kozlowski,no pre-1999 season rows found in tables
@@ -130,7 +130,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0017467,Bryant Westbrook,filled,Bryant Westbrook,"overlap 4/4 seasons match, career totals match on 1 stats"
 00-0018405,Bryant Young,filled,Bryant Young,"overlap 9/9 seasons match, career totals match on 1 stats"
 00-0012679,Bryce Paup,filled,Bryce Paup,"overlap 2/2 seasons match, career totals match on 2 stats"
-00-0001785,Bubby Brister,filled,Bubby Brister,"overlap 2/2 seasons match, career totals match on 3 stats"
+00-0001785,Bubby Brister,filled,Bubby Brister,"overlap 2/2 seasons match, career totals match on 7 stats"
 00-0003718,Buddy Crutchfield,missing,Buddy Crutchfield,no pre-1999 season rows found in tables
 00-0002861,Byron Chamberlain,filled,Byron Chamberlain,"overlap 5/5 seasons match, career totals match on 3 stats"
 00-0006803,Byron Hanspard,missing,Byron Hanspard,no pre-1999 season rows found in tables
@@ -145,7 +145,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0006265,Carlton Gray,filled,Carlton Gray,"overlap 1/1 seasons match, career totals match on 2 stats"
 00-0009561,Carnell Lake,filled,Carnell Lake,"overlap 2/2 seasons match, career totals match on 2 stats"
 00-0003825,Casey Dailey,missing,Casey Dailey,no pre-1999 season rows found in tables
-00-0017415,Casey Weldon,filled,Casey Weldon,"overlap 1/1 seasons match, career totals match on 1 stats"
+00-0017415,Casey Weldon,filled,Casey Weldon,"overlap 1/1 seasons match, career totals match on 5 stats"
 00-0006818,Cedric Harden,missing,Cedric Harden,no pre-1999 season rows found in tables
 00-0008703,Cedric Jones,filled,Cedric Jones (defensive end),"overlap 2/2 seasons match, career totals match on 1 stats"
 00-0001707,Chad Bratzke,filled,Chad Bratzke,"overlap 5/5 seasons match, career totals match on 1 stats"
@@ -155,7 +155,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0004717,Chad Eaton,filled,Chad Eaton,"overlap 5/5 seasons match, career totals match on 1 stats"
 00-0005060,Chad Fann,missing,Chad Fann,no pre-1999 season rows found in tables
 00-0007283,Chad Hennings,missing,Chad Hennings,no pre-1999 season rows found in tables
-00-0009842,Chad Lewis,missing,Chad Lewis,"career receiving_yards: pre-1999 94 + 1999-on 2255 = 2349, official 2361"
+00-0009842,Chad Lewis,filled,Chad Lewis,passed once the missing 1999-2000 game was filled
 00-0014539,Chad Scott,filled,Chad Scott,"overlap 8/8 seasons match, career totals match on 1 stats"
 00-0004318,Charles Dimry,missing,Charles Dimry,no pre-1999 season rows found in tables
 00-0006633,Charles Haley,missing,Charles Haley,no pre-1999 season rows found in tables
@@ -177,7 +177,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0002544,Chris Calloway,filled,Chris Calloway,"overlap 2/2 seasons match, career totals match on 2 stats"
 00-0002613,Chris Canty,missing,Chris Canty (defensive back),no pre-1999 season rows found in tables
 00-0002720,Chris Carter,filled,Chris Carter (defensive back),"overlap 4/4 seasons match, career totals match on 2 stats"
-00-0002876,Chris Chandler,filled,Chris Chandler (American football),"overlap 6/6 seasons match, career totals match on 1 stats"
+00-0002876,Chris Chandler,filled,Chris Chandler (American football),"overlap 6/6 seasons match, career totals match on 5 stats"
 00-0004386,Chris Doering,missing,Chris Doering,no pre-1999 season rows found in tables
 00-0004396,Chris Doleman,filled,Chris Doleman,"overlap 1/1 seasons match, career totals match on 2 stats"
 00-0004505,Chris Draft,missing,Chris Draft,"career sacks: pre-1999 0 + 1999-on 18 = 18, official 16"
@@ -189,7 +189,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0007359,Chris Hewitt,missing,Chris Hewitt,no pre-1999 season rows found in tables
 00-0007795,Chris Howard,missing,Chris Howard (American football),no pre-1999 season rows found in tables
 00-0007849,Chris Hudson,missing,Chris Hudson (American football),no pre-1999 season rows found in tables
-00-0011244,Chris Miller,filled,Chris Miller (quarterback),"overlap 1/1 seasons match, career totals match on 1 stats"
+00-0011244,Chris Miller,filled,Chris Miller (quarterback),"overlap 1/1 seasons match, career totals match on 5 stats"
 00-0011350,Chris Mims,filled,Chris Mims,"overlap 1/1 seasons match, career totals match on 1 stats"
 00-0012340,Chris Oldham,missing,Chris Oldham,no pre-1999 season rows found in tables
 00-0012764,Chris Penn,missing,Chris Penn (American football),no pre-1999 season rows found in tables
@@ -201,7 +201,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0017209,Chris Warren,missing,Chris Warren (American football),"career rushing_yards: page has no pre-1999 rushing_yards but career total needs 6997 more; career rushing_tds: page has no pre-1999 rushing_tds but career total needs 48 more; career receiving_yards: pre-1999 6997 + 1999-on 527 = 7524, official 1935"
 00-0005101,Christian Fauria,filled,Christian Fauria,"overlap 9/9 seasons match, career totals match on 3 stats"
 00-0012841,Christian Peter,filled,Christian Peter,"overlap 4/4 seasons match, career totals match on 1 stats"
-00-0004972,Chuck Evans,missing,Chuck Evans (fullback),"career rushing_yards: pre-1999 364 + 1999-on 126 = 490, official 498"
+00-0004972,Chuck Evans,filled,Chuck Evans (fullback),passed once the missing 1999-2000 game was filled
 00-0012423,Chuck Osborne,missing,Chuck Osborne (American football),no pre-1999 season rows found in tables
 00-0015124,Chuck Smith,filled,Chuck Smith (defensive end),"overlap 2/2 seasons match, career totals match on 2 stats"
 00-0017668,Chuck Wiley,missing,Chuck Wiley,no pre-1999 season rows found in tables
@@ -223,14 +223,14 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0001896,Cornell Brown,filled,Cornell Brown,"overlap 5/5 seasons match, career totals match on 1 stats"
 00-0009148,Cortez Kennedy,filled,Cortez Kennedy,"overlap 2/2 seasons match, career totals match on 2 stats"
 00-0001897,Corwin Brown,missing,Corwin Brown,no pre-1999 season rows found in tables
-00-0014450,Cory Schlesinger,missing,Cory Schlesinger,"career rushing_tds: pre-1999 1 + 1999-on 5 = 6, official 5; career receiving_tds: pre-1999 4 + 1999-on 7 = 11, official 9"
+00-0014450,Cory Schlesinger,missing,Cory Schlesinger,no pre-1999 season rows found in tables
 00-0007120,Courtney Hawkins,filled,Courtney Hawkins (American football),"overlap 2/2 seasons match, career totals match on 3 stats"
 00-0012066,Craig Newsome,filled,Craig Newsome,"overlap 1/1 seasons match, career totals match on 1 stats"
 00-0014376,Craig Sauer,missing,Craig Sauer,no pre-1999 season rows found in tables
 00-0002721,Cris Carter,filled,Cris Carter,"overlap 4/4 seasons match, career totals match on 3 stats"
 00-0004337,Cris Dishman,filled,Cris Dishman,"overlap 2/2 seasons match, career totals match on 1 stats"
 00-0002180,Curtis Buckley,missing,Curtis Buckley,no pre-1999 season rows found in tables
-00-0003396,Curtis Conway,missing,Curtis Conway,"career receptions: pre-1999 285 + 1999-on 307 = 592, official 594"
+00-0003396,Curtis Conway,filled,Curtis Conway,passed once the missing 1999-2000 game was filled
 00-0004916,Curtis Enis,filled,Curtis Enis,"overlap 2/2 seasons match, career totals match on 5 stats"
 00-0010442,Curtis Martin,filled,Curtis Martin,"overlap 7/7 seasons match, career totals match on 5 stats"
 00-0001902,Cyron Brown,missing,Cyron Brown,no pre-1999 season rows found in tables
@@ -245,12 +245,12 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0007835,Damon Huard,missing,Damon Huard,no pre-1999 season rows found in tables
 00-0008723,Damon Jones,missing,Damon Jones (American football),no pre-1999 season rows found in tables
 00-0001681,Dan Brandenburg,missing,Dan Brandenburg,no pre-1999 season rows found in tables
-00-0010379,Dan Marino,filled,Dan Marino,"overlap 1/1 seasons match, career totals match on 1 stats"
+00-0010379,Dan Marino,filled,Dan Marino,"overlap 1/1 seasons match, career totals match on 5 stats"
 00-0012463,Dan Owens,missing,Dan Owens,no pre-1999 season rows found in tables
 00-0017698,Dan Wilkinson,missing,Dan Wilkinson,no pre-1999 season rows found in tables
 00-0017762,Dan Williams,missing,Dan Williams (defensive end),no pre-1999 season rows found in tables
 00-0015847,Dana Stubblefield,missing,Dana Stubblefield,no pre-1999 season rows found in tables
-00-0009007,Danny Kanell,filled,Danny Kanell,"overlap 3/3 seasons match, career totals match on 1 stats"
+00-0009007,Danny Kanell,filled,Danny Kanell,"overlap 3/3 seasons match, career totals match on 5 stats"
 00-0018333,Danny Wuerffel,missing,Danny Wuerffel,no pre-1999 season rows found in tables
 00-0007647,Darick Holmes,missing,Darick Holmes,no pre-1999 season rows found in tables
 00-0007590,Darius Holland,missing,Darius Holland,no pre-1999 season rows found in tables
@@ -273,7 +273,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0005760,Daryl Gardener,filled,Daryl Gardener,"overlap 5/5 seasons match, career totals match on 2 stats"
 00-0008660,Daryl Johnston,filled,Daryl Johnston,"overlap 1/1 seasons match, career totals match on 2 stats"
 00-0013122,Daryl Porter,missing,Daryl Porter (safety),no pre-1999 season rows found in tables
-00-0001907,Dave Brown,filled,Dave Brown (quarterback),"overlap 2/2 seasons match, career totals match on 1 stats"
+00-0001907,Dave Brown,filled,Dave Brown (quarterback),"overlap 2/2 seasons match, career totals match on 5 stats"
 00-0011551,Dave Moore,missing,Dave Moore (tight end),no pre-1999 season rows found in tables
 00-0016242,Dave Thomas,missing,Dave Thomas (cornerback),no pre-1999 season rows found in tables
 00-0004634,David Dunn,missing,David Dunn (American football),no pre-1999 season rows found in tables
@@ -292,7 +292,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0001919,Derek Brown,missing,Derek Brown (tight end),no pre-1999 season rows found in tables
 00-0010107,Derek Loville,filled,Derek Loville,"overlap 1/1 seasons match, career totals match on 2 stats"
 00-0015151,Derek M. Smith,filled,Derek Smith (linebacker),"overlap 10/10 seasons match, career totals match on 2 stats"
-00-0000145,Derrick Alexander,missing,Derrick Alexander (wide receiver),"career receptions: pre-1999 244 + 1999-on 169 = 413, official 417; career receiving_yards: pre-1999 4144 + 1999-on 2779 = 6923, official 6971"
+00-0000145,Derrick Alexander,filled,Derrick Alexander (wide receiver),passed once the missing 1999-2000 game was filled
 00-0001833,Derrick Brooks,filled,Derrick Brooks,"overlap 10/10 seasons match, career totals match on 2 stats"
 00-0006930,Derrick Harris,missing,Derrick Harris (American football),no pre-1999 season rows found in tables
 00-0000146,Derrick L. Alexander,missing,"",no Wikipedia page with matching PFR ID
@@ -309,7 +309,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0017241,Dewayne Washington,filled,Dewayne Washington,"overlap 7/7 seasons match, career totals match on 1 stats"
 00-0003140,Dexter Coakley,filled,Dexter Coakley,"overlap 8/8 seasons match, career totals match on 2 stats"
 00-0010699,Dexter McCleon,filled,Dexter McCleon,"overlap 8/8 seasons match, career totals match on 2 stats"
-00-0002266,Dialleo Burks,missing,Dialleo Burks,"career receptions: pre-1999 13 + 1999-on 0 = 13, official 468; career receiving_yards: pre-1999 109 + 1999-on 0 = 109, official 6321; career receiving_tds: pre-1999 2 + 1999-on 0 = 2, official 121"
+00-0002266,Dialleo Burks,missing,Dialleo Burks,"career receptions: pre-1999 0 + 1999-on 0 = 0, official 468; career receiving_yards: pre-1999 0 + 1999-on 0 = 0, official 6321; career receiving_tds: pre-1999 0 + 1999-on 0 = 0, official 121"
 00-0008329,Dietrich Jells,missing,Dietrich Jells,no pre-1999 season rows found in tables
 00-0012946,Dino Philyaw,missing,Dino Philyaw,no pre-1999 season rows found in tables
 00-0003970,Don Davis,missing,Don Davis (linebacker),no pre-1999 season rows found in tables
@@ -325,9 +325,9 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0001922,Doug Brown,missing,Doug Brown (gridiron football),no pre-1999 season rows found in tables
 00-0003320,Doug Colman,missing,Doug Colman,no pre-1999 season rows found in tables
 00-0004978,Doug Evans,missing,Doug Evans (American football),no pre-1999 season rows found in tables
-00-0005363,Doug Flutie,missing,Doug Flutie,"career passing_yards: pre-1999 46269 + 1999-on 9757 = 56026, official 14715; career rushing_yards: pre-1999 5253 + 1999-on 1041 = 6294, official 1634; career rushing_tds: pre-1999 69 + 1999-on 7 = 76, official 10"
-00-0012726,Doug Pederson,filled,Doug Pederson,"overlap 6/6 seasons match, career totals match on 1 stats"
-00-0001361,Drew Bledsoe,filled,Drew Bledsoe,"overlap 7/8 seasons match, career totals match on 1 stats"
+00-0005363,Doug Flutie,filled,Doug Flutie,"overlap 7/7 seasons match, career totals match on 7 stats"
+00-0012726,Doug Pederson,filled,Doug Pederson,"overlap 6/6 seasons match, career totals match on 5 stats"
+00-0001361,Drew Bledsoe,filled,Drew Bledsoe,"overlap 7/8 seasons match, career totals match on 5 stats"
 00-0003112,Duane Clemons,filled,Duane Clemons,"overlap 7/7 seasons match, career totals match on 1 stats"
 00-0015577,Duane Starks,filled,Duane Starks,"overlap 7/7 seasons match, career totals match on 1 stats"
 00-0015523,Duce Staley,filled,Duce Staley,"overlap 7/7 seasons match, career totals match on 5 stats"
@@ -353,7 +353,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0000147,Elijah Alexander,missing,Elijah Alexander,no pre-1999 season rows found in tables
 00-0017787,Elijah Williams,missing,Elijah Williams (defensive back),no pre-1999 season rows found in tables
 00-0008494,Ellis Johnson,filled,Ellis Johnson (defensive lineman),"overlap 6/6 seasons match, career totals match on 2 stats"
-00-0006300,Elvis Grbac,missing,Elvis Grbac,"career passing_yards: pre-1999 6183 + 1999-on 10356 = 16539, official 16774"
+00-0006300,Elvis Grbac,filled,Elvis Grbac,passed once the missing 1999-2000 game was filled
 00-0010785,Emmanuel McDaniel,missing,Emmanuel McDaniel,no pre-1999 season rows found in tables
 00-0015165,Emmitt Smith,filled,Emmitt Smith,"overlap 6/6 seasons match, career totals match on 5 stats"
 00-0000204,Eric Allen,filled,Eric Allen,"overlap 3/3 seasons match, career totals match on 2 stats"
@@ -364,10 +364,10 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0003781,Eric Curry,filled,Eric Curry,"overlap 1/1 seasons match, career totals match on 1 stats"
 00-0003977,Eric Davis,filled,Eric Davis (American football),"overlap 4/4 seasons match, career totals match on 2 stats"
 00-0006324,Eric Green,filled,Eric Green (tight end),"overlap 1/1 seasons match, career totals match on 3 stats"
-00-0007375,Eric Hicks,missing,Eric Hicks (American football),"career sacks: pre-1999 0 + 1999-on 42 = 42, official 44.5"
+00-0007375,Eric Hicks,filled,Eric Hicks (American football),passed once the missing 1999-2000 game was filled
 00-0007433,Eric Hill,missing,Eric Hill (American football),no pre-1999 season rows found in tables
 00-0011151,Eric Metcalf,filled,Eric Metcalf,"overlap 3/3 seasons match, career totals match on 3 stats"
-00-0011770,Eric Moulds,missing,Eric Moulds,"career receptions: pre-1999 116 + 1999-on 644 = 760, official 764; career receiving_yards: pre-1999 1941 + 1999-on 8003 = 9944, official 9995"
+00-0011770,Eric Moulds,filled,Eric Moulds,passed once the missing 1999-2000 game was filled
 00-0012320,Eric Ogbogu,missing,Eric Ogbogu,no pre-1999 season rows found in tables
 00-0015069,Eric Smedley,missing,Eric Smedley,no pre-1999 season rows found in tables
 00-0015947,Eric Swann,missing,Eric Swann,no pre-1999 season rows found in tables
@@ -375,7 +375,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0016824,Eric Vance,missing,Eric Vance,no pre-1999 season rows found in tables
 00-0017193,Eric Warfield,filled,Eric Warfield,"overlap 7/7 seasons match, career totals match on 2 stats"
 00-0018483,Eric Zeier,missing,Eric Zeier,1999+ rows don't match nflverse: 1999 pass_attempts: wiki 35 vs nflverse 54
-00-0009451,Erik Kramer,filled,Erik Kramer,"overlap 1/1 seasons match, career totals match on 3 stats"
+00-0009451,Erik Kramer,filled,Erik Kramer,"overlap 1/1 seasons match, career totals match on 7 stats"
 00-0015776,Erik Storz,missing,Erik Storz,no pre-1999 season rows found in tables
 00-0008745,Ernest Jones,missing,Ernest Jones (defensive lineman),no pre-1999 season rows found in tables
 00-0003400,Ernie Conwell,filled,Ernie Conwell,"overlap 8/8 seasons match, career totals match on 3 stats"
@@ -401,7 +401,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0016098,Fred Taylor,filled,Fred Taylor (running back),"overlap 11/12 seasons match, career totals match on 5 stats"
 00-0016263,Fred Thomas,filled,Fred Thomas (cornerback),"overlap 9/9 seasons match, career totals match on 2 stats"
 00-0017341,Fred Weary,filled,Fred Weary (defensive back),"overlap 5/5 seasons match, career totals match on 1 stats"
-00-0008749,Freddie Jones,missing,Freddie Jones (American football),"career receptions: pre-1999 98 + 1999-on 302 = 400, official 404; career receiving_yards: pre-1999 1107 + 1999-on 3080 = 4187, official 4232"
+00-0008749,Freddie Jones,filled,Freddie Jones (American football),passed once the missing 1999-2000 game was filled
 00-0012191,Gabe Northern,missing,Gabe Northern,no pre-1999 season rows found in tables
 00-0017691,Gabe Wilkins,filled,Gabe Wilkins,"overlap 1/1 seasons match, career totals match on 1 stats"
 00-0007180,Garrison Hearst,filled,Garrison Hearst,"overlap 4/4 seasons match, career totals match on 5 stats"
@@ -438,7 +438,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0010366,Greg Manusky,missing,Greg Manusky,no pre-1999 season rows found in tables
 00-0011885,Greg Myers,missing,Greg Myers (American football),no pre-1999 season rows found in tables
 00-0015477,Greg Spires,filled,Greg Spires,"overlap 9/9 seasons match, career totals match on 1 stats"
-00-0005589,Gus Frerotte,filled,Gus Frerotte,"overlap 10/10 seasons match, career totals match on 1 stats"
+00-0005589,Gus Frerotte,filled,Gus Frerotte,"overlap 10/10 seasons match, career totals match on 5 stats"
 00-0007089,Harald Hasselbach,missing,Harald Hasselbach,no pre-1999 season rows found in tables
 00-0012102,Hardy Nickerson,filled,Hardy Nickerson,"overlap 4/4 seasons match, career totals match on 2 stats"
 00-0011718,Harold Morrow,missing,Harold Morrow,no pre-1999 season rows found in tables
@@ -462,7 +462,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0000134,Ink Aleaga,missing,Ink Aleaga,no pre-1999 season rows found in tables
 00-0015195,Irv Smith,filled,Irv Smith Sr.,"overlap 1/1 seasons match, career totals match on 2 stats"
 00-0005616,Irving Fryar,missing,Irving Fryar,"career receptions: pre-1999 851 + 1999-on 67 = 918, official 851; career receiving_yards: pre-1999 13179 + 1999-on 802 = 13981, official 12785; career receiving_tds: pre-1999 88 + 1999-on 7 = 95, official 84"
-00-0002099,Isaac Bruce,missing,Isaac Bruce,"career receptions: pre-1999 312 + 1999-on 703 = 1015, official 1024; career receiving_yards: pre-1999 4663 + 1999-on 10451 = 15114, official 15208"
+00-0002099,Isaac Bruce,filled,Isaac Bruce,passed once the missing 1999-2000 game was filled
 00-0002469,Isaac Byrd,missing,Isaac Byrd,no pre-1999 season rows found in tables
 00-0011224,Itula Mili,missing,Itula Mili,no pre-1999 season rows found in tables
 00-0013536,Izell Reese,filled,Izell Reese,"overlap 6/6 seasons match, career totals match on 1 stats"
@@ -471,8 +471,8 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0015751,J.J. Stokes,missing,"",no Wikipedia page with matching PFR ID
 00-0006949,Jackie Harris,filled,Jackie Harris,"overlap 3/3 seasons match, career totals match on 3 stats"
 00-0006331,Jacquez Green,missing,Jacquez Green,no pre-1999 season rows found in tables
-00-0004161,Jake Delhomme,filled,Jake Delhomme,"overlap 11/11 seasons match, career totals match on 1 stats"
-00-0013042,Jake Plummer,filled,Jake Plummer,"overlap 7/8 seasons match, career totals match on 1 stats"
+00-0004161,Jake Delhomme,filled,Jake Delhomme,"overlap 11/11 seasons match, career totals match on 5 stats"
+00-0013042,Jake Plummer,filled,Jake Plummer,"overlap 7/8 seasons match, career totals match on 5 stats"
 00-0013512,Jake Reed,filled,Jake Reed (American football),"overlap 4/4 seasons match, career totals match on 3 stats"
 00-0000316,Jamal Anderson,filled,Jamal Anderson,"overlap 3/3 seasons match, career totals match on 5 stats"
 00-0017813,Jamal Williams,filled,Jamal Williams,"overlap 12/12 seasons match, career totals match on 2 stats"
@@ -513,17 +513,17 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0012842,Jason Peter,missing,Jason Peter,no pre-1999 season rows found in tables
 00-0014637,Jason Sehorn,filled,Jason Sehorn,"overlap 5/5 seasons match, career totals match on 1 stats"
 00-0014902,Jason Simmons,filled,Jason Simmons,"overlap 9/9 seasons match, career totals match on 2 stats"
-00-0016112,Jason Taylor,missing,Jason Taylor (American football),"career sacks: pre-1999 14 + 1999-on 123.5 = 137.5, official 139.5"
+00-0016112,Jason Taylor,filled,Jason Taylor (American football),passed once the missing 1999-2000 game was filled
 00-0001058,Jay Bellamy,filled,Jay Bellamy,"overlap 9/9 seasons match, career totals match on 2 stats"
-00-0005180,Jay Fiedler,missing,Jay Fiedler,"career passing_yards: pre-1999 41 + 1999-on 11619 = 11660, official 11844"
+00-0005180,Jay Fiedler,filled,Jay Fiedler,passed once the missing 1999-2000 game was filled
 00-0006208,Jay Graham,missing,Jay Graham,no pre-1999 season rows found in tables
 00-0013728,Jay Riemersma,filled,Jay Riemersma,"overlap 6/6 seasons match, career totals match on 3 stats"
 00-0017825,Jay Williams,filled,Jay Williams (American football),"overlap 6/6 seasons match, career totals match on 2 stats"
 00-0002928,Je'Rod Cherry,filled,Je'Rod Cherry,"overlap 6/6 seasons match, career totals match on 1 stats"
-00-0001335,Jeff Blake,filled,Jeff Blake,"overlap 7/7 seasons match, career totals match on 3 stats"
+00-0001335,Jeff Blake,filled,Jeff Blake,"overlap 7/7 seasons match, career totals match on 7 stats"
 00-0001658,Jeff Brady,missing,Jeff Brady,no pre-1999 season rows found in tables
 00-0002328,Jeff Burris,filled,Jeff Burris,"overlap 5/5 seasons match, career totals match on 1 stats"
-00-0005885,Jeff George,missing,Jeff George,career rushing_yards: page has no pre-1999 rushing_yards but career total needs 242 more; career rushing_tds: page has no pre-1999 rushing_tds but career total needs 2 more
+00-0005885,Jeff George,missing,Jeff George,"career interceptions_thrown: pre-1999 92 + 1999-on 21 = 113, official 112; career rushing_yards: page has no pre-1999 rushing_yards but career total needs 242 more; career rushing_tds: page has no pre-1999 rushing_tds but career total needs 2 more"
 00-0006103,Jeff Gooch,missing,Jeff Gooch,no pre-1999 season rows found in tables
 00-0006210,Jeff Graham,filled,Jeff Graham,"overlap 3/3 seasons match, career totals match on 3 stats"
 00-0009420,Jeff Kopp,missing,Jeff Kopp,no pre-1999 season rows found in tables
@@ -553,8 +553,8 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0016667,Jessie Tuggle,filled,Jessie Tuggle,"overlap 2/2 seasons match, career totals match on 2 stats"
 00-0009619,Jevon Langford,missing,Jevon Langford,no pre-1999 season rows found in tables
 00-0005296,Jim Flanigan,missing,Jim Flanigan,career receiving_tds: page has no pre-1999 receiving_tds but career total needs 3 more
-00-0006808,Jim Harbaugh,filled,Jim Harbaugh,"overlap 2/2 seasons match, career totals match on 3 stats"
-00-0011276,Jim Miller,filled,Jim Miller (quarterback),"overlap 4/4 seasons match, career totals match on 1 stats"
+00-0006808,Jim Harbaugh,filled,Jim Harbaugh,"overlap 2/2 seasons match, career totals match on 7 stats"
+00-0011276,Jim Miller,filled,Jim Miller (quarterback),"overlap 4/4 seasons match, career totals match on 5 stats"
 00-0012005,Jim Nelson,missing,Jim Nelson (American football),no pre-1999 season rows found in tables
 00-0007512,Jimmy Hitchcock,filled,Jimmy Hitchcock (cornerback),"overlap 3/3 seasons match, career totals match on 1 stats"
 00-0015218,Jimmy Smith,filled,Jimmy Smith (wide receiver),"overlap 7/7 seasons match, career totals match on 3 stats"
@@ -579,7 +579,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0003470,John Copeland,filled,John Copeland,"overlap 2/2 seasons match, career totals match on 1 stats"
 00-0004004,John Davis,missing,"",no Wikipedia page with matching PFR ID
 00-0005176,John Fiala,missing,John Fiala,no pre-1999 season rows found in tables
-00-0005600,John Friesz,filled,John Friesz,"overlap 2/2 seasons match, career totals match on 1 stats"
+00-0005600,John Friesz,filled,John Friesz,"overlap 2/2 seasons match, career totals match on 5 stats"
 00-0011333,John Henry Mills,missing,John Henry Mills,no pre-1999 season rows found in tables
 00-0007587,John Holecek,filled,John Holecek,"overlap 4/4 seasons match, career totals match on 2 stats"
 00-0008966,John Jurkovic,missing,John Jurkovic,no pre-1999 season rows found in tables
@@ -590,7 +590,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0016210,John Thierry,filled,John Thierry,"overlap 4/4 seasons match, career totals match on 1 stats"
 00-0011727,Johnnie Morton,filled,Johnnie Morton,"overlap 7/7 seasons match, career totals match on 3 stats"
 00-0011068,Johnny McWilliams,missing,Johnny McWilliams,no pre-1999 season rows found in tables
-00-0009311,Jon Kitna,filled,Jon Kitna,"overlap 12/12 seasons match, career totals match on 1 stats"
+00-0009311,Jon Kitna,filled,Jon Kitna,"overlap 12/12 seasons match, career totals match on 5 stats"
 00-0013773,Jon Ritchie,filled,Jon Ritchie,"overlap 6/6 seasons match, career totals match on 4 stats"
 00-0018141,Jon Witman,missing,Jon Witman,no pre-1999 season rows found in tables
 00-0009960,Jonathan Linton,missing,Jonathan Linton,no pre-1999 season rows found in tables
@@ -623,7 +623,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0016207,Keith Thibodeaux,missing,Keith Thibodeaux (American football),no pre-1999 season rows found in tables
 00-0016599,Keith Traylor,filled,Keith Traylor,"overlap 9/9 seasons match, career totals match on 2 stats"
 00-0017255,Keith Washington,missing,Keith Washington (American football),no pre-1999 season rows found in tables
-00-0007576,Kelly Holcomb,filled,Kelly Holcomb,"overlap 6/6 seasons match, career totals match on 1 stats"
+00-0007576,Kelly Holcomb,filled,Kelly Holcomb,"overlap 6/6 seasons match, career totals match on 5 stats"
 00-0013261,Kelvin Pritchett,missing,Kelvin Pritchett,no pre-1999 season rows found in tables
 00-0004294,Ken Dilger,filled,Ken Dilger,"overlap 6/6 seasons match, career totals match on 3 stats"
 00-0008041,Ken Irvin,filled,Ken Irvin,"overlap 6/6 seasons match, career totals match on 2 stats"
@@ -632,11 +632,11 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0009612,Kenard Lang,filled,Kenard Lang,"overlap 8/8 seasons match, career totals match on 1 stats"
 00-0002459,Kenny Bynum,missing,Kenny Bynum,no pre-1999 season rows found in tables
 00-0007659,Kenny Holmes,filled,Kenny Holmes,"overlap 5/5 seasons match, career totals match on 2 stats"
-00-0011446,Kenny Mixon,missing,Kenny Mixon,"career sacks: pre-1999 2 + 1999-on 15 = 17, official 18.5"
+00-0011446,Kenny Mixon,filled,Kenny Mixon,passed once the missing 1999-2000 game was filled
 00-0014753,Kenny Shedd,missing,Kenny Shedd,no pre-1999 season rows found in tables
 00-0017487,Kenny Wheaton,missing,Kenny Wheaton,no pre-1999 season rows found in tables
-00-0006212,Kent Graham,filled,Kent Graham,"overlap 3/3 seasons match, career totals match on 1 stats"
-00-0003292,Kerry Collins,filled,Kerry Collins,"overlap 13/13 seasons match, career totals match on 1 stats"
+00-0006212,Kent Graham,filled,Kent Graham,"overlap 3/3 seasons match, career totals match on 5 stats"
+00-0003292,Kerry Collins,filled,Kerry Collins,"overlap 13/13 seasons match, career totals match on 5 stats"
 00-0008941,Kerry Joseph,missing,Kerry Joseph,no pre-1999 season rows found in tables
 00-0000025,Kevin Abrams,missing,Kevin Abrams (cornerback),no pre-1999 season rows found in tables
 00-0002742,Kevin Carter,filled,Kevin Carter (American football),"overlap 10/10 seasons match, career totals match on 1 stats"
@@ -660,18 +660,18 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0000279,Kimble Anders,filled,Kimble Anders,"overlap 2/2 seasons match, career totals match on 1 stats"
 00-0016956,Kimo von Oelhoffen,filled,Kimo von Oelhoffen,"overlap 9/9 seasons match, career totals match on 1 stats"
 00-0010619,Kivuusama Mays,missing,Kivuusama Mays,no pre-1999 season rows found in tables
-00-0015700,Kordell Stewart,filled,Kordell Stewart,"overlap 7/7 seasons match, career totals match on 3 stats"
-00-0004229,Koy Detmer,filled,Koy Detmer,"overlap 7/7 seasons match, career totals match on 1 stats"
+00-0015700,Kordell Stewart,filled,Kordell Stewart,"overlap 7/7 seasons match, career totals match on 7 stats"
+00-0004229,Koy Detmer,filled,Koy Detmer,"overlap 7/7 seasons match, career totals match on 5 stats"
 00-0010333,Kris Mangum,filled,Kris Mangum,"overlap 8/8 seasons match, career totals match on 3 stats"
 00-0006178,Kurt Gouveia,missing,Kurt Gouveia,no pre-1999 season rows found in tables
 00-0014512,Kurt Schulz,missing,"",no Wikipedia page with matching PFR ID
-00-0017200,Kurt Warner,missing,Kurt Warner,"career passing_yards: pre-1999 39 + 1999-on 31992 = 32031, official 32344"
+00-0017200,Kurt Warner,filled,Kurt Warner,passed once the missing 1999-2000 game was filled
 00-0009659,Kwamie Lassiter,filled,Kwamie Lassiter,"overlap 6/6 seasons match, career totals match on 1 stats"
 00-0001661,Kyle Brady,filled,Kyle Brady,"overlap 9/9 seasons match, career totals match on 3 stats"
 00-0015914,Kywin Supernaw,missing,Kywin Supernaw,no pre-1999 season rows found in tables
 00-0006051,La'Roi Glover,filled,La'Roi Glover,"overlap 10/10 seasons match, career totals match on 2 stats"
 00-0002583,Lamar Campbell,missing,Lamar Campbell (American football),no pre-1999 season rows found in tables
-00-0015242,Lamar Smith,missing,Lamar Smith (American football),"career rushing_yards: pre-1999 1743 + 1999-on 3048 = 4791, official 4853"
+00-0015242,Lamar Smith,filled,Lamar Smith (American football),passed once the missing 1999-2000 game was filled
 00-0017218,Lamont Warren,missing,Lamont Warren,no pre-1999 season rows found in tables
 00-0001981,Lance Brown,missing,Lance Brown,no pre-1999 season rows found in tables
 00-0008664,Lance Johnstone,filled,Lance Johnstone,"overlap 8/8 seasons match, career totals match on 2 stats"
@@ -698,7 +698,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0009978,Leonard Little,missing,Leonard Little,"career sacks: pre-1999 0.5 + 1999-on 85.5 = 86, official 87.5"
 00-0007520,Leroy Hoard,filled,Leroy Hoard,"overlap 1/1 seasons match, career totals match on 2 stats"
 00-0012274,Leslie O'Neal,filled,Leslie O'Neal,"overlap 1/1 seasons match, career totals match on 2 stats"
-00-0014790,Leslie Shepherd,missing,Leslie Shepherd (American football),"career receptions: pre-1999 125 + 1999-on 56 = 181, official 183; career receiving_yards: pre-1999 2112 + 1999-on 699 = 2811, official 2832"
+00-0014790,Leslie Shepherd,filled,Leslie Shepherd (American football),passed once the missing 1999-2000 game was filled
 00-0000405,Lester Archambeau,missing,Lester Archambeau,no pre-1999 season rows found in tables
 00-0009298,Levon Kirkland,filled,Levon Kirkland,"overlap 4/4 seasons match, career totals match on 2 stats"
 00-0002377,Lewis Bush,missing,Lewis Bush,no pre-1999 season rows found in tables
@@ -731,14 +731,14 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0013888,Marcus Robinson,missing,Marcus Robinson (American football),"career receptions: pre-1999 5 + 1999-on 321 = 326, official 325"
 00-0000871,Mario Bates,filled,Mario Bates,"overlap 2/2 seasons match, career totals match on 4 stats"
 00-0002102,Mark Bruener,filled,Mark Bruener,"overlap 9/9 seasons match, career totals match on 3 stats"
-00-0002110,Mark Brunell,filled,Mark Brunell,"overlap 11/11 seasons match, career totals match on 1 stats"
+00-0002110,Mark Brunell,filled,Mark Brunell,"overlap 11/11 seasons match, career totals match on 5 stats"
 00-0002688,Mark Carrier,filled,Mark Carrier (safety),"overlap 2/2 seasons match, career totals match on 1 stats"
 00-0002958,Mark Chmura,filled,Mark Chmura,"overlap 1/1 seasons match, career totals match on 3 stats"
 00-0005202,Mark Fields,filled,Mark Fields (linebacker),"overlap 5/5 seasons match, career totals match on 2 stats"
 00-0006977,Mark Harris,missing,Mark Harris (American football),no pre-1999 season rows found in tables
 00-0010259,Mark Maddox,missing,Mark Maddox,no pre-1999 season rows found in tables
 00-0011013,Mark McMillian,missing,Mark McMillian,no pre-1999 season rows found in tables
-00-0014234,Mark Rypien,filled,Mark Rypien,"overlap 1/1 seasons match, career totals match on 1 stats"
+00-0014234,Mark Rypien,filled,Mark Rypien,"overlap 1/1 seasons match, career totals match on 5 stats"
 00-0015255,Mark Smith,filled,Mark Smith (American football),"overlap 4/4 seasons match, career totals match on 1 stats"
 00-0016295,Mark Thomas,missing,Mark Thomas (defensive end),no pre-1999 season rows found in tables
 00-0017492,Mark Wheeler,missing,Mark Wheeler,no pre-1999 season rows found in tables
@@ -746,7 +746,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0005405,Marlon Forbes,missing,Marlon Forbes,no pre-1999 season rows found in tables
 00-0013111,Marquez Pope,missing,"",no Wikipedia page with matching PFR ID
 00-0017052,Marquis Walker,missing,Marquis Walker,no pre-1999 season rows found in tables
-00-0005092,Marshall Faulk,missing,Marshall Faulk,"career rushing_yards: pre-1999 5320 + 1999-on 6905 = 12225, official 12279; career receptions: pre-1999 297 + 1999-on 463 = 760, official 767; career receiving_yards: pre-1999 2804 + 1999-on 3999 = 6803, official 6875"
+00-0005092,Marshall Faulk,filled,Marshall Faulk,passed once the missing 1999-2000 game was filled
 00-0002908,Martin Chase,missing,Martin Chase,no pre-1999 season rows found in tables
 00-0007023,Martin Harrison,filled,Martin Harrison (American football),"overlap 1/1 seasons match, career totals match on 1 stats"
 00-0002748,Marty Carter,filled,Marty Carter,"overlap 3/3 seasons match, career totals match on 2 stats"
@@ -791,7 +791,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0014600,Mike Scurlock,missing,Mike Scurlock,no pre-1999 season rows found in tables
 00-0014655,Mike Sellers,missing,Mike Sellers,no pre-1999 season rows found in tables
 00-0016399,Mike Thompson,missing,Mike Thompson (American football),no pre-1999 season rows found in tables
-00-0016538,Mike Tomczak,filled,Mike Tomczak,"overlap 1/1 seasons match, career totals match on 3 stats"
+00-0016538,Mike Tomczak,filled,Mike Tomczak,"overlap 1/1 seasons match, career totals match on 7 stats"
 00-0016960,Mike Vrabel,missing,Mike Vrabel,"career sacks: pre-1999 5 + 1999-on 51 = 56, official 57"
 00-0017428,Mike Wells,filled,Mike Wells (defensive lineman),"overlap 3/3 seasons match, career totals match on 2 stats"
 00-0013712,Mikhael Ricks,missing,Mikhael Ricks,no pre-1999 season rows found in tables
@@ -812,7 +812,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0017340,Nate Wayne,filled,Nate Wayne,"overlap 7/7 seasons match, career totals match on 2 stats"
 00-0004025,Nathan Davis,missing,Nathan Davis (gridiron football),no pre-1999 season rows found in tables
 00-0011081,Natrone Means,filled,Natrone Means,"overlap 1/1 seasons match, career totals match on 2 stats"
-00-0012261,Neil O'Donnell,filled,Neil O'Donnell,"overlap 5/5 seasons match, career totals match on 1 stats"
+00-0012261,Neil O'Donnell,filled,Neil O'Donnell,"overlap 5/5 seasons match, career totals match on 5 stats"
 00-0015267,Neil Smith,filled,Neil Smith (American football),"overlap 2/2 seasons match, career totals match on 1 stats"
 00-0007026,Nolan Harrison,missing,Nolan Harrison,no pre-1999 season rows found in tables
 00-0006766,Norman Hand,filled,Norman Hand,"overlap 6/6 seasons match, career totals match on 1 stats"
@@ -845,13 +845,13 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0011425,Pete Mitchell,filled,Pete Mitchell (American football),"overlap 4/4 seasons match, career totals match on 3 stats"
 00-0011516,Pete Monty,missing,Pete Monty,no pre-1999 season rows found in tables
 00-0001544,Peter Boulware,filled,Peter Boulware,"overlap 6/6 seasons match, career totals match on 2 stats"
-00-0010346,Peyton Manning,filled,Peyton Manning,"overlap 16/16 seasons match, career totals match on 1 stats"
+00-0010346,Peyton Manning,filled,Peyton Manning,"overlap 16/16 seasons match, career totals match on 5 stats"
 00-0006795,Phil Hansen,filled,Phil Hansen (American football),"overlap 3/3 seasons match, career totals match on 2 stats"
 00-0003874,Phillip Daniels,filled,Phillip Daniels,"overlap 11/11 seasons match, career totals match on 2 stats"
 00-0017169,Phillip Ward,missing,Phillip Ward,no pre-1999 season rows found in tables
 00-0015437,Phillippi Sparks,missing,Phillippi Sparks,no pre-1999 season rows found in tables
-00-0007661,Priest Holmes,missing,Priest Holmes,"career rushing_yards: pre-1999 1008 + 1999-on 7112 = 8120, official 8172; career receptions: pre-1999 43 + 1999-on 294 = 337, official 339"
-00-0008059,Qadry Ismail,missing,Qadry Ismail,"career receptions: pre-1999 118 + 1999-on 231 = 349, official 353; career receiving_yards: pre-1999 1856 + 1999-on 3235 = 5091, official 5137"
+00-0007661,Priest Holmes,filled,Priest Holmes,passed once the missing 1999-2000 game was filled
+00-0008059,Qadry Ismail,filled,Qadry Ismail,passed once the missing 1999-2000 game was filled
 00-0003504,Quentin Coryatt,filled,Quentin Coryatt,"overlap 1/1 seasons match, career totals match on 2 stats"
 00-0004705,Quinn Early,filled,Quinn Early,"overlap 1/1 seasons match, career totals match on 3 stats"
 00-0011053,R.W. McQuarters,missing,"",no Wikipedia page with matching PFR ID
@@ -859,7 +859,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0002701,Rae Carruth,missing,Rae Carruth,no pre-1999 season rows found in tables
 00-0008060,Raghib Ismail,filled,Rocket Ismail,"overlap 3/3 seasons match, career totals match on 3 stats"
 00-0010805,Ramos McDonald,missing,Ramos McDonald,no pre-1999 season rows found in tables
-00-0003761,Randall Cunningham,filled,Randall Cunningham,"overlap 3/3 seasons match, career totals match on 3 stats"
+00-0003761,Randall Cunningham,filled,Randall Cunningham,"overlap 3/3 seasons match, career totals match on 5 stats"
 00-0006063,Randall Godfrey,filled,Randall Godfrey,"overlap 9/9 seasons match, career totals match on 2 stats"
 00-0008921,Randy Jordan,missing,Randy Jordan,no pre-1999 season rows found in tables
 00-0011754,Randy Moss,missing,Randy Moss,"career receptions: pre-1999 69 + 1999-on 913 = 982, official 983"
@@ -900,17 +900,17 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0008922,Richard Jordan,missing,Richard Jordan (American football),no pre-1999 season rows found in tables
 00-0000339,Richie Anderson,missing,Richie Anderson (American football),career receptions: page has no pre-1999 receptions but career total needs 103 more; career receiving_yards: page has no pre-1999 receiving_yards but career total needs 785 more; career receiving_tds: page has no pre-1999 receiving_tds but career total needs 2 more
 00-0010175,Rick Lyle,filled,Rick Lyle,"overlap 5/5 seasons match, career totals match on 1 stats"
-00-0011378,Rick Mirer,filled,Rick Mirer,"overlap 2/3 seasons match, career totals match on 1 stats"
+00-0011378,Rick Mirer,filled,Rick Mirer,"overlap 2/3 seasons match, career totals match on 5 stats"
 00-0016189,Rick Terry,missing,Rick Terry,no pre-1999 season rows found in tables
 00-0004574,Rickey Dudley,filled,Rickey Dudley,"overlap 6/6 seasons match, career totals match on 3 stats"
-00-0013268,Ricky Proehl,missing,Ricky Proehl,"career receptions: pre-1999 433 + 1999-on 234 = 667, official 669; career receiving_yards: pre-1999 5702 + 1999-on 3152 = 8854, official 8878"
+00-0013268,Ricky Proehl,filled,Ricky Proehl,passed once the missing 1999-2000 game was filled
 00-0017322,Ricky Watters,filled,Ricky Watters,"overlap 3/3 seasons match, career totals match on 5 stats"
 00-0003060,Rico Clark,missing,Rico Clark,no pre-1999 season rows found in tables
 00-0012578,Riddick Parker,missing,Riddick Parker,no pre-1999 season rows found in tables
 00-0002294,Rob Burnett,missing,Rob Burnett (American football),no pre-1999 season rows found in tables
 00-0005560,Rob Fredrickson,filled,Rob Fredrickson,"overlap 4/4 seasons match, career totals match on 2 stats"
 00-0007640,Rob Holmberg,missing,Rob Holmberg,no pre-1999 season rows found in tables
-00-0008612,Rob Johnson,missing,Rob Johnson (American football),"career passing_yards: pre-1999 1278 + 1999-on 4339 = 5617, official 5795; career rushing_yards: pre-1999 174 + 1999-on 659 = 833, official 877"
+00-0008612,Rob Johnson,filled,Rob Johnson (American football),passed once the missing 1999-2000 game was filled
 00-0009120,Rob Kelly,missing,Rob Kelly (American football),no pre-1999 season rows found in tables
 00-0011601,Rob Moore,filled,Rob Moore (American football),"overlap 1/1 seasons match, career totals match on 3 stats"
 00-0000601,Robert Bailey,missing,Robert Bailey (American football),no pre-1999 season rows found in tables
@@ -934,7 +934,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0011811,Roderick Mullen,missing,Roderick Mullen,no pre-1999 season rows found in tables
 00-0017922,Rodney A. Williams,missing,"",no Wikipedia page with matching PFR ID
 00-0007030,Rodney Harrison,missing,Rodney Harrison,"career sacks: pre-1999 9 + 1999-on 22 = 31, official 30.5"
-00-0012732,Rodney Peete,filled,Rodney Peete,"overlap 4/4 seasons match, career totals match on 1 stats"
+00-0012732,Rodney Peete,filled,Rodney Peete,"overlap 4/4 seasons match, career totals match on 5 stats"
 00-0016321,Rodney Thomas,missing,Rodney Thomas,no pre-1999 season rows found in tables
 00-0013214,Roell Preston,missing,Roell Preston,no pre-1999 season rows found in tables
 00-0017924,Roland Williams,missing,Roland Williams,no pre-1999 season rows found in tables
@@ -952,7 +952,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0000758,Roy Barker,missing,Roy Barker (American football),no pre-1999 season rows found in tables
 00-0006728,Ruffin Hamilton,missing,Ruffin Hamilton,no pre-1999 season rows found in tables
 00-0010491,Russell Maryland,filled,Russell Maryland,"overlap 2/2 seasons match, career totals match on 2 stats"
-00-0009715,Ryan Leaf,missing,Ryan Leaf,"career passing_yards: pre-1999 1289 + 1999-on 2315 = 3604, official 3666"
+00-0009715,Ryan Leaf,filled,Ryan Leaf,passed once the missing 1999-2000 game was filled
 00-0011038,Ryan McNeil,missing,Ryan McNeil (American football),no pre-1999 season rows found in tables
 00-0012940,Ryan Phillips,filled,Ryan Phillips (American football),"overlap 3/3 seasons match, career totals match on 2 stats"
 00-0015711,Ryan Stewart,missing,Ryan Stewart (American football),no pre-1999 season rows found in tables
@@ -973,10 +973,10 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0006380,Scott Greene,missing,Scott Greene,no pre-1999 season rows found in tables
 00-0009438,Scott Kowalkowski,missing,Scott Kowalkowski,no pre-1999 season rows found in tables
 00-0010844,Scott McGarrahan,filled,Scott McGarrahan,"overlap 7/7 seasons match, career totals match on 2 stats"
-00-0011434,Scott Mitchell,missing,Scott Mitchell (quarterback),"career passing_yards: pre-1999 14452 + 1999-on 1052 = 15504, official 15692"
+00-0011434,Scott Mitchell,filled,Scott Mitchell (quarterback),passed once the missing 1999-2000 game was filled
 00-0015053,Scott Slutzker,missing,Scott Slutzker,no pre-1999 season rows found in tables
 00-0016739,Scott Turner,missing,Scott Turner (politician),no pre-1999 season rows found in tables
-00-0018518,Scott Zolak,filled,Scott Zolak,"overlap 1/1 seasons match, career totals match on 1 stats"
+00-0018518,Scott Zolak,filled,Scott Zolak,"overlap 1/1 seasons match, career totals match on 5 stats"
 00-0004077,Sean Dawkins,filled,Sean Dawkins,"overlap 3/3 seasons match, career totals match on 3 stats"
 00-0005962,Sean Gilbert,missing,Sean Gilbert,no pre-1999 season rows found in tables
 00-0006997,Sean Harris,missing,Sean Harris (American football),no pre-1999 season rows found in tables
@@ -1009,8 +1009,8 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0001604,Stephen Boyd,filled,Stephen Boyd (American football),"overlap 3/3 seasons match, career totals match on 2 stats"
 00-0004052,Stephen Davis,missing,Stephen Davis (American football),career receptions: page has no pre-1999 receptions but career total needs 39 more; career receiving_yards: page has no pre-1999 receiving_yards but career total needs 397 more; career receiving_tds: page has no pre-1999 receiving_tds but career total needs 2 more
 00-0000500,Steve Atwater,filled,Steve Atwater,"overlap 1/1 seasons match, career totals match on 2 stats"
-00-0001218,Steve Beuerlein,filled,Steve Beuerlein,"overlap 4/4 seasons match, career totals match on 1 stats"
-00-0001471,Steve Bono,filled,Steve Bono,"overlap 1/1 seasons match, career totals match on 1 stats"
+00-0001218,Steve Beuerlein,filled,Steve Beuerlein,"overlap 4/4 seasons match, career totals match on 5 stats"
+00-0001471,Steve Bono,filled,Steve Bono,"overlap 1/1 seasons match, career totals match on 5 stats"
 00-0002380,Steve Bush,missing,Steve Bush,no pre-1999 season rows found in tables
 00-0005384,Steve Foley,filled,Steve Foley (linebacker),"overlap 6/6 seasons match, career totals match on 2 stats"
 00-0008063,Steve Israel,missing,Steve Israel (American football),no pre-1999 season rows found in tables
@@ -1023,7 +1023,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0016568,Steve Tovar,missing,Steve Tovar,no pre-1999 season rows found in tables
 00-0017121,Steve Walsh,missing,Steve Walsh (American football),no pre-1999 season rows found in tables
 00-0017576,Steve White,missing,Steve White (American football),no pre-1999 season rows found in tables
-00-0018441,Steve Young,filled,Steve Young,"overlap 1/1 seasons match, career totals match on 3 stats"
+00-0018441,Steve Young,filled,Steve Young,"overlap 1/1 seasons match, career totals match on 7 stats"
 00-0011613,Stevon Moore,missing,Stevon Moore,no pre-1999 season rows found in tables
 00-0002787,Stoney Case,missing,Stoney Case,no pre-1999 season rows found in tables
 00-0000231,Taje Allen,missing,Taje Allen,no pre-1999 season rows found in tables
@@ -1039,7 +1039,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0014743,Terrance Shaw,filled,Terrance Shaw,"overlap 6/6 seasons match, career totals match on 1 stats"
 00-0002185,Terrell Buckley,filled,Terrell Buckley,"overlap 7/7 seasons match, career totals match on 2 stats"
 00-0004054,Terrell Davis,filled,Terrell Davis,"overlap 3/3 seasons match, career totals match on 2 stats"
-00-0005324,Terrell Fletcher,missing,Terrell Fletcher,"career rushing_yards: pre-1999 1126 + 1999-on 741 = 1867, official 1871; career receptions: pre-1999 133 + 1999-on 119 = 252, official 259; career receiving_yards: pre-1999 982 + 1999-on 895 = 1877, official 1943"
+00-0005324,Terrell Fletcher,filled,Terrell Fletcher,passed once the missing 1999-2000 game was filled
 00-0012478,Terrell Owens,filled,Terrell Owens,"overlap 12/12 seasons match, career totals match on 3 stats"
 00-0000232,Terry Allen,filled,Terry Allen (running back),"overlap 3/3 seasons match, career totals match on 3 stats"
 00-0001247,Terry Billups,missing,Terry Billups,no pre-1999 season rows found in tables
@@ -1052,7 +1052,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0011187,Terry Mickens,missing,Terry Mickens,no pre-1999 season rows found in tables
 00-0013411,Thomas Randolph,filled,Thomas Randolph (American football),"overlap 1/1 seasons match, career totals match on 1 stats"
 00-0015314,Thomas Smith,missing,Thomas Smith (cornerback),no pre-1999 season rows found in tables
-00-0016331,Thurman Thomas,missing,Thurman Thomas,"career rushing_yards: pre-1999 11786 + 1999-on 264 = 12050, official 12074; career receptions: pre-1999 453 + 1999-on 16 = 469, official 472; career receiving_yards: pre-1999 4304 + 1999-on 128 = 4432, official 4458"
+00-0016331,Thurman Thomas,filled,Thurman Thomas,passed once the missing 1999-2000 game was filled
 00-0000745,Tiki Barber,filled,Tiki Barber,"overlap 8/8 seasons match, career totals match on 5 stats"
 00-0001224,Tim Biakabutuka,filled,Tim Biakabutuka,"overlap 3/3 seasons match, career totals match on 5 stats"
 00-0001566,Tim Bowens,filled,Tim Bowens,"overlap 6/6 seasons match, career totals match on 2 stats"
@@ -1068,7 +1068,7 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0012673,Tito Paul,missing,Tito Paul,no pre-1999 season rows found in tables
 00-0018246,Tito Wooten,filled,Tito Wooten,"overlap 1/1 seasons match, career totals match on 1 stats"
 00-0001545,Todd Bouman,missing,Todd Bouman,no pre-1999 season rows found in tables
-00-0003315,Todd Collins,filled,Todd Collins (quarterback),"overlap 8/8 seasons match, career totals match on 1 stats"
+00-0003315,Todd Collins,filled,Todd Collins (quarterback),"overlap 8/8 seasons match, career totals match on 5 stats"
 00-0003316,Todd F. Collins,missing,"",no Wikipedia page with matching PFR ID
 00-0010173,Todd Lyght,filled,Todd Lyght,"overlap 4/4 seasons match, career totals match on 1 stats"
 00-0000768,Tom Barndt,missing,Tom Barndt,no pre-1999 season rows found in tables
@@ -1076,23 +1076,23 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0009360,Tom Knight,filled,Tom Knight (American football),"overlap 4/4 seasons match, career totals match on 2 stats"
 00-0011000,Tom McManus,missing,Tom McManus (American football),no pre-1999 season rows found in tables
 00-0001114,Tommy Bennett,missing,"",no Wikipedia page with matching PFR ID
-00-0010261,Tommy Maddox,filled,Tommy Maddox,"overlap 5/5 seasons match, career totals match on 1 stats"
+00-0010261,Tommy Maddox,missing,Tommy Maddox,"career completions: pre-1999 83 + 1999-on 603 = 686, official 683"
 00-0016842,Tommy Vardell,filled,Tommy Vardell,"overlap 1/1 seasons match, career totals match on 3 stats"
-00-0000722,Tony Banks,filled,Tony Banks (American football),"overlap 6/6 seasons match, career totals match on 1 stats"
+00-0000722,Tony Banks,filled,Tony Banks (American football),"overlap 6/6 seasons match, career totals match on 5 stats"
 00-0001368,Tony Blevins,missing,Tony Blevins,no pre-1999 season rows found in tables
 00-0001623,Tony Brackens,missing,Tony Brackens,"career sacks: pre-1999 17.5 + 1999-on 36 = 53.5, official 55"
 00-0002713,Tony Carter,filled,Tony Carter (running back),"overlap 4/4 seasons match, career totals match on 1 stats"
 00-0003128,Tony Cline,missing,Tony Cline Jr.,no pre-1999 season rows found in tables
 00-0003895,Tony Darden,missing,Tony Darden (American football),no pre-1999 season rows found in tables
-00-0006101,Tony Gonzalez,missing,Tony Gonzalez,"career receptions: pre-1999 92 + 1999-on 1229 = 1321, official 1325"
+00-0006101,Tony Gonzalez,filled,Tony Gonzalez,passed once the missing 1999-2000 game was filled
 00-0006299,Tony Graziani,missing,Tony Graziani,no pre-1999 season rows found in tables
 00-0007749,Tony Horne,missing,Tony Horne,no pre-1999 season rows found in tables
-00-0010477,Tony Martin,missing,Tony Martin (American football),"career receiving_yards: pre-1999 7087 + 1999-on 1967 = 9054, official 9065"
+00-0010477,Tony Martin,filled,Tony Martin (American football),passed once the missing 1999-2000 game was filled
 00-0010746,Tony McCoy,missing,Tony McCoy (American football),no pre-1999 season rows found in tables
 00-0010859,Tony McGee,missing,Tony McGee (tight end),"career receiving_tds: pre-1999 16 + 1999-on 5 = 21, official 30"
 00-0012614,Tony Parrish,filled,Tony Parrish,"overlap 8/8 seasons match, career totals match on 2 stats"
 00-0012876,Tony Peterson,missing,Tony Peterson,no pre-1999 season rows found in tables
-00-0013694,Tony Richardson,missing,Tony Richardson (American football),"career rushing_yards: pre-1999 84 + 1999-on 1602 = 1686, official 1727; career receptions: pre-1999 7 + 1999-on 199 = 206, official 210; career receiving_yards: pre-1999 37 + 1999-on 1484 = 1521, official 1543"
+00-0013694,Tony Richardson,filled,Tony Richardson (American football),passed once the missing 1999-2000 game was filled
 00-0014918,Tony Simmons,missing,Tony Simmons (wide receiver),no pre-1999 season rows found in tables
 00-0015002,Tony Siragusa,missing,Tony Siragusa,no pre-1999 season rows found in tables
 00-0017945,Tony Williams,filled,Tony Williams (American football),"overlap 6/6 seasons match, career totals match on 1 stats"
@@ -1109,18 +1109,18 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0013498,Travis Reece,missing,Travis Reece,no pre-1999 season rows found in tables
 00-0010243,Tremain Mack,missing,Tremain Mack,no pre-1999 season rows found in tables
 00-0015655,Tremayne Stephens,missing,Tremayne Stephens,no pre-1999 season rows found in tables
-00-0004293,Trent Dilfer,filled,Trent Dilfer,"overlap 8/8 seasons match, career totals match on 3 stats"
-00-0006355,Trent Green,filled,Trent Green,"overlap 9/9 seasons match, career totals match on 1 stats"
+00-0004293,Trent Dilfer,filled,Trent Dilfer,"overlap 8/8 seasons match, career totals match on 7 stats"
+00-0006355,Trent Green,filled,Trent Green,"overlap 9/9 seasons match, career totals match on 5 stats"
 00-0013282,Trevor Pryce,missing,Trevor Pryce,"career sacks: pre-1999 10.5 + 1999-on 79 = 89.5, official 91"
 00-0008961,Trey Junkin,missing,Trey Junkin,no pre-1999 season rows found in tables
-00-0000104,Troy Aikman,filled,Troy Aikman,"overlap 2/2 seasons match, career totals match on 1 stats"
+00-0000104,Troy Aikman,filled,Troy Aikman,"overlap 2/2 seasons match, career totals match on 5 stats"
 00-0002068,Troy Brown,filled,Troy Brown,"overlap 9/9 seasons match, career totals match on 4 stats"
 00-0004060,Troy Davis,filled,Troy Davis (running back),"overlap 1/1 seasons match, career totals match on 4 stats"
 00-0004524,Troy Drayton,filled,Troy Drayton,"overlap 2/2 seasons match, career totals match on 3 stats"
 00-0016924,Troy Vincent,filled,Troy Vincent,"overlap 8/8 seasons match, career totals match on 2 stats"
 00-0018072,Troy Wilson,missing,Troy Wilson (defensive lineman),no pre-1999 season rows found in tables
 00-0014200,Twan Russell,missing,Twan Russell,no pre-1999 season rows found in tables
-00-0004230,Ty Detmer,filled,Ty Detmer,"overlap 2/2 seasons match, career totals match on 1 stats"
+00-0004230,Ty Detmer,filled,Ty Detmer,"overlap 2/2 seasons match, career totals match on 5 stats"
 00-0006692,Ty Hallock,missing,Ty Hallock,no pre-1999 season rows found in tables
 00-0007815,Ty Howard,missing,Ty Howard,no pre-1999 season rows found in tables
 00-0009687,Ty Law,filled,Ty Law,"overlap 11/11 seasons match, career totals match on 1 stats"
@@ -1140,12 +1140,12 @@ player_id,player_name,pre1999_status,wikipedia_title,note
 00-0003629,Vernon Crawford,missing,Vernon Crawford,no pre-1999 season rows found in tables
 00-0006356,Victor Green,missing,Victor Green,no pre-1999 season rows found in tables
 00-0001783,Vincent Brisby,missing,Vincent Brisby,no pre-1999 season rows found in tables
-00-0016193,Vinny Testaverde,filled,Vinny Testaverde,"overlap 9/9 seasons match, career totals match on 3 stats"
+00-0016193,Vinny Testaverde,filled,Vinny Testaverde,"overlap 9/9 seasons match, career totals match on 7 stats"
 00-0015336,Vinson Smith,missing,Vinson Smith,no pre-1999 season rows found in tables
 00-0007611,Vonnie Holliday,missing,Vonnie Holliday,"career sacks: pre-1999 8 + 1999-on 57.5 = 65.5, official 62.5"
 00-0007007,Walt Harris,filled,Walt Harris (cornerback),"overlap 10/10 seasons match, career totals match on 2 stats"
 00-0013422,Walter Rasby,missing,Walter Rasby,no pre-1999 season rows found in tables
-00-0011524,Warren Moon,filled,Warren Moon,"overlap 2/2 seasons match, career totals match on 3 stats"
+00-0011524,Warren Moon,filled,Warren Moon,"overlap 2/2 seasons match, career totals match on 7 stats"
 00-0014358,Warren Sapp,filled,Warren Sapp,"overlap 9/9 seasons match, career totals match on 2 stats"
 00-0004640,Warrick Dunn,filled,Warrick Dunn,"overlap 10/10 seasons match, career totals match on 5 stats"
 00-0002962,Wayne Chrebet,filled,Wayne Chrebet,"overlap 7/7 seasons match, career totals match on 3 stats"

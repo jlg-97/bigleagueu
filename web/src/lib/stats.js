@@ -120,6 +120,19 @@ export function buildQuery(f) {
 
   return `
 with by_season as (${bySeasonSql(f)}),
+-- Teams a player suited up for in the chosen seasons, most games first ("MIN:188:12,PHI:64:4").
+-- A season counts for the team he finished it with.
+team_games as (
+  select player_id, team, sum(games)::INTEGER as g, count(*)::INTEGER as n, max(season) as last
+  from by_season
+  where team is not null
+  group by player_id, team
+),
+team_list as (
+  select player_id, string_agg(team || ':' || g || ':' || n, ',' order by g desc, last desc) as team_games
+  from team_games
+  group by player_id
+),
 per_player as (
   select
     f.player_id,
@@ -135,9 +148,11 @@ select
   p.player_id, p.player_name, p.position, p.college, p.college_conference,
   p.pro_bowls::INTEGER as pro_bowls,
   p.pre1999_status,
+  tl.team_games,
   s.* exclude (player_id)
 from per_player s
 join dim_players p using (player_id)
+left join team_list tl using (player_id)
 join selections sel on
      sel.kind = 'all'
   or (sel.kind = 'school' and p.college = sel.name)

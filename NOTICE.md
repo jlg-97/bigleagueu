@@ -8,7 +8,7 @@ each dataset keeps its own license and terms.
 | [nflverse](https://github.com/nflverse/nflverse-data) | Players, rosters, weekly player stats (1999 on), draft picks, Pro Bowls and All-Pros | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Site footer and About page, this file |
 | [Pro Football Reference](https://www.pro-football-reference.com) | Draft, Pro Bowl and All-Pro data, as redistributed by nflverse | Received through nflverse; nothing is downloaded from Sports Reference sites | About page, this file |
 | [CollegeFootballData.com](https://collegefootballdata.com) | Each school's current conference, classification and colors (`/teams`) | [CFBD Terms of Use](https://collegefootballdata.com/terms); attribution optional, commercial use allowed | "Data provided by CollegeFootballData.com" on the About page, site footer |
-| [English Wikipedia](https://en.wikipedia.org) | Pre-1999 regular season stats from player articles | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Site footer and About page; every row links to the article revision used |
+| [English Wikipedia](https://en.wikipedia.org) | Pre-1999 regular season stats from player articles, and player lines for the 3 games of 1999-2000 that nflverse lacks | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Site footer and About page; every row links to the article revision used |
 | [Wikidata](https://www.wikidata.org) | ESPN IDs used to find players' Wikipedia articles | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | This file (not required) |
 
 ## Changes we make
@@ -19,8 +19,9 @@ are kept only when they pass the checks in [`ingest/pre1999/README.md`](ingest/p
 
 ## Share-alike data
 
-`transform/seeds/pre1999_seasons.csv`, `transform/seeds/pre1999_players.csv` and the season files in
-`ingest/pre1999/` are adapted from Wikipedia and are shared under **CC BY-SA 4.0**. Anyone may reuse them under the
+`transform/seeds/pre1999_seasons.csv`, `transform/seeds/pre1999_players.csv`,
+`transform/seeds/missing_game_stats.csv` and the season files in `ingest/pre1999/` and `ingest/missing_games/` are
+adapted from Wikipedia and are shared under **CC BY-SA 4.0**. Anyone may reuse them under the
 same license, crediting Wikipedia's editors via the `source_url` links.
 
 ## Not used

@@ -6,19 +6,64 @@ const TEXT_COLS = [
   { key: 'player_name', label: 'Player' },
   { key: 'position', label: 'Pos' },
   { key: 'college', label: 'College' },
-  { key: 'team', label: 'NFL team' },
+  { key: 'top_team', label: 'Teams' },
 ];
+const TOP_TEAMS = 3;
+
+// "MIN:188:12,PHI:64:4" -> [{ team: 'MIN', games: 188, seasons: 12 }, ...], most games first.
+const parseTeams = (s) =>
+  (s ? String(s).split(',') : []).map((x) => {
+    const [team, games, seasons] = x.split(':');
+    return { team, games: Number(games), seasons: Number(seasons) };
+  });
+
+// Up to 3 teams by games played; tap to see games and seasons with each.
+function TeamsCell({ teams, open, onToggle }) {
+  if (teams.length === 0) return <td>–</td>;
+  const top = teams.slice(0, TOP_TEAMS);
+  const extra = teams.length - top.length;
+  const codes = (
+    <span className="team-codes">
+      {top.map((t, i) => <span key={t.team} className={i === 0 ? 'team-main' : undefined}>{t.team}</span>)}
+      {extra > 0 && <span className="team-extra">+{extra}</span>}
+    </span>
+  );
+  if (teams.length === 1) return <td>{codes}</td>;
+  return (
+    <td className="teams-cell">
+      <button type="button" className="teams-btn" aria-expanded={open} onClick={onToggle}
+        title={teams.map((t) => `${t.team}: ${t.games} games`).join(', ')}>
+        {codes}
+      </button>
+      {open && (
+        <ul className="team-list">
+          {teams.map((t) => (
+            <li key={t.team}>
+              <strong>{t.team}</strong> {t.games} {t.games === 1 ? 'game' : 'games'}, {t.seasons}{' '}
+              {t.seasons === 1 ? 'season' : 'seasons'}
+            </li>
+          ))}
+        </ul>
+      )}
+    </td>
+  );
+}
 
 export default function PlayerTable({ rows, view, colors, defaultSort, emptyText = 'No players match these filters.', coversPre1999 = false }) {
   const [sort, setSort] = useState({ key: defaultSort, dir: 'desc' });
   const [shown, setShown] = useState(PAGE);
+  const [openTeams, setOpenTeams] = useState(null);
   useEffect(() => { setSort({ key: defaultSort, dir: 'desc' }); }, [defaultSort]);
   useEffect(() => { setShown(PAGE); }, [rows]);
 
   // A player can match two selections (e.g. Ohio State and Big Ten); list him once.
   const players = useMemo(() => {
     const seen = new Map();
-    for (const r of rows) if (!seen.has(r.player_id)) seen.set(r.player_id, r);
+    for (const r of rows) {
+      if (seen.has(r.player_id)) continue;
+      const teams = parseTeams(r.team_games);
+      seen.set(r.player_id, { ...r, teams, top_team: teams[0]?.team ?? '' });
+    }
     const list = [...seen.values()];
     const { key, dir } = sort;
     const sign = dir === 'asc' ? 1 : -1;
@@ -68,7 +113,8 @@ export default function PlayerTable({ rows, view, colors, defaultSort, emptyText
                 </th>
                 <td>{r.position}</td>
                 <td style={{ color: r.sel_idx >= 0 ? colors[r.sel_idx] : undefined, fontWeight: 600 }}>{r.college}</td>
-                <td>{r.team}</td>
+                <TeamsCell teams={r.teams} open={openTeams === r.player_id}
+                  onToggle={() => setOpenTeams(openTeams === r.player_id ? null : r.player_id)} />
                 {view.cols.map((k) => <td key={k} className="num-col">{fmt(r[k], STATS[k].decimals ?? 0)}</td>)}
               </tr>
             ))}

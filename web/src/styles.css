@@ -80,6 +80,12 @@ a { color: var(--ink); }
 .empty { color: var(--muted); }
 .dagger { margin-left: 3px; color: var(--muted); font-weight: 500; cursor: help; }
 .footnote { margin: 0; font-size: 13px; color: var(--muted); }
+.team-codes { display: inline-flex; gap: 5px; white-space: nowrap; font-size: 13px; color: var(--muted); }
+.team-codes .team-main { color: var(--ink); font-weight: 600; }
+.team-extra { font-size: 12px; }
+.teams-btn { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--field); }
+.team-list { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.team-list strong { color: var(--ink); }
 .games-note { margin: -4px 0 0; font-size: 12px; color: var(--muted); opacity: 0.8; }
 
 /* leaderboard */

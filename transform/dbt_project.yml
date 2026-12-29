@@ -51,6 +51,15 @@ seeds:
         passes_defended: varchar
         forced_fumbles: varchar
         source_url: varchar
+    missing_game_stats:         # filled 1999-2000 games nflverse lacks (see ingest/missing_games)
+      +column_types:
+        player_id: varchar
+        season: integer
+        week: integer
+        season_type: varchar
+        game_id: varchar
+        team: varchar
+        source_url: varchar
     pre1999_players:
       +column_types:
         player_id: varchar

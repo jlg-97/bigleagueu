@@ -8,6 +8,8 @@ Run from the repo root:  python ingest/pre1999/build_seed.py
 Reads   ingest/pre1999/full_seasons.csv, full_results.csv, all_players.csv, data/raw/nflverse/rosters.parquet
 Writes  transform/seeds/pre1999_seasons.csv and transform/seeds/pre1999_players.csv
 """
+from pathlib import Path
+
 import duckdb
 
 STATS = ["games", "completions", "pass_attempts", "passing_yards", "passing_tds", "interceptions_thrown",
@@ -17,6 +19,16 @@ STATS = ["games", "completions", "pass_attempts", "passing_yards", "passing_tds"
 
 con = duckdb.connect()
 con.execute("create table s as select * from read_csv_auto('ingest/pre1999/full_seasons.csv')")
+# Players whose pre-1999 seasons only failed because nflverse was missing a 1999-2000 game, and pass once that
+# game is filled (see ingest/missing_games). Their pre-1999 rows still go through check 3 below.
+UNLOCKED = Path("ingest/missing_games/unlocked_pre1999_seasons.csv")
+unlocked_ids = set()
+if UNLOCKED.exists() and UNLOCKED.stat().st_size and len(UNLOCKED.read_text().splitlines()) > 1:
+    con.execute(f"insert into s by name select * from read_csv_auto('{UNLOCKED}')")
+    unlocked_ids = {r[0] for r in con.execute(f"select distinct gsis_id from read_csv_auto('{UNLOCKED}')").fetchall()}
+con.execute("create table unlocked (gsis_id varchar)")
+for g in unlocked_ids:
+    con.execute("insert into unlocked values (?)", [g])
 con.execute("create table r as select * from read_csv_auto('ingest/pre1999/full_results.csv')")
 con.execute("create table p as select * from read_csv_auto('ingest/pre1999/all_players.csv', all_varchar = true)")
 con.execute("""create table ro as
@@ -76,7 +88,8 @@ select
   case when exists (select 1 from seasons x where x.player_id = p.gsis_id and x.season_type = 'REG')
        then 'filled' else 'missing' end as pre1999_status,
   coalesce(r.wikipedia_title, '') as wikipedia_title,
-  coalesce(r.reason, '') as note
+  case when p.gsis_id in (select gsis_id from unlocked) then 'passed once the missing 1999-2000 game was filled'
+       else coalesce(r.reason, '') end as note
 from p left join r using (gsis_id)
 order by p.player_name
 """)

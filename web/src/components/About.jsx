@@ -62,6 +62,13 @@ export default function About() {
         counts are unofficial and can differ between sources. Tackles for loss are blank for every season before 1999.
       </p>
 
+      <h2>Are any games missing?</h2>
+      <p>
+        nflverse has no player stats for three games: the 1999 Ravens at Rams, and the 2000 Chargers at Chiefs and
+        Bills at Dolphins. We add a player's line for those games from Wikipedia only when it makes his career add up
+        to his official totals, so a few other players' 1999 or 2000 seasons may be one game short.
+      </p>
+
       <h2>Why does an old season show today's team?</h2>
       <p>
         Seasons are listed under the franchise's current team, so the team filters work across eras. For example, the

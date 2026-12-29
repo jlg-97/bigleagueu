@@ -1020,6 +1020,13 @@ gsis_id,season,season_type,team,assisted_tackles,carries,completions,forced_fumb
 00-0009829,1996,REG,GB,,121.0,,,16.0,,,,,,,5.0,226.0,31.0,5.0,566.0,,,,,,https://en.wikipedia.org/w/index.php?title=Dorsey_Levens&oldid=1393456213
 00-0009829,1997,REG,GB,,329.0,,,16.0,,,,,,,5.0,370.0,53.0,7.0,1435.0,,,,,,https://en.wikipedia.org/w/index.php?title=Dorsey_Levens&oldid=1393456213
 00-0009829,1998,REG,GB,,115.0,,,7.0,,,,,,,0.0,162.0,27.0,1.0,378.0,,,,,,https://en.wikipedia.org/w/index.php?title=Dorsey_Levens&oldid=1393456213
+00-0005363,1986,REG,CHI,,9.0,23.0,,4.0,,2.0,46.0,,3.0,361.0,,,,1.0,36.0,,,,,,https://en.wikipedia.org/w/index.php?title=Doug_Flutie&oldid=1393679754
+00-0005363,1987,REG,CHI/NE,,6.0,15.0,,2.0,,0.0,25.0,,1.0,199.0,,,,0.0,43.0,,,,,,https://en.wikipedia.org/w/index.php?title=Doug_Flutie&oldid=1393679754
+00-0005363,1988,REG,NE,,38.0,92.0,,11.0,,10.0,179.0,,8.0,1150.0,,,,1.0,179.0,,,,,,https://en.wikipedia.org/w/index.php?title=Doug_Flutie&oldid=1393679754
+00-0005363,1989,REG,NE,,16.0,36.0,,5.0,,4.0,91.0,,2.0,493.0,,,,0.0,87.0,,,,,,https://en.wikipedia.org/w/index.php?title=Doug_Flutie&oldid=1393679754
+00-0005363,1998,REG,BUF,,48.0,202.0,,13.0,,11.0,354.0,,20.0,2711.0,,,,1.0,248.0,,,,,,https://en.wikipedia.org/w/index.php?title=Doug_Flutie&oldid=1393679754
+00-0005363,1986,POST,CHI,,2.0,11.0,,1.0,,2.0,31.0,,1.0,134.0,,,,0.0,12.0,,,,,,https://en.wikipedia.org/w/index.php?title=Doug_Flutie&oldid=1393679754
+00-0005363,1998,POST,BUF,,4.0,21.0,,1.0,,1.0,36.0,,1.0,360.0,,,,0.0,29.0,,,,,,https://en.wikipedia.org/w/index.php?title=Doug_Flutie&oldid=1393679754
 00-0010650,1991,REG,NYG,,,,,16.0,,,,,,,0.0,146.0,16.0,,,,,,,,https://en.wikipedia.org/w/index.php?title=Ed_McCaffrey&oldid=1383849562
 00-0010650,1992,REG,NYG,,,,,16.0,,,,,,,5.0,610.0,49.0,,,,,,,,https://en.wikipedia.org/w/index.php?title=Ed_McCaffrey&oldid=1383849562
 00-0010650,1993,REG,NYG,,,,,16.0,,,,,,,2.0,335.0,27.0,,,,,,,,https://en.wikipedia.org/w/index.php?title=Ed_McCaffrey&oldid=1383849562
@@ -2588,10 +2595,6 @@ gsis_id,season,season_type,team,assisted_tackles,carries,completions,forced_fumb
 00-0003315,1998,REG,KC,,,,,0.0,,,,,,,,,,,,,,,,,https://en.wikipedia.org/w/index.php?title=Todd_Collins_(quarterback)&oldid=1384446335
 00-0009360,1997,REG,ARI,6.0,,,0.0,15.0,0.0,,,,,,,,,,,0.0,41.0,,,47.0,https://en.wikipedia.org/w/index.php?title=Tom_Knight_(American_football)&oldid=1383863884
 00-0009360,1998,REG,ARI,3.0,,,1.0,8.0,0.0,,,,,,,,,,,1.0,30.0,,,33.0,https://en.wikipedia.org/w/index.php?title=Tom_Knight_(American_football)&oldid=1383863884
-00-0010261,1992,REG,DEN,,9.0,66.0,,13.0,,9.0,121.0,,5.0,757.0,,,,0.0,20.0,,,,,,https://en.wikipedia.org/w/index.php?title=Tommy_Maddox&oldid=1393643034
-00-0010261,1993,REG,DEN,,2.0,1.0,,16.0,,0.0,1.0,,1.0,1.0,,,,0.0,-2.0,,,,,,https://en.wikipedia.org/w/index.php?title=Tommy_Maddox&oldid=1393643034
-00-0010261,1994,REG,LAR,,1.0,10.0,,5.0,,2.0,19.0,,0.0,141.0,,,,0.0,1.0,,,,,,https://en.wikipedia.org/w/index.php?title=Tommy_Maddox&oldid=1393643034
-00-0010261,1995,REG,NYG,,1.0,6.0,,16.0,,3.0,23.0,,0.0,49.0,,,,0.0,4.0,,,,,,https://en.wikipedia.org/w/index.php?title=Tommy_Maddox&oldid=1393643034
 00-0016842,1992,REG,CLE,,99.0,,,14.0,,,,,,,0.0,128.0,13.0,0.0,369.0,,,,,,https://en.wikipedia.org/w/index.php?title=Tommy_Vardell&oldid=1383838923
 00-0016842,1993,REG,CLE,,171.0,,,16.0,,,,,,,1.0,151.0,19.0,3.0,644.0,,,,,,https://en.wikipedia.org/w/index.php?title=Tommy_Vardell&oldid=1383838923
 00-0016842,1994,REG,CLE,,15.0,,,5.0,,,,,,,1.0,137.0,16.0,0.0,48.0,,,,,,https://en.wikipedia.org/w/index.php?title=Tommy_Vardell&oldid=1383838923
@@ -2672,11 +2675,6 @@ gsis_id,season,season_type,team,assisted_tackles,carries,completions,forced_fumb
 00-0017948,1996,POST,GB,0.0,,,0.0,3.0,1.0,,,,,,,,,,,0.0,2.0,,,2.0,https://en.wikipedia.org/w/index.php?title=Tyrone_Williams_(cornerback)&oldid=1383816030
 00-0017948,1997,POST,GB,1.0,,,0.0,3.0,1.0,,,,,,,,,,,0.0,8.0,,,9.0,https://en.wikipedia.org/w/index.php?title=Tyrone_Williams_(cornerback)&oldid=1383816030
 00-0017948,1998,POST,GB,0.0,,,0.0,1.0,0.0,,,,,,,,,,,0.0,3.0,,,3.0,https://en.wikipedia.org/w/index.php?title=Tyrone_Williams_(cornerback)&oldid=1383816030
-00-0011524,1978,REG,EDM,,,,,1.0,,,0.0,,,,,,,,,,,,,,https://en.wikipedia.org/w/index.php?title=Warren_Moon&oldid=1393149967
-00-0011524,1979,REG,EDM,,,5.0,,1.0,,0.0,11.0,,1.0,,,,,,,,,,,,https://en.wikipedia.org/w/index.php?title=Warren_Moon&oldid=1393149967
-00-0011524,1980,REG,EDM,,,21.0,,1.0,,1.0,33.0,,3.0,,,,,,,,,,,,https://en.wikipedia.org/w/index.php?title=Warren_Moon&oldid=1393149967
-00-0011524,1981,REG,EDM,,,13.0,,1.0,,3.0,27.0,,0.0,,,,,,,,,,,,https://en.wikipedia.org/w/index.php?title=Warren_Moon&oldid=1393149967
-00-0011524,1982,REG,EDM,,,21.0,,1.0,,1.0,33.0,,2.0,,,,,,,,,,,,https://en.wikipedia.org/w/index.php?title=Warren_Moon&oldid=1393149967
 00-0011524,1984,REG,HOU,,58.0,259.0,,16.0,,14.0,450.0,,12.0,3338.0,,,,1.0,211.0,,,,,,https://en.wikipedia.org/w/index.php?title=Warren_Moon&oldid=1393149967
 00-0011524,1985,REG,HOU,,39.0,200.0,,14.0,,19.0,377.0,,15.0,2709.0,,,,0.0,130.0,,,,,,https://en.wikipedia.org/w/index.php?title=Warren_Moon&oldid=1393149967
 00-0011524,1986,REG,HOU,,42.0,256.0,,15.0,,26.0,488.0,,13.0,3489.0,,,,2.0,157.0,,,,,,https://en.wikipedia.org/w/index.php?title=Warren_Moon&oldid=1393149967

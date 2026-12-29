@@ -22,7 +22,9 @@ export default function About() {
         nflverse's stats start in 1999. For players whose careers began earlier, we add their pre-1999 seasons from
         Wikipedia, back to 1983, but only after they pass three checks: their 1999+ seasons on Wikipedia match nflverse,
         their pre-1999 seasons plus 1999+ add up exactly to their official career totals, and each season lines up with
-        an NFL roster spot that year. About 4 in 10 of these players pass, including most Pro Bowlers.
+        an NFL roster spot that year. About 4 in 10 of these players pass, including most Pro Bowlers. Pre-1999
+        seasons are regular season only, since official career totals don't include the playoffs and we can't check
+        playoff numbers the same way.
       </p>
 
       <h2>What does the † mean?</h2>
@@ -75,8 +77,9 @@ export default function About() {
 
       <h2>Do the stats include the playoffs?</h2>
       <p>
-        By default, yes: <strong>Full season</strong> combines the regular season and playoffs. Use the{' '}
-        <strong>Games</strong> filter to see only the regular season or only the playoffs.
+        Not by default. <strong>Regular season</strong> matches official career totals. Use the{' '}
+        <strong>Games</strong> filter to pick <strong>Full season</strong> (regular season plus playoffs) or only the
+        playoffs. Playoff stats start in 1999.
       </p>
 
       <h2>What counts as active?</h2>

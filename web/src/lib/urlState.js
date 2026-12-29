@@ -32,16 +32,17 @@ export function paramsToFilters(params) {
   if (patch.measure && !['total', 'avg', 'players'].includes(patch.measure)) delete patch.measure;
   if (patch.group && !['school', 'conference'].includes(patch.group)) delete patch.group;
   if (patch.status && !['active', 'all'].includes(patch.status)) delete patch.status;
-  if (patch.seasonType && !['REG', 'POST'].includes(patch.seasonType)) delete patch.seasonType;
+  if (patch.seasonType && !['ALL', 'REG', 'POST'].includes(patch.seasonType)) delete patch.seasonType;
   return patch;
 }
 
-// Filters -> query string, leaving out "ALL" values to keep links short.
+// Filters -> query string, leaving out default values ("ALL", and regular season for games) to keep links short.
 export function filtersToQuery(f) {
   const p = new URLSearchParams();
   for (const s of f.selections) p.append('s', s.kind === 'conference' ? `conf:${s.name}` : s.name);
   for (const [key, short] of Object.entries(KEYS)) {
-    if (f[key] != null && f[key] !== 'ALL') p.set(short, f[key]);
+    const dflt = key === 'seasonType' ? 'REG' : 'ALL';
+    if (f[key] != null && f[key] !== dflt) p.set(short, f[key]);
   }
   return p.toString();
 }

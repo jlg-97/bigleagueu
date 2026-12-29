@@ -10,7 +10,7 @@ export default function LeaderFilters({ f, set, conferences, seasons }) {
   const limited = f.limitConf && f.limitConf !== 'ALL';
   // Phones show the less-used filters behind a button; desktop always shows them.
   const [more, setMore] = useState(() => typeof window === 'undefined' || window.innerWidth > 640);
-  const active = [f.status !== 'active', f.season !== String(seasons[0]), f.seasonType !== 'ALL',
+  const active = [f.status !== 'active', f.season !== String(seasons[0]), f.seasonType !== 'REG',
     f.nflConf !== 'ALL' || f.division !== 'ALL' || f.team !== 'ALL', f.group === 'school' && limited].filter(Boolean).length;
 
   return (

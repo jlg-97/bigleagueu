@@ -52,10 +52,11 @@ const BASE_COLS = [
   'total_tackles', 'tackles_for_loss', 'sacks', 'qb_hits', 'interceptions', 'passes_defended', 'forced_fumbles',
 ];
 
-// Which games count: full season (regular season + playoffs), regular season only, or playoffs only.
+// Which games count: regular season only (the default, like official career totals), full season
+// (regular season + playoffs), or playoffs only.
 export const SEASON_TYPES = [
-  { v: 'ALL', label: 'Full season' },
   { v: 'REG', label: 'Regular season' },
+  { v: 'ALL', label: 'Full season' },
   { v: 'POST', label: 'Playoffs' },
 ];
 

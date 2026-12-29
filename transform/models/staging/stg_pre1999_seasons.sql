@@ -30,4 +30,7 @@ select
     source_url::varchar as source_url
 from {{ ref('pre1999_seasons') }}
 where season::integer < 1999
+  -- Regular season only: the checks compare against official career totals, which leave out the playoffs,
+  -- and many Wikipedia pages have no playoff table, so pre-1999 playoff rows can't be verified.
+  and season_type = 'REG'
   and player_id in (select player_id from {{ ref('stg_players') }})

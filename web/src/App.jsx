@@ -20,7 +20,7 @@ const readRoute = () => readHash().route;
 const seasonLabel = ({ season, seasonType }) => {
   if (!season) return null;
   const type = { ALL: 'full season', REG: 'regular season', POST: 'playoffs' }[seasonType] || 'full season';
-  if (season === 'career') return seasonType === 'ALL' ? 'Career totals' : `Career ${type} totals`;
+  if (season === 'career') return { ALL: 'Career totals with playoffs', POST: 'Career playoff totals' }[seasonType] || 'Career totals';
   return `${season} ${type}`;
 };
 const pageOf = (route) => (route === 'compare' || route === 'leaders' ? route : 'stats');
@@ -32,7 +32,7 @@ const DEFAULTS = {
   compare: { selections: [{ kind: 'school', name: 'Ohio State' }, { kind: 'school', name: 'LSU' }], side: 'O', pos: 'WR' },
   leaders: { selections: [], side: 'O', pos: 'WR', stat: 'receiving_yards', measure: 'total', group: 'school', limitConf: 'ALL' },
 };
-const base = { status: 'active', season: null, seasonType: 'ALL', nflConf: 'ALL', division: 'ALL', team: 'ALL' };
+const base = { status: 'active', season: null, seasonType: 'REG', nflConf: 'ALL', division: 'ALL', team: 'ALL' };
 
 export default function App() {
   const [route, setRoute] = useState(readRoute);
@@ -189,6 +189,10 @@ export default function App() {
   const leaderColor = (r, i) => (f.group === 'conference' ? confColor(i) : schoolColor(lookups?.schoolColors[r.name]));
   const defaultSort = view.cols.includes(view.cards[0]) ? view.cards[0] : 'games';
 
+  const gamesNote = f.seasonType !== 'REG' && (f.season === 'career' || Number(f.season) < 1999) && (
+    <p className="games-note">Playoff stats before 1999 aren't included.</p>
+  );
+
   return (
     <>
       <Header route={route} meta={meta} />
@@ -219,21 +223,25 @@ export default function App() {
             {lookups && page === 'leaders' && (
               <LeaderFilters f={f} set={set} conferences={lookups.conferences} seasons={lookups.seasons} />
             )}
+            {lookups && page === 'leaders' && gamesNote}
             {lookups && page === 'leaders' && result.page === 'leaders' && (
               <Leaderboard rows={rows} f={f} colorFor={leaderColor} onPick={pickLeader} />
             )}
             {lookups && page !== 'leaders' && (
               <Filters f={f} set={set} colors={colors} schools={lookups.schools} conferences={lookups.conferences} seasons={lookups.seasons} />
             )}
+            {lookups && page !== 'leaders' && gamesNote}
             {page === 'compare' && f.selections.length > 0 && rows.length > 0 && (
               <Cards rows={rows} selections={f.selections} colors={colors} view={view} status={f.status} />
             )}
             {(page === 'stats' || (page === 'compare' && f.selections.length > 0)) && lookups && (
               <PlayerTable rows={rows} view={view} colors={colors} defaultSort={defaultSort}
                 coversPre1999={f.season === 'career' || Number(f.season) < 1999}
-                emptyText={f.seasonType === 'POST' && f.season === String(lookups.seasons[0])
-                  ? `No ${f.season} playoff games yet. Try ${lookups.seasons[1]} or Career.`
-                  : undefined} />
+                emptyText={f.seasonType === 'POST' && Number(f.season) < 1999
+                  ? 'Playoff stats before 1999 aren\'t included. Try Regular season.'
+                  : f.seasonType === 'POST' && f.season === String(lookups.seasons[0])
+                    ? `No ${f.season} playoff games yet. Try ${lookups.seasons[1]} or Career.`
+                    : undefined} />
             )}
           </>
         )}

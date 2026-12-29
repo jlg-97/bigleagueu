@@ -1,5 +1,12 @@
 # Pre-1999 seasons
 
+> **License:** the season data in this folder and in `transform/seeds/pre1999_*.csv` is adapted from English
+> Wikipedia player articles, written by Wikipedia's editors, and is shared under
+> [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each row's `source_url` links to the exact
+> article revision used. Changes: season rows were read from the articles' tables, traded-team rows were summed,
+> team codes were mapped to today's franchises, tackles before 1994 and tackles for loss were removed, and only
+> players who passed the checks below were kept.
+
 nflverse player stats start in 1999. This folder adds earlier seasons for players whose careers began before then,
 taken from Wikipedia player pages and kept only if they pass three checks. It was run once; the results are committed
 as dbt seeds, so the site never depends on Wikipedia.

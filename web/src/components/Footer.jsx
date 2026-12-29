@@ -33,10 +33,13 @@ export default function Footer({ meta }) {
 
       <div className="wrap footer-legal">
         <p>
-          Stats from <a href="https://github.com/nflverse" target="_blank" rel="noopener noreferrer">nflverse</a> and{' '}
-          <a href="https://collegefootballdata.com" target="_blank" rel="noopener noreferrer">CollegeFootballData</a>, with
+          Stats from <a href="https://github.com/nflverse" target="_blank" rel="noopener noreferrer">nflverse</a>{' '}
+          (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>) and{' '}
+          <a href="https://collegefootballdata.com" target="_blank" rel="noopener noreferrer">CollegeFootballData.com</a>, with
           pre-1999 seasons from{' '}
-          <a href="https://en.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a> (CC BY-SA).
+          <a href="https://en.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a>{' '}
+          (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>).{' '}
+          <a href="#/about">Full sources</a>.
           {' '}Not affiliated with or endorsed by the NFL, its teams, the NCAA or any college. Team and school names and
           colors are used only to identify them. Stats may lag official sources.
         </p>

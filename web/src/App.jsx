@@ -246,7 +246,7 @@ export default function App() {
           </>
         )}
         <footer className="foot">
-          <span>Data from nflverse and CollegeFootballData. Schools are grouped by current conference and each player's last college.</span>
+          <span>Data from nflverse, CollegeFootballData and Wikipedia. Schools are grouped by current conference and each player's last college.</span>
           <a href="#/about">How this works</a>
         </footer>
       </main>

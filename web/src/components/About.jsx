@@ -10,11 +10,31 @@ export default function About() {
       </p>
 
       <h2>Where does the data come from?</h2>
+      <ul>
+        <li>
+          <strong>NFL stats, rosters, draft picks and Pro Bowls:</strong>{' '}
+          <a href="https://github.com/nflverse">nflverse</a>, a free, open source NFL data project, under the{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> license. nflverse's draft and Pro Bowl
+          data is originally compiled by <a href="https://www.pro-football-reference.com">Pro Football Reference</a>.
+        </li>
+        <li>
+          <strong>School conferences and colors:</strong>{' '}
+          <a href="https://collegefootballdata.com">Data provided by CollegeFootballData.com</a>.
+        </li>
+        <li>
+          <strong>Seasons before 1999:</strong> player pages on <a href="https://en.wikipedia.org">Wikipedia</a>, written
+          by its volunteer editors, under the{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> license. Each season links to the
+          exact page version it came from in our{' '}
+          <a href="https://github.com/jlg-97/bigleagueu/tree/main/transform/seeds">public data files</a>, which are
+          shared under the same license. <a href="https://www.wikidata.org">Wikidata</a> (CC0) helped match players
+          to their pages.
+        </li>
+      </ul>
       <p>
-        NFL stats come from <a href="https://github.com/nflverse">nflverse</a>, a free, open source NFL data project.
-        School conferences and colors come from <a href="https://collegefootballdata.com">CollegeFootballData.com</a>.
-        Seasons before 1999 come from <a href="https://en.wikipedia.org">Wikipedia</a> player pages
-        (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), as explained below.
+        We combine these sources, match players to schools, total seasons and careers, and list older seasons under
+        today's franchises, so numbers here are our own calculations from that data. None of these sources endorse
+        Big League U.
       </p>
 
       <h2>How far back do the stats go?</h2>

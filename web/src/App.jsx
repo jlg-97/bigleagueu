@@ -5,6 +5,8 @@ import Filters from './components/Filters.jsx';
 import Cards from './components/Cards.jsx';
 import PlayerTable from './components/PlayerTable.jsx';
 import About from './components/About.jsx';
+import { Terms, Privacy } from './components/Legal.jsx';
+import { pageView, filterChanged } from './lib/ping.js';
 import LeaderFilters from './components/LeaderFilters.jsx';
 import Leaderboard from './components/Leaderboard.jsx';
 import { buildLeaderQuery, normalizeLeaders, leaderPos, STAT_NAMES, MIN_PLAYERS } from './lib/leaders.js';
@@ -16,6 +18,8 @@ import { readHash, paramsToFilters, filtersToQuery } from './lib/urlState.js';
 import { SITE_NAME } from './config.js';
 
 const readRoute = () => readHash().route;
+// Pages that are just text: no filters, no queries.
+const DOC_PAGES = ['about', 'terms', 'privacy'];
 // "2026 full season", "2026 playoffs", "Career regular season totals"...
 const seasonLabel = ({ season, seasonType }) => {
   if (!season) return null;
@@ -42,7 +46,7 @@ export default function App() {
     const init = Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k, { ...base, ...DEFAULTS[k] }]));
     const { route: r, params } = readHash();
     const fromUrl = paramsToFilters(params); // a shared link opens with its filters
-    if (fromUrl && r !== 'about') init[pageOf(r)] = fix(pageOf(r), { ...init[pageOf(r)], ...fromUrl });
+    if (fromUrl && !DOC_PAGES.includes(r)) init[pageOf(r)] = fix(pageOf(r), { ...init[pageOf(r)], ...fromUrl });
     return init;
   });
   const [copied, setCopied] = useState(false);
@@ -50,12 +54,17 @@ export default function App() {
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(null);
 
+  // Count each tab opened (see lib/ping.js: no cookies, no IDs).
+  useEffect(() => {
+    pageView(DOC_PAGES.includes(route) || ['compare', 'leaders'].includes(route) ? route : 'stats');
+  }, [route]);
+
   useEffect(() => {
     const onHash = () => {
       const { route: r, params } = readHash();
       setRoute(r);
       const fromUrl = paramsToFilters(params);
-      if (fromUrl && r !== 'about') {
+      if (fromUrl && !DOC_PAGES.includes(r)) {
         setFilters((all) => {
           const cur = all[pageOf(r)];
           return filtersToQuery({ ...cur, ...fromUrl }) === filtersToQuery(cur)
@@ -102,14 +111,17 @@ export default function App() {
 
   const page = pageOf(route);
   const f = filters[page];
-  const set = (patch) => setFilters((all) => ({ ...all, [page]: fix(page, { ...all[page], ...patch }) }));
+  const set = (patch) => {
+    filterChanged(Object.keys(patch));
+    setFilters((all) => ({ ...all, [page]: fix(page, { ...all[page], ...patch }) }));
+  };
   const rows = result.page === page ? result.rows : [];
   const view = getView(f.side, f.pos);
   const colors = useMemo(() => (lookups ? assignColors(f.selections, lookups.schoolColors) : []), [f.selections, lookups]);
 
   // Re-run the query whenever a filter changes.
   useEffect(() => {
-    if (!lookups || !f.season || route === 'about') return;
+    if (!lookups || !f.season || DOC_PAGES.includes(route)) return;
     if (page === 'compare' && f.selections.length === 0) { setResult({ page, rows: [] }); return; }
     let stale = false;
     setBusy(true);
@@ -123,7 +135,7 @@ export default function App() {
 
   // Keep the URL in step with the filters (without adding browser history entries).
   useEffect(() => {
-    if (route === 'about' || !f.season) return;
+    if (DOC_PAGES.includes(route) || !f.season) return;
     const qs = filtersToQuery(f);
     const target = `#/${page}${qs ? `?${qs}` : ''}`;
     if (window.location.hash !== target) window.history.replaceState(null, '', target);
@@ -168,8 +180,8 @@ export default function App() {
       ? f.selections.map((s) => s.name).join(' vs ') || 'Pick schools or conferences to compare'
       : f.selections.map((s) => s.name).join(', ') || 'Every NFL player, by college';
   useEffect(() => {
-    document.title = route === 'about'
-      ? `About | ${SITE_NAME}`
+    document.title = DOC_PAGES.includes(route)
+      ? `${{ about: 'About', terms: 'Terms of Use', privacy: 'Privacy Policy' }[route]} | ${SITE_NAME}`
       : page === 'leaders' || f.selections.length ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: College Football Alumni in the NFL`;
   }, [title, route, page, f.selections.length]);
 
@@ -197,8 +209,8 @@ export default function App() {
     <>
       <Header route={route} meta={meta} />
       <main className="wrap main">
-        {route === 'about' ? (
-          <About />
+        {DOC_PAGES.includes(route) ? (
+          { about: <About />, terms: <Terms />, privacy: <Privacy /> }[route]
         ) : (
           <>
             <div className="page-head">
@@ -210,7 +222,7 @@ export default function App() {
               <div className="head-actions">
                 {busy && <span className="status">{lookups ? 'Updating…' : 'Loading stats…'}</span>}
                 {lookups && (
-                  <button type="button" className="share" onClick={share}>
+                  <button type="button" className="share" onClick={share} data-track="share">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" /><path d="M16 6l-4-4-4 4" /><path d="M12 2v14" />
                     </svg>

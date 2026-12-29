@@ -43,6 +43,10 @@ export default function Footer({ meta }) {
           {' '}Not affiliated with or endorsed by the NFL, its teams, the NCAA or any college. Team and school names and
           colors are used only to identify them. Stats may lag official sources.
         </p>
+        <p className="footer-legal-links">
+          <a href="#/terms">Terms of Use</a> · <a href="#/privacy">Privacy</a> ·{' '}
+          <a href="mailto:contact@bigleagueu.com">contact@bigleagueu.com</a>
+        </p>
         <p>© {new Date().getFullYear()} {SITE_NAME}</p>
       </div>
     </footer>

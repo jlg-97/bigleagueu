@@ -173,3 +173,9 @@ a { color: var(--ink); }
 .combo-list li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 15px; }
 .combo-list li.on { background: #f8f1e1; }
 .combo-note { color: var(--muted); font-size: 13px; }
+
+/* Terms and Privacy pages, and their footer links */
+.legal .muted { margin-top: -4px; color: var(--muted); font-size: 14px; }
+.legal ul { padding-left: 20px; }
+.legal li { margin-bottom: 8px; }
+.footer-legal .footer-legal-links { white-space: nowrap; }

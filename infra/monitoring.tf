@@ -127,7 +127,7 @@ resource "aws_iam_role_policy" "scheduler" {
     Statement = [{
       Effect   = "Allow"
       Action   = "lambda:InvokeFunction"
-      Resource = [aws_lambda_function.watchdog.arn, aws_lambda_function.dispatcher.arn]
+      Resource = [aws_lambda_function.watchdog.arn, aws_lambda_function.dispatcher.arn, aws_lambda_function.report.arn]
     }]
   })
 }

@@ -94,6 +94,8 @@ so regular refreshes never touch Wikipedia. Details are in [`ingest/pre1999/READ
 | Orchestration | EventBridge Scheduler, Lambda, GitHub Actions |
 | Security | GitHub OIDC to an IAM role scoped to one bucket and one distribution; token in SSM SecureString |
 | Monitoring | Watchdog Lambda, SNS email alerts, AWS Budgets, GitHub failure emails |
+| Usage analytics | Cookie-free first-party pings answered by a CloudFront Function, CloudFront access logs in S3 (30-day expiry), weekly report Lambda emailed through SES |
+| Email | ImprovMX forwarding for @bigleagueu.com, SES with DKIM, SPF and DMARC for sending |
 
 ## Design notes
 
@@ -105,6 +107,7 @@ so regular refreshes never touch Wikipedia. Details are in [`ingest/pre1999/READ
 - **Accurate "Data as of."** nflverse's own `timestamp.json` is written at the end of its job and can lag the data, so the pipeline reads each file's upload time from the GitHub Releases API instead.
 - **Reliable scheduling.** GitHub's built-in cron is best-effort and skipped runs in testing, so AWS EventBridge is the clock and GitHub does the work.
 - **OIDC without long-lived keys.** The IAM trust policy pins GitHub's immutable owner and repository IDs, the format GitHub adopted for new and renamed repos in 2026.
+- **Analytics without trackers.** The site sends tiny cookie-free requests to its own domain, which a CloudFront Function answers at the edge with an empty 204. CloudFront's access logs are the only storage, and a Monday Lambda turns them into totals. Page loads in the same logs give a count that content blockers can't hide.
 - **Caching.** Hashed assets are cached for a year; data files use a short CDN cache and are always revalidated by browsers.
 
 ## Cost

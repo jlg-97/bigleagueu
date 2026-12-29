@@ -36,7 +36,7 @@ export default function Leaderboard({ rows, f, colorFor, onPick }) {
             {rows.map((r, i) => {
               const color = colorFor(r, i);
               return (
-                <tr key={r.name} className="lb-row" onClick={() => onPick(r.name)}>
+                <tr key={r.name} className="lb-row" onClick={() => onPick(r.name)} data-track="leader_row">
                   <td className="lb-rank">{i + 1}</td>
                   <th scope="row" className="has-school" style={{ '--sc': color }}>
                     <button type="button" className="lb-name" onClick={(e) => { e.stopPropagation(); onPick(r.name); }}>

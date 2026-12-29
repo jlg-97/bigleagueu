@@ -90,10 +90,27 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods         = ["GET", "HEAD"]
     compress               = true
     cache_policy_id        = data.aws_cloudfront_cache_policy.optimized.id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
 
     function_association {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.www_redirect.arn
+    }
+  }
+
+  # Usage-count pings (see analytics.tf): answered at the edge, never cached, never sent to S3.
+  ordered_cache_behavior {
+    path_pattern           = "api/*"
+    target_origin_id       = "site-bucket"
+    viewer_protocol_policy = "redirect-to-https"
+    allowed_methods        = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+    cached_methods         = ["GET", "HEAD"]
+    cache_policy_id        = data.aws_cloudfront_cache_policy.disabled.id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.ping.arn
     }
   }
 
@@ -105,7 +122,17 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods         = ["GET", "HEAD"]
     compress               = true
     cache_policy_id        = aws_cloudfront_cache_policy.data.id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
   }
+
+  # Standard access logs, used for visit counts and the Monday report (analytics.tf). No cookies are logged.
+  logging_config {
+    bucket          = aws_s3_bucket.logs.bucket_domain_name
+    prefix          = "cloudfront/"
+    include_cookies = false
+  }
+
+  depends_on = [aws_s3_bucket_acl.logs]
 
   restrictions {
     geo_restriction {

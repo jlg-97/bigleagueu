@@ -31,7 +31,7 @@ function TeamsCell({ teams, open, onToggle }) {
   if (teams.length === 1) return <td>{codes}</td>;
   return (
     <td className="teams-cell">
-      <button type="button" className="teams-btn" aria-expanded={open} onClick={onToggle}
+      <button type="button" className="teams-btn" aria-expanded={open} onClick={onToggle} data-track="teams"
         title={teams.map((t) => `${t.team}: ${t.games} games`).join(', ')}>
         {codes}
       </button>
@@ -82,7 +82,7 @@ export default function PlayerTable({ rows, view, colors, defaultSort, emptyText
       setSort(active ? { key: c.key, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key: c.key, dir: c.num ? 'desc' : 'asc' });
     return (
       <th key={c.key} scope="col" className={c.num ? 'num-col' : ''} aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-        <button type="button" className="sort-btn" onClick={click}>
+        <button type="button" className="sort-btn" onClick={click} data-track={`sort:${c.key}`}>
           {c.label} {active ? (sort.dir === 'asc' ? '▲' : '▼') : ''}
         </button>
       </th>

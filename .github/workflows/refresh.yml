@@ -97,3 +97,7 @@ jobs:
         run: |
           (cd web && npm ci)
           ./scripts/deploy_site.sh
+
+      - name: Check the live site
+        if: steps.check.outputs.changed == 'true'
+        run: ./scripts/smoke_test.sh

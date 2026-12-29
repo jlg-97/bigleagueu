@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# After a deploy: check the live page loads and every script it points to exists.
+# Retries for up to 5 minutes while CloudFront's invalidation finishes. Run from the repo root.
+set -uo pipefail
+URL=${SITE_URL:-https://bigleagueu.com}
+
+for attempt in $(seq 1 10); do
+  html=$(curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "$URL/") || html=""
+  scripts=$(printf '%s' "$html" | grep -oE 'src="\.?/?assets/[^"]+\.js"' | sed -E 's/^src="\.?\/?//; s/"$//')
+  ok=1
+  [ -n "$scripts" ] || ok=0
+  for s in $scripts; do
+    curl -fsS --max-time 20 -r 0-0 -o /dev/null "$URL/$s" || ok=0
+  done
+  curl -fsS --max-time 20 -o /dev/null "$URL/data/meta.json" || ok=0
+  if [ "$ok" = 1 ]; then echo "Smoke test passed: page, scripts ($scripts) and data load."; exit 0; fi
+  echo "Attempt $attempt: not ready yet, retrying in 30s"
+  sleep 30
+done
+echo "Smoke test FAILED: $URL or a file it needs did not load." >&2
+exit 1

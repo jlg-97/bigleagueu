@@ -160,3 +160,29 @@ resource "aws_budgets_budget" "monthly" {
 output "watchdog_function" {
   value = aws_lambda_function.watchdog.function_name
 }
+
+# Email if any of the site's Lambdas fail (the dispatcher that starts refreshes, the watchdog, the Monday
+# report). Without these, a failing Lambda would just go quiet. Within CloudWatch's free tier of 10 alarms.
+locals {
+  watched_lambdas = {
+    dispatcher = aws_lambda_function.dispatcher.function_name
+    watchdog   = aws_lambda_function.watchdog.function_name
+    report     = aws_lambda_function.report.function_name
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
+  for_each            = local.watched_lambdas
+  alarm_name          = "${var.project}-${each.key}-errors"
+  alarm_description   = "The ${each.value} Lambda failed. Check its logs in CloudWatch."
+  namespace           = "AWS/Lambda"
+  metric_name         = "Errors"
+  dimensions          = { FunctionName = each.value }
+  statistic           = "Sum"
+  period              = 3600
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+}

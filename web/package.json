@@ -4,13 +4,18 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "fetch-ext": "node scripts/fetch-duckdb-ext.mjs",
     "sync-data": "mkdir -p public/data && cp ../data/site/*.parquet ../data/site/meta.json public/data/",
+    "predev": "npm run fetch-ext",
     "dev": "npm run sync-data && vite",
+    "prebuild": "npm run fetch-ext",
     "build": "npm run sync-data && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "1.33.1-dev57.0",
+    "@fontsource/inter": "6.0.1",
+    "@fontsource/space-grotesk": "6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

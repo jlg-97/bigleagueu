@@ -1,8 +1,13 @@
-nflreadpy
-polars
-duckdb
-pandas
-pyarrow
-requests
-python-dotenv
-dbt-duckdb
+# Data pipeline (GitHub Actions and local runs). Pinned so a new release can't break the nightly build;
+# bump on purpose, then run the pipeline locally before pushing.
+nflreadpy==0.2.0
+polars==2.2.0
+duckdb==2.0.1
+pandas==3.1.2
+pyarrow==27.0.0
+requests==2.34.2
+python-dotenv==1.2.4
+dbt-core==1.12.8
+dbt-duckdb==1.12.0
+
+# One-time scripts only (ingest/pre1999, ingest/missing_games): pip install beautifulsoup4==4.15.0 lxml==6.2.1

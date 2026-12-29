@@ -4,6 +4,7 @@ Runs on a schedule. Reads the live meta.json and alerts when "last_checked" is t
 """
 import json
 import os
+import re
 import urllib.request
 from datetime import datetime, timezone
 
@@ -21,7 +22,35 @@ def alert(subject, body):
     print("ALERT:", subject)
 
 
+def fetch(url, byte_range=None):
+    headers = {"User-Agent": "bigleagueu-watchdog", "Cache-Control": "no-cache"}
+    if byte_range:
+        headers["Range"] = byte_range
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=20) as r:
+        return r.read()
+
+
+def check_page():
+    """The page loads, and so does every script it points to.
+    Returns a problem description, or None. (A bad deploy can leave meta.json fine but the page blank.)"""
+    html = fetch(f"{SITE_URL}/").decode("utf-8", "replace")
+    scripts = re.findall(r'src="\.?/?(assets/[^"]+\.js)"', html)
+    if not scripts:
+        return "The home page has no script tag, so it can't start."
+    for path in scripts:
+        fetch(f"{SITE_URL}/{path}", byte_range="bytes=0-0")
+    return None
+
+
 def handler(event, context):
+    try:
+        problem = check_page()
+    except Exception as e:  # 404, timeout, DNS...
+        problem = repr(e)
+    if problem:
+        alert("Big League U: page is broken", f"{SITE_URL} loads, but not everything it needs:\n\n{problem}")
+        return {"ok": False}
+
     url = f"{SITE_URL}/data/meta.json"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "bigleagueu-watchdog", "Cache-Control": "no-cache"})

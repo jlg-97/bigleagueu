@@ -117,12 +117,12 @@ export function Privacy() {
         We use your email only to reply and keep it only as long as needed for that. Ask us to delete it anytime.
       </p>
 
-      <h2>Services the site loads</h2>
+      <h2>Outside services</h2>
       <p>
-        To show the site, your browser loads fonts from Google Fonts and the in-browser database engine (DuckDB) from
-        jsDelivr and duckdb.org. Like any website request, these services receive your IP address and browser details
-        under their own privacy policies. If you tap "Buy me a coffee", you leave our site for Ko-fi, which has its own
-        privacy policy.
+        Everything the site needs, including its fonts and its in-browser database engine (DuckDB), is served from
+        bigleagueu.com. Only if our copy of DuckDB's Parquet add-on fails to load does your browser fetch it from DuckDB's
+        official server (extensions.duckdb.org), which then receives your IP address and browser details like any website
+        request. If you tap "Buy me a coffee", you leave our site for Ko-fi, which has its own privacy policy.
       </p>
 
       <h2>What we don't do</h2>

@@ -132,6 +132,20 @@ resource "aws_cloudfront_distribution" "site" {
     include_cookies = false
   }
 
+  # Unknown paths (S3 answers 403 for missing files) get the site's own "page not found" page.
+  custom_error_response {
+    error_code            = 403
+    response_code         = 404
+    response_page_path    = "/404.html"
+    error_caching_min_ttl = 60
+  }
+  custom_error_response {
+    error_code            = 404
+    response_code         = 404
+    response_page_path    = "/404.html"
+    error_caching_min_ttl = 60
+  }
+
   depends_on = [aws_s3_bucket_acl.logs]
 
   restrictions {

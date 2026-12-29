@@ -53,6 +53,7 @@ export default function App() {
   const [result, setResult] = useState({ page: null, rows: [] }); // rows tagged with the page that asked for them
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(null);
+  const [slow, setSlow] = useState(false); // first load taking long: offer a reload
 
   // Count each tab opened (see lib/ping.js: no cookies, no IDs).
   useEffect(() => {
@@ -79,6 +80,7 @@ export default function App() {
 
   // First load: start the in-browser database and read the lookup lists.
   useEffect(() => {
+    const slowTimer = setTimeout(() => setSlow(true), 20000);
     fetch('data/meta.json', { cache: 'no-cache' }).then((r) => r.json()).then(setMeta).catch(() => {});
     (async () => {
       try {
@@ -104,9 +106,14 @@ export default function App() {
           ...(k === 'leaders' && v.limitConf !== 'ALL' && !confs.has(v.limitConf) ? { limitConf: 'ALL' } : {}),
         }])));
       } catch (e) {
-        setError(e.message);
+        console.error(e);
+        setError("Couldn't load the stats. Check your connection and try again.");
+      } finally {
+        clearTimeout(slowTimer);
+        setSlow(false);
       }
     })();
+    return () => clearTimeout(slowTimer);
   }, []);
 
   const page = pageOf(route);
@@ -128,7 +135,7 @@ export default function App() {
     const build = page === 'leaders' ? buildLeaderQuery : buildQuery;
     query(build({ ...f, teams: allowedTeams(f) }))
       .then((r) => { if (!stale) { setResult({ page, rows: r }); setError(null); } })
-      .catch((e) => !stale && setError(e.message))
+      .catch((e) => { console.error(e); if (!stale) setError("Couldn't run that search. Try again, or change a filter."); })
       .finally(() => !stale && setBusy(false));
     return () => { stale = true; };
   }, [f, lookups, route, page]);
@@ -231,7 +238,19 @@ export default function App() {
                 )}
               </div>
             </div>
-            {error && <p className="error">Something went wrong: {error}</p>}
+            {error && (
+              <p className="error">
+                {error}{' '}
+                <button type="button" className="retry" onClick={() => window.location.reload()}>Try again</button>
+              </p>
+            )}
+            {!error && !lookups && slow && (
+              <p className="status-slow">
+                Still loading. The first visit downloads the stats engine (about 6 MB), which can take a while on a slow
+                connection.{' '}
+                <button type="button" className="retry" onClick={() => window.location.reload()}>Reload</button>
+              </p>
+            )}
             {lookups && page === 'leaders' && (
               <LeaderFilters f={f} set={set} conferences={lookups.conferences} seasons={lookups.seasons} />
             )}

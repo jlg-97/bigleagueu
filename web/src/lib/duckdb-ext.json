@@ -1,0 +1,5 @@
+{
+  "version": "v1.5.4",
+  "extensions": ["parquet"],
+  "note": "DuckDB core version inside @duckdb/duckdb-wasm 1.33.1-dev57.0. Update both together; the browser console shows the extension URL it asks for."
+}

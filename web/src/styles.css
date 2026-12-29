@@ -179,3 +179,7 @@ a { color: var(--ink); }
 .legal ul { padding-left: 20px; }
 .legal li { margin-bottom: 8px; }
 .footer-legal .footer-legal-links { white-space: nowrap; }
+
+/* Load problems */
+.status-slow { color: var(--muted); font-size: 14px; }
+.retry { margin-left: 6px; padding: 4px 12px; border: 1px solid var(--field); border-radius: 999px; background: #fff; color: var(--ink); font: 600 13px Inter, sans-serif; cursor: pointer; }

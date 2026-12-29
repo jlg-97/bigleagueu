@@ -63,6 +63,12 @@ resource "aws_cloudfront_function" "www_redirect" {
   runtime = "cloudfront-js-2.0"
   publish = true
   code    = <<-JS
+    // Paths people type or share without the "#", sent to the matching tab.
+    var ROUTES = {
+      '/stats': 'stats', '/compare': 'compare', '/leaders': 'leaders', '/leaderboard': 'leaders',
+      '/about': 'about', '/faq': 'about', '/terms': 'terms', '/privacy': 'privacy'
+    };
+
     function handler(event) {
       var host = event.request.headers.host.value;
       if (host.startsWith('www.')) {
@@ -70,6 +76,14 @@ resource "aws_cloudfront_function" "www_redirect" {
           statusCode: 301,
           statusDescription: 'Moved Permanently',
           headers: { location: { value: 'https://${var.domain_name}' + event.request.uri } }
+        };
+      }
+      var path = event.request.uri.toLowerCase().replace(/\/+$/, '');
+      if (ROUTES[path]) {
+        return {
+          statusCode: 302,
+          statusDescription: 'Found',
+          headers: { location: { value: 'https://${var.domain_name}/#/' + ROUTES[path] } }
         };
       }
       return event.request;

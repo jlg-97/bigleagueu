@@ -143,11 +143,11 @@ export default function Home({ rows, season, lookups, onPickSchool }) {
 
       <section className="home-links" aria-label="More ways to explore">
         <a className="home-link" href="#/stats">
-          <strong>Stats</strong>
+          <strong>Stats<span className="arr" aria-hidden="true">→</span></strong>
           <span>Every NFL player and his college, with filters for position, team and season.</span>
         </a>
         <a className="home-link" href="#/compare">
-          <strong>Compare</strong>
+          <strong>Compare<span className="arr" aria-hidden="true">→</span></strong>
           <span>Put up to four schools or conferences side by side.</span>
         </a>
       </section>

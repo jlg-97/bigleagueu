@@ -55,14 +55,22 @@ export default function Home({ rows, season, lookups, onPickSchool }) {
         <span className="lbl">College football alumni in the NFL</span>
         <h1>Which college really produces NFL talent?</h1>
         <p className="sub">Every NFL player, traced back to his college. Rank and compare schools by position, team and season.</p>
-        {lookups && (
-          <div className="hero-search">
+        <div className="hero-search">
+          {!lookups && (
+            <div className="field grow">
+              <label className="lbl" htmlFor="picker-wait">Find your school</label>
+              <div className="chips"><div className="combo">
+                <input id="picker-wait" className="picker-input" placeholder="Loading schools…" disabled />
+              </div></div>
+            </div>
+          )}
+          {lookups && (
             <Picker selections={picked ? [{ kind: 'school', name: picked }] : []} colors={[color(picked)]}
               schools={lookups.schools} conferences={[]}
               label="Find your school" placeholder={picked ? 'Search another school' : 'Search a school'}
               onChange={(sels) => setPicked(sels.length ? sels[sels.length - 1].name : null)} />
-          </div>
-        )}
+          )}
+        </div>
         {picked && rows && (
           <p className="picked-line">
             {podium.length
@@ -81,7 +89,7 @@ export default function Home({ rows, season, lookups, onPickSchool }) {
       <section className="u-section" aria-labelledby="u-head">
         <div className="table-head">
           <h2 id="u-head">Position U right now</h2>
-          <span className="hint">{season ? `${season} regular season · active players · fantasy points` : ''}</span>
+          <span className="hint">{season ? `${season} regular season · active players · fantasy points` : '\u00a0'}</span>
         </div>
         <div className="u-grid">
           {LEADER_POSITIONS.map((p) => {

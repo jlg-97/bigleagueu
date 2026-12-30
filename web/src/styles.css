@@ -203,7 +203,7 @@ a { color: var(--ink); }
 .hero { display: flex; flex-direction: column; gap: 10px; padding: 8px 0 4px; }
 .hero h1 { margin: 0; font: 700 44px/1.08 'Space Grotesk', sans-serif; letter-spacing: -.02em; max-width: 760px; }
 .hero .sub { max-width: 640px; font-size: 17px; line-height: 1.5; }
-.hero-search { margin-top: 8px; max-width: 520px; }
+.hero-search { margin-top: 8px; max-width: 520px; min-height: 65px; }
 .hero-search .picker-input { width: 100%; border-style: solid; }
 .hero-search .combo { flex: 1; }
 .u-section { display: flex; flex-direction: column; gap: 14px; }
@@ -222,7 +222,7 @@ a { color: var(--ink); }
 .u-sub { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 11px 12px 9px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(var(--sc), var(--sc)) top / 100% 4px no-repeat, #fff; text-decoration: none; transition: border-color .15s, transform .15s; }
 .u-sub-name { font: 700 14px/1.2 'Space Grotesk', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .u-sub-pts { font-size: 13px; color: var(--ink); }
-.empty-sub { visibility: hidden; }
+.empty-sub { visibility: hidden; min-height: 57px; }
 .home-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .home-link { display: flex; flex-direction: column; gap: 6px; padding: 20px 22px; border: 1px solid #d9cfb8; border-bottom: 8px solid #1d3557; border-radius: 16px; background: #fff; color: #3d4450; text-decoration: none; line-height: 1.45; transition: transform .12s ease, box-shadow .12s ease; }
 .home-link strong { display: flex; justify-content: space-between; align-items: center; font: 700 20px 'Space Grotesk', sans-serif; color: #111418; }
@@ -240,7 +240,8 @@ a { color: var(--ink); }
   .pts-word { display: none; }
   .pill { min-width: 0; padding: 0 12px; }
   .u-grid { grid-template-columns: 1fr; gap: 22px; }
-  .u-card { min-height: 0; }
+  .u-card { min-height: 107px; }
+  .u-section .table-head .hint { flex-basis: 100%; min-height: 34px; }
   .u-abbr { font-size: 26px; }
   .u-winner { font-size: 24px; }
   .t.lb thead th { padding: 10px 12px; }
@@ -267,3 +268,6 @@ a.pill { display: inline-flex; align-items: center; justify-content: center; tex
 .u-mine:hover { border-color: var(--field); border-left-color: var(--sc); }
 .u-mine-name { font: 700 14px 'Space Grotesk', sans-serif; }
 .u-mine-pts { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Text for search engines in the built index.html. React replaces it on load; hiding it keeps the page from jumping. */
+.seo-summary { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -224,7 +224,7 @@ def home_summary(winners, season):
         f'<li><a href="/{p["u"].lower()}">Who is {p["u"]}?</a> {e(r["name"])}, {num(r["fantasy"])} '
         f'{"PPR points" if p["ppr"] else "fantasy points"} from its active NFL {e(p["noun"])} ({season}).</li>'
         for p, r in winners)
-    return (f'<main class="wrap main"><h1>Which college really produces NFL talent?</h1>'
+    return (f'<main class="wrap main seo-summary"><h1>Which college really produces NFL talent?</h1>'
             f'<p>Every NFL player, traced back to his college. Rank and compare schools by position, team and season.</p>'
             f'<h2>Position U right now</h2><ul>{items}</ul></main>')
 

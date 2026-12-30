@@ -5,7 +5,8 @@ select
     classification,
     lower(color)          as color,
     lower(alternateColor) as alt_color,
-    alternateNames        as alternate_names
+    alternateNames        as alternate_names,
+    mascot
 from {{ source('cfbd', 'teams') }}
 qualify row_number() over (
     partition by school

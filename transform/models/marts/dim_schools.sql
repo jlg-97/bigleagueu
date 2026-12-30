@@ -1,7 +1,9 @@
 -- Schools that have sent at least one player to the NFL, with current conference, colors,
--- and every other name people might search for (e.g. California -> Cal, Berkeley).
+-- and every other name people might search for (e.g. California -> Cal, Berkeley; Ohio State -> Buckeyes).
 with search as (
     select school, unnest(alternate_names) as term from {{ ref('stg_cfbd_teams') }} where alternate_names is not null
+    union
+    select school, mascot from {{ ref('stg_cfbd_teams') }} where mascot is not null
     union
     select school, name from {{ ref('college_aliases') }}
     union

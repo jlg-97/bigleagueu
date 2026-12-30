@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { MAX_SELECTIONS } from '../config.js';
+import { conferenceTerms } from '../lib/conferences.js';
 
-// Chips for the chosen schools / conferences, plus a search box that also matches
-// other names (typing "Berkeley" finds California, "Louisiana State" finds LSU).
+// Chips for the chosen schools / conferences, plus a search box that also matches other names
+// (typing "Berkeley" finds California, "Buckeyes" Ohio State, "B1G" the Big Ten).
 export default function Picker({ selections, colors, schools, conferences, onChange, label, placeholder }) {
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
@@ -14,10 +15,19 @@ export default function Picker({ selections, colors, schools, conferences, onCha
     if (!q) return [];
     const taken = (kind, name) => selections.some((s) => s.kind === kind && s.name === name);
     const scored = [];
+    // Score: 0 starts the name or is an exact short name ("osu", "b1g"), 2 inside the name, 3 another name.
+    const viaTerm = (terms) => terms.find((t) => t.toLowerCase() === q)
+      || terms.find((t) => t.toLowerCase().startsWith(q)) || terms.find((t) => t.toLowerCase().includes(q));
     for (const c of conferences) {
       if (taken('conference', c)) continue;
       const n = c.toLowerCase();
-      if (n.includes(q)) scored.push({ kind: 'conference', name: c, score: n.startsWith(q) ? 0 : 2 });
+      let score = n.startsWith(q) ? 0 : n.includes(q) ? 2 : null;
+      let via = null;
+      if (score === null) {
+        via = viaTerm(conferenceTerms(c));
+        if (via) score = via.toLowerCase() === q ? 0 : 3;
+      }
+      if (score !== null) scored.push({ kind: 'conference', name: c, via, score });
     }
     schools.forEach((s, i) => {
       if (taken('school', s.name)) return;
@@ -25,8 +35,8 @@ export default function Picker({ selections, colors, schools, conferences, onCha
       let score = n.startsWith(q) ? 0 : n.includes(q) ? 2 : null;
       let via = null;
       if (score === null) {
-        via = s.terms.find((t) => t.toLowerCase().startsWith(q)) || s.terms.find((t) => t.toLowerCase().includes(q));
-        if (via) score = 3;
+        via = viaTerm(s.terms);
+        if (via) score = via.toLowerCase() === q ? 1 : 3;
       }
       // ties broken by how many NFL players the school has produced (list is pre-sorted)
       if (score !== null) scored.push({ kind: 'school', name: s.name, via, score: score + i / 10000 });
@@ -89,7 +99,7 @@ export default function Picker({ selections, colors, schools, conferences, onCha
                     onMouseEnter={() => setActive(i)}
                   >
                     <span>{m.name}</span>
-                    <span className="combo-note">{m.kind === 'conference' ? 'Conference' : m.via ? `also "${m.via}"` : ''}</span>
+                    <span className="combo-note">{m.kind === 'conference' ? (m.via ? `Conference, "${m.via}"` : 'Conference') : m.via ? `also "${m.via}"` : ''}</span>
                   </li>
                 ))}
               </ul>

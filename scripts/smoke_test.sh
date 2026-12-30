@@ -13,8 +13,10 @@ for attempt in $(seq 1 10); do
     curl -fsS --max-time 20 -r 0-0 -o /dev/null "$URL/$s" || ok=0
   done
   curl -fsS --max-time 20 -o /dev/null "$URL/data/meta.json" || ok=0
-  # A search page (/wru), served as plain HTML.
-  curl -fsS --max-time 20 "$URL/wru/index.html" | grep -q "is WRU" || ok=0
+  # A search page (/wru), served as plain HTML. Read it whole first: piping into `grep -q` can make curl
+  # fail when grep stops reading early, which pipefail then counts as a broken page.
+  wru=$(curl -fsS --max-time 20 "$URL/wru/index.html") || wru=""
+  case "$wru" in *"is WRU"*) ;; *) echo "  /wru didn't load or has no verdict"; ok=0 ;; esac
   if [ "$ok" = 1 ]; then echo "Smoke test passed: page, scripts ($scripts), data and search pages load."; exit 0; fi
   echo "Attempt $attempt: not ready yet, retrying in 30s"
   sleep 30

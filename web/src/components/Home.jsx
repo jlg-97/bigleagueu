@@ -35,7 +35,8 @@ export default function Home({ rows, season, lookups, onPickSchool }) {
             const href = `#/u?pos=${p.v}`;
             return (
               <div key={p.v} className="u-col">
-                <a className="u-title" href={href} data-track={`u_card:${p.v}`}>
+                {/* The heading opens the shareable page (bigleagueu.com/wru); the tiles open the interactive rankings. */}
+                <a className="u-title" href={`/${p.u.toLowerCase()}`} data-track={`u_page:${p.v}`}>
                   <span className="u-abbr">{p.u}</span>
                   <span className="u-pos">{p.label}</span>
                 </a>

@@ -5,6 +5,7 @@ import { LEADER_POSITIONS, PPR_POSITIONS } from '../lib/leaders.js';
 import { schoolColor } from '../lib/colors.js';
 
 // The school picked in "Find your school" lives in the link (#/?s=Ohio+State), so it can be shared.
+const onHome = () => window.location.hash.replace(/^#\/?/, '').split('?')[0] === '';
 const readPicked = () => new URLSearchParams(window.location.hash.split('?')[1] || '').get('s');
 const ordinal = (n) => {
   const t = n % 100;
@@ -30,7 +31,8 @@ export default function Home({ rows, season, lookups, onPickSchool }) {
 
   // The logo link (#/) clears the pick; a shared link sets it.
   useEffect(() => {
-    const onHash = () => setPicked(readPicked());
+    // Leaving for another page (like "See every X player") isn't a change of pick.
+    const onHash = () => { if (onHome()) setPicked(readPicked()); };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -41,7 +43,7 @@ export default function Home({ rows, season, lookups, onPickSchool }) {
 
   useEffect(() => {
     const target = picked ? `#/?s=${encodeURIComponent(picked)}` : '#/';
-    if (window.location.hash !== target) window.history.replaceState(null, '', target);
+    if (onHome() && window.location.hash !== target) window.history.replaceState(null, '', target);
   }, [picked]);
 
   // "Ohio State: 1st at WRU, 2nd at DLU…" for the positions where the school is top 3.

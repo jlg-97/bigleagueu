@@ -64,7 +64,7 @@ export default function About() {
         TD and -2 per interception. Receivers, running backs and tight ends can switch between PPR (1 per catch),
         .5 PPR and 0 PPR. Defense uses common IDP scoring: 1.5 per solo tackle, 0.75 per assisted tackle, 2 per tackle
         for loss, 4 per sack, 4 per interception, 4 per forced fumble, 1.5 per pass defended and 6 per TD. Fumbles,
-        2-point conversions, fumble recoveries and safeties aren't in the data, so they're left out. Under "More stats
+        2-point conversions, fumble recoveries and safeties aren't counted. Under "More stats
         &amp; filters" you can rank by a single stat instead, count only each school's top 3 or go per player, and
         change the season.
       </p>

@@ -36,6 +36,8 @@ export function paramsToFilters(params) {
   if (!patch.side && patch.pos && POSITIONS.D.some((p) => p.v === patch.pos && p.v !== 'ALL')) patch.side = 'D';
   const side = patch.side ?? 'O';
   if (patch.pos && !POSITIONS[side].some((p) => p.v === patch.pos)) patch.pos = 'ALL';
+  // A link that picks a side but no position means every position on that side, not the page's default (WR).
+  if (patch.side && !patch.pos) patch.pos = 'ALL';
   if (patch.measure && !['total', 'top3', 'avg', 'players'].includes(patch.measure)) delete patch.measure;
   if (patch.scoring && !['ppr', 'half', 'std'].includes(patch.scoring)) delete patch.scoring;
   if (patch.group && !['school', 'conference'].includes(patch.group)) delete patch.group;

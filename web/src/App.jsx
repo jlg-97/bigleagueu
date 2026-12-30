@@ -18,6 +18,7 @@ import { buildQuery, getView, POSITIONS } from './lib/stats.js';
 import { allowedTeams } from './lib/nflTeams.js';
 import { assignColors, schoolColor, confColor } from './lib/colors.js';
 import { readHash, paramsToFilters, filtersToQuery } from './lib/urlState.js';
+import { conferenceTerms } from './lib/conferences.js';
 import { SITE_NAME } from './config.js';
 
 const readRoute = () => readHash().route;
@@ -61,7 +62,7 @@ export default function App() {
     return init;
   });
   const [copied, setCopied] = useState(false);
-  const [result, setResult] = useState({ page: null, rows: [] }); // rows tagged with the page that asked for them
+  const [result, setResult] = useState({ page: null, rows: [], f: null }); // rows tagged with the page and filters that asked for them
   const [homeRows, setHomeRows] = useState(null);
   const [homeSeason, setHomeSeason] = useState(null);
   const [busy, setBusy] = useState(true);
@@ -122,7 +123,20 @@ export default function App() {
         // Fill in default seasons, and drop shared-link selections that don't exist.
         const schoolSet = new Set(schoolRows.map((r) => r.school));
         const confSet = new Set(schoolRows.map((r) => r.conference));
-        const valid = (sel) => sel.filter((x) => (x.kind === 'conference' ? confSet.has(x.name) : schoolSet.has(x.name)));
+        // A hand-edited link like ?s=SEC names a conference without the conf: prefix: treat it as the conference.
+        const confByName = new Map();
+        for (const c of confSet) {
+          if (!c || c === 'Other') continue;
+          for (const t of [c, ...conferenceTerms(c)]) confByName.set(t.toLowerCase(), c);
+        }
+        const asKnown = (x) => {
+          if (x.kind === 'conference') return confSet.has(x.name) ? x : null;
+          if (schoolSet.has(x.name)) return x;
+          const conf = confByName.get(x.name.toLowerCase());
+          return conf ? { kind: 'conference', name: conf } : null;
+        };
+        const valid = (sel) => sel.map(asKnown).filter(Boolean)
+          .filter((x, i, all) => all.findIndex((y) => y.kind === x.kind && y.name === x.name) === i);
         const okSeason = (k, v) => (v === 'career' || seasons.includes(Number(v)) ? v : seasonDefaults.current[k]);
         const confs = new Set([...confSet].filter((c) => c && c !== 'Other'));
         setFilters((all) => Object.fromEntries(Object.entries(all).map(([k, v]) => [k, {
@@ -156,18 +170,22 @@ export default function App() {
     setFilters((all) => ({ ...all, [page]: fix(page, { ...all[page], ...patch }) }));
   };
   const rows = result.page === page ? result.rows : [];
-  const view = getView(f.side, f.pos);
+  // Results are drawn with the filters they were made for, so while a new search runs the old rows never
+  // appear under the new labels ("Ohio State is RBU" with receiver numbers).
+  const shownF = result.page === page && result.f ? result.f : f;
+  const view = getView(shownF.side, shownF.pos);
   const colors = useMemo(() => (lookups ? assignColors(f.selections, lookups.schoolColors) : []), [f.selections, lookups]);
+  const shownColors = useMemo(() => (lookups ? assignColors(shownF.selections, lookups.schoolColors) : []), [shownF.selections, lookups]);
 
   // Re-run the query whenever a filter changes.
   useEffect(() => {
     if (!lookups || !f.season || PLAIN_PAGES.includes(route)) { setBusy(!lookups); return; }
-    if (page === 'compare' && f.selections.length === 0) { setResult({ page, rows: [] }); setBusy(false); return; }
+    if (page === 'compare' && f.selections.length === 0) { setResult({ page, rows: [], f }); setBusy(false); return; }
     let stale = false;
     setBusy(true);
     const build = page === 'u' ? buildLeaderQuery : buildQuery;
     query(build({ ...f, teams: allowedTeams(f) }))
-      .then((r) => { if (!stale) { setResult({ page, rows: r }); setError(null); } })
+      .then((r) => { if (!stale) { setResult({ page, rows: r, f }); setError(null); } })
       .catch((e) => { console.error(e); if (!stale) setError("Couldn't run that search. Try again, or change a filter."); })
       .finally(() => !stale && setBusy(false));
     return () => { stale = true; };
@@ -247,7 +265,7 @@ export default function App() {
     setFilters((all) => ({ ...all, stats: { ...all.stats, selections: [sel] } }));
     window.location.hash = '#/stats';
   };
-  const leaderColor = (r, i) => (f.group === 'conference' ? confColor(i) : schoolColor(lookups?.schoolColors[r.name]));
+  const leaderColor = (r, i) => (shownF.group === 'conference' ? confColor(i) : schoolColor(lookups?.schoolColors[r.name]));
   const defaultSort = view.cols.includes(view.cards[0]) ? view.cards[0] : 'games';
 
   const gamesNote = f.seasonType !== 'REG' && (f.season === 'career' || Number(f.season) < 1999) && (
@@ -308,20 +326,21 @@ export default function App() {
                 defaultSeason={lookups.currentSeason} />
             )}
             {lookups && page === 'u' && gamesNote}
-            {lookups && page === 'u' && result.page === 'u' && <Verdict rows={rows} f={f} colorFor={leaderColor} />}
+            {lookups && page === 'u' && result.page === 'u' && <Verdict rows={rows} f={shownF} colorFor={leaderColor} />}
             {lookups && page === 'u' && result.page === 'u' && (
-              <Leaderboard rows={rows} f={f} colorFor={leaderColor} onPick={pickLeader} set={set} />
+              <Leaderboard rows={rows} f={shownF} colorFor={leaderColor} onPick={pickLeader} set={set} />
             )}
             {lookups && page !== 'u' && (
               <Filters f={f} set={set} colors={colors} schools={lookups.schools} conferences={lookups.conferences} seasons={lookups.seasons} />
             )}
             {lookups && page !== 'u' && gamesNote}
             {page === 'compare' && f.selections.length > 0 && rows.length > 0 && (
-              <Cards rows={rows} selections={f.selections} colors={colors} view={view} status={f.status} />
+              <Cards rows={rows} selections={shownF.selections} colors={shownColors} view={view} status={shownF.status} />
             )}
             {(page === 'stats' || (page === 'compare' && f.selections.length > 0)) && lookups && (
-              <PlayerTable rows={rows} view={view} colors={colors} defaultSort={defaultSort}
-                coversPre1999={f.season === 'career' || Number(f.season) < 1999}
+              <PlayerTable rows={rows} view={view} colors={shownColors} defaultSort={defaultSort}
+                coversPre1999={shownF.season === 'career' || Number(shownF.season) < 1999}
+                loading={busy && result.f !== f}
                 emptyText={f.seasonType === 'POST' && Number(f.season) < 1999
                   ? 'Playoff stats before 1999 aren\'t included. Try Regular season.'
                   : f.seasonType === 'POST' && f.season === String(lookups.seasons[0])

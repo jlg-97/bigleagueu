@@ -49,7 +49,7 @@ function TeamsCell({ teams, open, onToggle }) {
   );
 }
 
-export default function PlayerTable({ rows, view, colors, defaultSort, emptyText = 'No players match these filters.', coversPre1999 = false }) {
+export default function PlayerTable({ rows, view, colors, defaultSort, emptyText = 'No players match these filters.', coversPre1999 = false, loading = false }) {
   const [sort, setSort] = useState({ key: defaultSort, dir: 'desc' });
   const [shown, setShown] = useState(PAGE);
   const [openTeams, setOpenTeams] = useState(null);
@@ -92,7 +92,7 @@ export default function PlayerTable({ rows, view, colors, defaultSort, emptyText
   return (
     <section className="table-section" aria-label="Player stats">
       <div className="table-head">
-        <h2>{players.length.toLocaleString()} players</h2>
+        <h2>{loading && players.length === 0 ? 'Players' : `${players.length.toLocaleString()} ${players.length === 1 ? 'player' : 'players'}`}</h2>
         <span className="hint">Select a column header to sort</span>
       </div>
       <div className="table-scroll">
@@ -126,7 +126,7 @@ export default function PlayerTable({ rows, view, colors, defaultSort, emptyText
           Show {Math.min(PAGE, players.length - shown)} more
         </button>
       )}
-      {players.length === 0 && <p className="empty">{emptyText}</p>}
+      {players.length === 0 && <p className="empty">{loading ? 'Loading players…' : emptyText}</p>}
       {coversPre1999 && players.some((r) => r.pre1999_status === 'missing') && (
         <p className="footnote">† Stats before 1999 aren't available for this player, so totals include 1999 on only.{' '}
           <a href="#/about">Why?</a></p>

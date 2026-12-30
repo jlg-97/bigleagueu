@@ -15,6 +15,7 @@ import json
 import re
 import subprocess
 from datetime import datetime
+from decimal import ROUND_HALF_UP, Decimal
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
@@ -61,8 +62,18 @@ def school_color(info):
 
 
 # --- Formatting --------------------------------------------------------------------------------------------
+def rounded(v, decimals=0):
+    """Round halves up, the way the browser shows numbers, so the two never disagree (370.5 is 371)."""
+    return float(Decimal(str(v)).quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP))
+
+
 def num(v, decimals=0):
-    return f"{v:,.{decimals}f}" if v is not None else "–"
+    return f"{rounded(v, decimals):,.{decimals}f}" if v is not None else "–"
+
+
+def margin(a, b):
+    """How far ahead a is, worked out from the numbers as shown (1,314 and 918 are 396 apart)."""
+    return num(rounded(a) - rounded(b))
 
 
 def node_json(*args):
@@ -118,7 +129,7 @@ def position_page(pos, ranked, all_pos, season, updated, css, colors):
 
     verdict = f"{a['name']} is {u} in {season}"
     detail = (f"Its {a['players']} active NFL {noun} have {num(a['fantasy'])} {unit} this regular season"
-              + (f", {num(a['fantasy'] - b['fantasy'])} more than {b['name']}." if b else "."))
+              + (f", {margin(a['fantasy'], b['fantasy'])} more than {b['name']}." if b else "."))
     formats = ""
     if pos["ppr"] and b:
         leaders = {s: max(ranked, key=lambda r: r[f"alt_{s}"] or 0)["name"] for s in ("ppr", "half", "std")}
@@ -134,7 +145,7 @@ def position_page(pos, ranked, all_pos, season, updated, css, colors):
     ]
     if b:
         faq.append((f"Is {a['name']} or {b['name']} {u}?",
-                    f"{a['name']}, by {num(a['fantasy'] - b['fantasy'])} {unit} in {season}. {a['name']}'s top {SINGULAR.get(noun, noun)} is "
+                    f"{a['name']}, by {margin(a['fantasy'], b['fantasy'])} {unit} in {season}. {a['name']}'s top {SINGULAR.get(noun, noun)} is "
                     f"{a['top_player']} ({num(a['top_value'], 1)}); {b['name']}'s is {b['top_player']} ({num(b['top_value'], 1)})."))
     faq.append((f"Which school is {u} all-time?",
                 "Career totals rank differently. Open the interactive rankings, then set Season to Career and Players "

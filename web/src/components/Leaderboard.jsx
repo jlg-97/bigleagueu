@@ -1,10 +1,13 @@
 import { fmt } from '../lib/stats.js';
 import {
-  TOP_N, LEADER_COLUMNS, leaderPos, statName, columnLabel, columnDecimals, hasScoring, leaderUnderEach, SCORING_NOTES,
+  TOP_N, SCORINGS, LEADER_COLUMNS, leaderPos, statName, columnLabel, columnDecimals, hasScoring, leaderUnderEach, SCORING_NOTES,
 } from '../lib/leaders.js';
 
 // One cell: whole numbers for totals, one decimal per player (sacks always keep theirs).
-const fmtCol = (f, c, v) => (c === 'players' ? fmt(v) : fmt(v, f.measure === 'avg' ? Math.max(1, columnDecimals(c)) : columnDecimals(c)));
+const colDecimals = (f, c) => (c === 'players' ? 0 : f.measure === 'avg' ? Math.max(1, columnDecimals(c)) : columnDecimals(c));
+const fmtCol = (f, c, v) => fmt(v, colDecimals(f, c));
+// Round the way the table shows numbers, so a margin matches the numbers on screen (1,314 and 918 are 396 apart).
+const shown = (f, c, v) => Math.round(Number(v) * 10 ** colDecimals(f, c)) / 10 ** colDecimals(f, c);
 // "PPR points", "fantasy points", "receiving yards"
 const unit = (f) => (hasScoring(f) ? statName(f) : statName(f).toLowerCase());
 
@@ -15,18 +18,21 @@ export function Verdict({ rows, f, colorFor }) {
   const [a, b] = rows;
   const key = f.stat;
   const tie = b && a[key] === b[key];
-  const diff = b ? a[key] - b[key] : null;
+  const diff = b ? shown(f, key, a[key]) - shown(f, key, b[key]) : null;
   const who = f.status === 'active' ? `active ${pos.noun}` : pos.noun;
   const when = f.season === 'career' ? ' over their NFL careers' : ` in ${f.season}${f.seasonType === 'POST' ? ' playoffs' : ''}`;
   const n = (v) => fmtCol(f, key, v);
+  // "1,314 PPR points", but "875 points (0 PPR)" rather than "875 0 PPR points".
+  const short = SCORINGS.find((x) => x.v === f.scoring)?.short;
+  const amount = (v) => (hasScoring(f) && f.scoring !== 'ppr' ? `${n(v)} points (${short})` : `${n(v)} ${unit(f)}`);
   const more = (suffix = '') => (b ? `, ${n(diff)} more than ${b.name}${suffix}` : '');
 
   const detail = f.stat === 'players'
     ? `${a.players} ${who}${when}${b ? `, ${diff} more than ${b.name}` : ''}.`
     : {
-      total: `${n(a[key])} ${unit(f)} from ${a.players} ${who}${when}${more()}.`,
-      top3: `Its top 3 ${pos.noun} have ${n(a[key])} ${unit(f)}${when}${more("'s top 3")}.`,
-      avg: `${n(a[key])} ${unit(f)} per player from ${a.players} ${who}${when}${more()}.`,
+      total: `${amount(a[key])} from ${a.players} ${who}${when}${more()}.`,
+      top3: `Its top 3 ${pos.noun} have ${amount(a[key])}${when}${more("'s top 3")}.`,
+      avg: `${amount(a[key])} per player from ${a.players} ${who}${when}${more()}.`,
     }[f.measure];
 
   const each = leaderUnderEach(rows, f);

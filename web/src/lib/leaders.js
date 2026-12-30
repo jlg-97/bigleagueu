@@ -86,7 +86,7 @@ export const SCORING_NOTES = {
 
 // Make filters consistent: a real position, a stat that fits it, and its side of the ball.
 export function normalizeLeaders(f) {
-  const pos = leaderPos(f.pos) ? f.pos : 'WR';
+  const pos = leaderPos(f.pos) ? f.pos : f.side === 'D' ? 'DL' : 'WR';
   // Older links ranked by number of players with by=players.
   const stat = f.measure === 'players' ? 'players' : f.stat;
   return {

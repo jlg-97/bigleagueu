@@ -213,7 +213,7 @@ a { color: var(--ink); }
 .u-abbr { font: 700 30px/1 'Space Grotesk', sans-serif; letter-spacing: -.01em; }
 .u-pos { font: 600 12px Inter, sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .u-title:hover .u-abbr { text-decoration: underline; text-underline-offset: 4px; }
-.u-card { flex: 1; display: flex; flex-direction: column; gap: 5px; padding: 20px 16px 14px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(var(--sc), var(--sc)) top / 100% 5px no-repeat, #fff; color: var(--ink); text-decoration: none; transition: border-color .15s, transform .15s; }
+.u-card { min-height: 132px; display: flex; flex-direction: column; gap: 5px; padding: 20px 16px 14px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(var(--sc), var(--sc)) top / 100% 5px no-repeat, #fff; color: var(--ink); text-decoration: none; transition: border-color .15s, transform .15s; }
 .u-card:hover, .u-sub:hover { border-color: var(--field); transform: translateY(-2px); }
 .u-winner { font: 700 26px/1.15 'Space Grotesk', sans-serif; }
 .u-pts { font-size: 14px; color: var(--ink); }
@@ -236,6 +236,7 @@ a { color: var(--ink); }
   .pts-word { display: none; }
   .pill { min-width: 0; padding: 0 12px; }
   .u-grid { grid-template-columns: 1fr; gap: 22px; }
+  .u-card { min-height: 0; }
   .u-abbr { font-size: 26px; }
   .u-winner { font-size: 24px; }
   .t.lb thead th { padding: 10px 12px; }
@@ -253,3 +254,12 @@ a.pill { display: inline-flex; align-items: center; justify-content: center; tex
 .t.lb thead th:has(.sort-btn) { padding: 0 8px; }
 .t.lb th.ranked .sort-btn { color: var(--ink); }
 .t.lb .lb-bar { width: 16%; min-width: 90px; }
+
+/* Home: "Find your school" */
+.picked-line { margin: 4px 0 0; font-size: 15px; color: var(--ink); line-height: 1.5; }
+.link-btn { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.u-card.hl, .u-sub.hl { border-color: #c9960c; box-shadow: 0 0 0 2px #e0b31a, 0 4px 14px rgba(201, 150, 12, .25); }
+.u-mine { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border: 1px solid var(--line); border-left: 4px solid var(--sc); border-radius: 10px; background: #f1eee6; color: var(--ink); text-decoration: none; }
+.u-mine:hover { border-color: var(--field); border-left-color: var(--sc); }
+.u-mine-name { font: 700 14px 'Space Grotesk', sans-serif; }
+.u-mine-pts { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

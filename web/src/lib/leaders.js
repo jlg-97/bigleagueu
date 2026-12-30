@@ -180,8 +180,10 @@ select (case when (select max(games) from fct_player_season, latest
              then latest.s else latest.s - 1 end)::INTEGER as season
 from latest`;
 
-// Home page cards: the top three schools at every position, by total fantasy points
-// (PPR on offense) from active alumni, regular season.
+// Home page cards: every school at every position, by total fantasy points (PPR on offense) from active
+// alumni, regular season. The cards show the top three; "Find your school" shows any school's place.
+//   rk     order on the page (no ties)
+//   place  rank with ties (1, 2, 2, 4); schools with 0 points share the last place
 export function buildHomeQuery(season) {
   const positions = LEADER_POSITIONS.map((p) => lit(p.v)).join(', ');
   return `
@@ -204,8 +206,10 @@ g as (
   from j
   group by pos, school
 )
-select * from (select *, row_number() over (partition by pos order by total desc, school) as rk from g)
-where rk <= 3
+select *,
+  row_number() over (partition by pos order by total desc, school) as rk,
+  rank() over (partition by pos order by round(total, 1) desc) as place
+from g
 order by pos, rk
 `;
 }

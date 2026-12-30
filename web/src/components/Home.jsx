@@ -1,14 +1,53 @@
+import { useEffect, useState } from 'react';
 import Picker from './Picker.jsx';
 import { fmt } from '../lib/stats.js';
 import { LEADER_POSITIONS, PPR_POSITIONS } from '../lib/leaders.js';
 import { schoolColor } from '../lib/colors.js';
 
+// The school picked in "Find your school" lives in the link (#/?s=Ohio+State), so it can be shared.
+const readPicked = () => new URLSearchParams(window.location.hash.split('?')[1] || '').get('s');
+const ordinal = (n) => {
+  const t = n % 100;
+  return n + (t >= 11 && t <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+};
+
+// Where one school stands at one position: its row (if any), place, and whether that place is shared.
+function standing(rows, school) {
+  const row = rows.find((r) => r.school === school);
+  const scored = rows.filter((r) => r.total > 0).length;
+  const place = row && row.total > 0 ? row.place : scored + 1; // every school with 0 points shares last
+  const tied = row && row.total > 0 ? rows.filter((r) => r.place === place).length > 1 : true;
+  return { row, place, tied };
+}
+
 // The front door (logo or bare bigleagueu.com): a school search and this season's top 3 at every position.
 export default function Home({ rows, season, lookups, onPickSchool }) {
+  const [picked, setPicked] = useState(readPicked);
   const byPos = (v) => rows?.filter((r) => r.pos === v) ?? [];
-  const byColor = Object.fromEntries((rows ?? []).filter((r) => r.color).map((r) => [r.school, r.color]));
   // Saved cards carry their own colors, so they look right before the school list has loaded.
+  const byColor = Object.fromEntries((rows ?? []).filter((r) => r.color).map((r) => [r.school, r.color]));
   const color = (school) => byColor[school] ?? schoolColor(lookups?.schoolColors[school]);
+
+  // The logo link (#/) clears the pick; a shared link sets it.
+  useEffect(() => {
+    const onHash = () => setPicked(readPicked());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  // Ignore a link naming a school we don't have.
+  useEffect(() => {
+    if (picked && lookups && !lookups.schools.some((x) => x.name === picked)) setPicked(null);
+  }, [picked, lookups]);
+
+  useEffect(() => {
+    const target = picked ? `#/?s=${encodeURIComponent(picked)}` : '#/';
+    if (window.location.hash !== target) window.history.replaceState(null, '', target);
+  }, [picked]);
+
+  // "Ohio State: 1st at WRU, 2nd at DLU…" for the positions where the school is top 3.
+  const podium = picked && rows
+    ? LEADER_POSITIONS.map((p) => ({ p, ...standing(byPos(p.v), picked) })).filter((x) => x.row && x.row.rk <= 3)
+    : [];
 
   return (
     <>
@@ -18,10 +57,24 @@ export default function Home({ rows, season, lookups, onPickSchool }) {
         <p className="sub">Every NFL player, traced back to his college. Rank and compare schools by position, team and season.</p>
         {lookups && (
           <div className="hero-search">
-            <Picker selections={[]} colors={[]} schools={lookups.schools} conferences={lookups.conferences}
-              label="Find your school" placeholder="Search a school or conference"
-              onChange={(sels) => sels[0] && onPickSchool(sels[0])} />
+            <Picker selections={picked ? [{ kind: 'school', name: picked }] : []} colors={[color(picked)]}
+              schools={lookups.schools} conferences={[]}
+              label="Find your school" placeholder={picked ? 'Search another school' : 'Search a school'}
+              onChange={(sels) => setPicked(sels.length ? sels[sels.length - 1].name : null)} />
           </div>
+        )}
+        {picked && rows && (
+          <p className="picked-line">
+            {podium.length
+              ? <>{picked} is top 3 at {podium.map((x, i) => (
+                <span key={x.p.v}>{i ? ', ' : ''}<strong>{x.p.u}</strong> ({ordinal(x.row.rk)})</span>
+              ))}.</>
+              : <>{picked} isn&apos;t top 3 at any position this season. Its rank at each one is below.</>}
+            {' '}
+            <button type="button" className="link-btn" onClick={() => onPickSchool({ kind: 'school', name: picked })}>
+              See every {picked} player
+            </button>
+          </p>
         )}
       </section>
 
@@ -32,9 +85,12 @@ export default function Home({ rows, season, lookups, onPickSchool }) {
         </div>
         <div className="u-grid">
           {LEADER_POSITIONS.map((p) => {
-            const [first, ...rest] = byPos(p.v);
+            const list = byPos(p.v);
+            const [first, ...rest] = list;
             const pts = PPR_POSITIONS.includes(p.v) ? 'PPR pts' : 'fantasy pts';
             const href = `#/u?pos=${p.v}`;
+            const mine = picked && rows ? standing(list, picked) : null;
+            const hl = (r) => (mine?.row && r && mine.row.school === r.school ? ' hl' : '');
             return (
               <div key={p.v} className="u-col">
                 {/* The heading opens the shareable page (bigleagueu.com/wru); the tiles open the interactive rankings. */}
@@ -42,7 +98,7 @@ export default function Home({ rows, season, lookups, onPickSchool }) {
                   <span className="u-abbr">{p.u}</span>
                   <span className="u-pos">{p.label}</span>
                 </a>
-                <a className="u-card" href={href} data-track={`u_card:${p.v}`}
+                <a className={`u-card${hl(first)}`} href={href} data-track={`u_card:${p.v}`}
                   style={{ '--sc': first ? color(first.school) : 'var(--field)' }}>
                   {first ? (
                     <>
@@ -58,7 +114,7 @@ export default function Home({ rows, season, lookups, onPickSchool }) {
                   {[0, 1].map((i) => {
                     const r = rest[i];
                     return r ? (
-                      <a key={i} className="u-sub" href={href} style={{ '--sc': color(r.school) }}
+                      <a key={i} className={`u-sub${hl(r)}`} href={href} style={{ '--sc': color(r.school) }}
                         title={`${i + 2}. ${r.school}: ${fmt(r.total)} ${pts}`}>
                         <span className="u-sub-name" style={{ color: color(r.school) }}>{i + 2}. {r.school}</span>
                         <span className="u-sub-pts">{fmt(r.total)} pts</span>
@@ -66,6 +122,16 @@ export default function Home({ rows, season, lookups, onPickSchool }) {
                     ) : <span key={i} className="u-sub empty-sub" aria-hidden="true" />;
                   })}
                 </div>
+                {mine && !(mine.row && mine.row.rk <= 3) && (
+                  <a className="u-mine" href={href} style={{ '--sc': color(picked) }}>
+                    <span className="u-mine-name">{mine.tied ? 'T-' : ''}{mine.place}. {picked}</span>
+                    <span className="u-mine-pts">
+                      {fmt(mine.row?.total ?? 0)} pts
+                      {mine.row?.total > 0 ? ` · Top: ${mine.row.top_player}, ${fmt(mine.row.top_value)}`
+                        : mine.row ? ` · ${mine.row.players} ${p.noun}, no points yet` : ` · No active ${p.noun}`}
+                    </span>
+                  </a>
+                )}
               </div>
             );
           })}

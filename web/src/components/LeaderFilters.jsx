@@ -3,7 +3,7 @@ import { Segmented, Select } from './Filters.jsx';
 import { SEASON_TYPES } from '../lib/stats.js';
 import { NFL_TEAMS, DIVISIONS } from '../lib/nflTeams.js';
 import {
-  LEADER_POSITIONS, LEADER_STATS, STAT_NAMES, MEASURES, MIN_PLAYERS, SCORINGS, PPR_POSITIONS, leaderPos,
+  LEADER_POSITIONS, MEASURES, MIN_PLAYERS, SCORINGS, PPR_POSITIONS, leaderPos,
 } from '../lib/leaders.js';
 
 // Position U controls: position buttons and the PPR toggle up top, everything else under "More stats & filters".
@@ -12,7 +12,7 @@ export default function LeaderFilters({ f, set, conferences, seasons, defaultSea
   const teams = NFL_TEAMS.filter((t) => (f.nflConf === 'ALL' || t.conference === f.nflConf) && (f.division === 'ALL' || t.division === f.division));
   const limited = f.limitConf && f.limitConf !== 'ALL';
   const [more, setMore] = useState(false);
-  const active = [f.stat !== 'fantasy', f.measure !== 'total', f.group !== 'school', f.status !== 'active',
+  const active = [f.measure !== 'total', f.group !== 'school', f.status !== 'active',
     f.season !== String(defaultSeason), f.seasonType !== 'REG',
     f.nflConf !== 'ALL' || f.division !== 'ALL' || f.team !== 'ALL', f.group === 'school' && limited].filter(Boolean).length;
   const noun = leaderPos(f.pos).noun;
@@ -43,17 +43,14 @@ export default function LeaderFilters({ f, set, conferences, seasons, defaultSea
         <div className="row">
           <Segmented label="Rank" value={f.group} options={[['school', 'Schools'], ['conference', 'Conferences']]}
             onChange={(group) => set({ group })} />
-          <Select id="lstat" label="Rank by" value={f.stat} onChange={(stat) => set({ stat })}
-            options={LEADER_STATS[f.pos].map((s) => [s, STAT_NAMES[s]])} />
           <Select id="lmeasure" label="Count" value={f.measure} onChange={(measure) => set({ measure })}
             options={MEASURES.map((m) => [m.v, m.label])} />
         </div>
         {f.measure !== 'total' && (
           <p className="hint-line">
             {{
-              top3: `Top 3 adds up each ${f.group === 'conference' ? 'conference' : 'school'}'s best three ${noun}, so a long list of backups doesn't win it.`,
-              avg: `Per player divides the total by the number of ${noun}. ${f.group === 'conference' ? 'Conferences' : 'Schools'} need at least ${MIN_PLAYERS}.`,
-              players: `Players counts how many NFL ${noun} each one has.`,
+              top3: `Each column adds up only the ${f.group === 'conference' ? 'conference' : 'school'}'s best three ${noun} in that stat, so a long list of backups doesn't win it.`,
+              avg: `Each column is divided by the number of ${noun}. ${f.group === 'conference' ? 'Conferences' : 'Schools'} need at least ${MIN_PLAYERS}.`,
             }[f.measure]}
           </p>
         )}

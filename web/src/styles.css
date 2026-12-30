@@ -252,3 +252,4 @@ a.pill { display: inline-flex; align-items: center; justify-content: center; tex
 .seo-faq p { margin: 0; line-height: 1.55; color: var(--ink); }
 .t.lb thead th:has(.sort-btn) { padding: 0 8px; }
 .t.lb th.ranked .sort-btn { color: var(--ink); }
+.t.lb .lb-bar { width: 16%; min-width: 90px; }

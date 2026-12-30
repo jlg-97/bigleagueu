@@ -116,11 +116,11 @@ def position_page(pos, ranked, all_pos, season, updated, css, colors):
     color = lambda r: colors.get(r["name"], "#1d3557")  # noqa: E731
 
     verdict = f"{a['name']} is {u} in {season}"
-    detail = (f"Its {a['players']} active NFL {noun} have {num(a['total'])} {unit} this regular season"
-              + (f", {num(a['total'] - b['total'])} more than {b['name']}." if b else "."))
+    detail = (f"Its {a['players']} active NFL {noun} have {num(a['fantasy'])} {unit} this regular season"
+              + (f", {num(a['fantasy'] - b['fantasy'])} more than {b['name']}." if b else "."))
     formats = ""
     if pos["ppr"] and b:
-        leaders = {s: max(ranked, key=lambda r: r[f"total_{s}"] or 0)["name"] for s in ("ppr", "half", "std")}
+        leaders = {s: max(ranked, key=lambda r: r[f"alt_{s}"] or 0)["name"] for s in ("ppr", "half", "std")}
         if len(set(leaders.values())) == 1:
             formats = "It leads in PPR, .5 PPR and 0 PPR scoring."
         else:
@@ -133,7 +133,7 @@ def position_page(pos, ranked, all_pos, season, updated, css, colors):
     ]
     if b:
         faq.append((f"Is {a['name']} or {b['name']} {u}?",
-                    f"{a['name']}, by {num(a['total'] - b['total'])} {unit} in {season}. {a['name']}'s top {SINGULAR.get(noun, noun)} is "
+                    f"{a['name']}, by {num(a['fantasy'] - b['fantasy'])} {unit} in {season}. {a['name']}'s top {SINGULAR.get(noun, noun)} is "
                     f"{a['top_player']} ({num(a['top_value'], 1)}); {b['name']}'s is {b['top_player']} ({num(b['top_value'], 1)})."))
     faq.append((f"Which school is {u} all-time?",
                 "Career totals rank differently. Open the interactive rankings, then set Season to Career and Players "
@@ -141,15 +141,14 @@ def position_page(pos, ranked, all_pos, season, updated, css, colors):
     ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in faq]}
 
-    peak = max(r["total"] for r in ranked) or 1
+    peak = max(r["fantasy"] for r in ranked) or 1
+    cols = pos["columns"]
     body_rows = "".join(f"""
       <tr>
         <td class="lb-rank">{i}</td>
         <th scope="row" class="has-school" style="--sc:{color(r)}"><span class="lb-name">{e(r['name'])}</span><small>{e(r['conference'] or '')}</small></th>
-        <td class="lb-bar" aria-hidden="true"><div style="width:{max(0, r['total'] / peak) * 100:.1f}%;background:{color(r)}"></div></td>
-        <td class="num-col lb-value">{num(r['total'])}</td>
-        <td class="num-col muted-cell">{num(r['top3'])}</td>
-        <td class="num-col muted-cell">{r['players']}</td>
+        <td class="lb-bar" aria-hidden="true"><div style="width:{max(0, r['fantasy'] / peak) * 100:.1f}%;background:{color(r)}"></div></td>
+        {''.join(f'<td class="num-col {"lb-value" if c["key"] == "fantasy" else "muted-cell"}">{num(r[c["key"]], c["decimals"])}</td>' for c in cols)}
         <td class="lb-top">{e(r['top_player'])}<small>{num(r['top_value'], 1)}</small></td>
       </tr>""" for i, r in enumerate(ranked, 1))
     pills = "".join(f'<a class="pill{" on" if p["v"] == pos["v"] else ""}" href="/{p["u"].lower()}">{p["u"]}</a>' for p in all_pos)
@@ -200,8 +199,8 @@ def position_page(pos, ranked, all_pos, season, updated, css, colors):
     <div class="table-head"><h2>Top {len(ranked)} schools for {e(noun)}</h2><span class="hint">{season} regular season, active players</span></div>
     <div class="table-scroll"><table class="t lb">
       <thead><tr><th scope="col" class="lb-rank">#</th><th scope="col">School</th><th scope="col" class="lb-bar" aria-hidden="true"></th>
-        <th scope="col" class="num-col ranked">{e(unit.capitalize() if not pos['ppr'] else unit)}</th><th scope="col" class="num-col">Top 3</th>
-        <th scope="col" class="num-col">{pos['v']}s</th><th scope="col">Top player</th></tr></thead>
+        {''.join(f'<th scope="col" class="num-col{" ranked" if c["key"] == "fantasy" else ""}">{e(c["label"])}</th>' for c in cols)}
+        <th scope="col">Top player</th></tr></thead>
       <tbody>{body_rows}
       </tbody>
     </table></div>
@@ -221,7 +220,7 @@ def position_page(pos, ranked, all_pos, season, updated, css, colors):
 
 def home_summary(winners, season):
     items = "".join(
-        f'<li><a href="/{p["u"].lower()}">Who is {p["u"]}?</a> {e(r["name"])}, {num(r["total"])} '
+        f'<li><a href="/{p["u"].lower()}">Who is {p["u"]}?</a> {e(r["name"])}, {num(r["fantasy"])} '
         f'{"PPR points" if p["ppr"] else "fantasy points"} from its active NFL {e(p["noun"])} ({season}).</li>'
         for p, r in winners)
     return (f'<main class="wrap main"><h1>Which college really produces NFL talent?</h1>'
@@ -264,7 +263,7 @@ def main():
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(position_page(pos, ranked, positions, season, updated, css, colors))
         winners.append((pos, ranked[0]))
-        print(f"{pos['u']}: {ranked[0]['name']} ({ranked[0]['total']:,.0f}) -> {out}")
+        print(f"{pos['u']}: {ranked[0]['name']} ({ranked[0]['fantasy']:,.0f}) -> {out}")
 
     # Home page text for search engines, inside the element the app takes over.
     index = re.sub(r'<div id="root">.*?</div>', lambda m: f'<div id="root">{home_summary(winners, season)}</div>',

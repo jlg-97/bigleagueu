@@ -170,11 +170,12 @@ export default function App() {
   const uPos = page === 'u' ? leaderPos(f.pos) : null;
   const uUnit = page === 'u' && (hasScoring(f) ? statName(f) : statName(f).toLowerCase());
   const leaderSubtitle = page === 'u' && [
-    {
-      players: `Ranked by number of ${uPos.noun}`,
-      avg: `Ranked by ${uUnit} per player (min. ${MIN_PLAYERS})`,
-      top3: `Ranked by ${uUnit} from each ${f.group === 'conference' ? 'conference' : 'school'}'s top 3`,
-    }[f.measure] || `Ranked by total ${uUnit}`,
+    f.stat === 'players'
+      ? `Ranked by number of ${uPos.noun}`
+      : {
+        top3: `Ranked by ${uUnit} from each ${f.group === 'conference' ? 'conference' : 'school'}'s top 3`,
+        avg: `Ranked by ${uUnit} per player (min. ${MIN_PLAYERS})`,
+      }[f.measure] || `Ranked by ${uUnit}`,
     f.status === 'active' ? 'Active players' : 'All-time',
     seasonLabel(f),
     f.group === 'school' && f.limitConf !== 'ALL' ? `${f.limitConf} schools only` : null,

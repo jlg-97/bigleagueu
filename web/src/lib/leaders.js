@@ -23,37 +23,42 @@ export const SCORINGS = [
 export const PPR_POSITIONS = ['RB', 'WR', 'TE'];
 export const hasScoring = (f) => f.stat === 'fantasy' && PPR_POSITIONS.includes(f.pos);
 
-// The stats each position can be ranked by. Fantasy points come first and are the default.
-export const LEADER_STATS = {
-  QB: ['fantasy', 'passing_yards', 'passing_tds', 'rushing_yards'],
-  RB: ['fantasy', 'rushing_yards', 'rushing_tds', 'scrimmage_yards', 'receiving_yards'],
-  WR: ['fantasy', 'receiving_yards', 'receiving_tds', 'receptions', 'targets'],
-  TE: ['fantasy', 'receiving_yards', 'receiving_tds', 'receptions', 'targets'],
+// The columns each position shows, fantasy points first. Any column can be ranked by (tap its header).
+export const LEADER_COLUMNS = {
+  QB: ['fantasy', 'passing_yards', 'passing_tds', 'rushing_yards', 'rushing_tds'],
+  RB: ['fantasy', 'rushing_yards', 'rushing_tds', 'receptions', 'receiving_yards', 'receiving_tds'],
+  WR: ['fantasy', 'receiving_yards', 'receptions', 'receiving_tds'],
+  TE: ['fantasy', 'receiving_yards', 'receptions', 'receiving_tds'],
   DL: ['fantasy', 'sacks', 'tackles_for_loss', 'qb_hits', 'total_tackles'],
   LB: ['fantasy', 'total_tackles', 'sacks', 'tackles_for_loss', 'interceptions'],
   DB: ['fantasy', 'interceptions', 'passes_defended', 'total_tackles', 'forced_fumbles'],
 };
+// Ranking by "players" means by how many NFL players a school has at the position.
+export const rankable = (pos) => [...LEADER_COLUMNS[pos], 'players'];
 
 export const STAT_NAMES = {
-  fantasy: 'Fantasy points',
+  fantasy: 'Fantasy points', players: 'Players',
   passing_yards: 'Passing yards', passing_tds: 'Passing TDs', rushing_yards: 'Rushing yards', rushing_tds: 'Rushing TDs',
   scrimmage_yards: 'Scrimmage yards', receiving_yards: 'Receiving yards', receiving_tds: 'Receiving TDs',
   receptions: 'Receptions', targets: 'Targets', sacks: 'Sacks', tackles_for_loss: 'Tackles for loss', qb_hits: 'QB hits',
   total_tackles: 'Tackles', interceptions: 'Interceptions', passes_defended: 'Passes defended', forced_fumbles: 'Forced fumbles',
 };
 
-// What the ranked number is called: "PPR points" on the toggle positions, "Fantasy points" elsewhere.
-export const statName = (f) =>
-  hasScoring(f) ? SCORINGS.find((s) => s.v === f.scoring).label : STAT_NAMES[f.stat];
-// The fantasy points column, shown next to whatever stat the ranking uses.
+// What fantasy points are called: "PPR points" on the toggle positions, "Fantasy points" elsewhere.
 export const fantasyName = (f) =>
   PPR_POSITIONS.includes(f.pos) ? SCORINGS.find((s) => s.v === f.scoring).label : 'Fantasy points';
+// What the ranked column is called.
+export const statName = (f) => (f.stat === 'fantasy' ? fantasyName(f) : STAT_NAMES[f.stat]);
+// Short column headers: "PPR pts", "Rec Yds", "WRs".
+export const columnLabel = (f, c) =>
+  c === 'fantasy' ? fantasyName(f).replace(' points', ' pts') : c === 'players' ? `${f.pos}s` : STATS[c].label;
+export const columnDecimals = (c) => (c === 'fantasy' || c === 'players' ? 0 : STATS[c].decimals ?? 0);
 
+// How each column adds up a school's players.
 export const MEASURES = [
   { v: 'total', label: 'Total' },
-  { v: 'top3', label: 'Top 3' },
+  { v: 'top3', label: 'Top 3 players' },
   { v: 'avg', label: 'Per player' },
-  { v: 'players', label: 'Players' },
 ];
 export const MIN_PLAYERS = 3; // "Per player" needs at least this many, so one star can't top the list
 export const TOP_N = 25;
@@ -82,12 +87,13 @@ export const SCORING_NOTES = {
 // Make filters consistent: a real position, a stat that fits it, and its side of the ball.
 export function normalizeLeaders(f) {
   const pos = leaderPos(f.pos) ? f.pos : 'WR';
-  const stats = LEADER_STATS[pos];
+  // Older links ranked by number of players with by=players.
+  const stat = f.measure === 'players' ? 'players' : f.stat;
   return {
     ...f,
     pos,
     side: leaderPos(pos).side,
-    stat: stats.includes(f.stat) ? f.stat : stats[0],
+    stat: rankable(pos).includes(stat) ? stat : 'fantasy',
     scoring: SCORINGS.some((s) => s.v === f.scoring) ? f.scoring : 'ppr',
     measure: MEASURES.some((m) => m.v === f.measure) ? f.measure : 'total',
     group: f.group === 'conference' ? 'conference' : 'school',
@@ -104,26 +110,33 @@ export function buildLeaderQuery(f) {
   if (byConf) where.push(`p.college_conference is not null and p.college_conference <> 'Other'`);
   else if (f.limitConf && f.limitConf !== 'ALL') where.push(`p.college_conference = ${lit(f.limitConf)}`);
 
-  const fantasy = f.stat === 'fantasy';
-  const valueSql = fantasy ? pointsSql(side, f.scoring) : `(${STATS[f.stat].sql})::DOUBLE`;
-  // On the toggle positions, also score every format, to say whether the leader holds up under all three.
-  const alts = hasScoring(f) ? SCORINGS.map((s) => s.v) : [];
   const grp = byConf ? 'p.college_conference' : 'p.college';
-  const rankCol = { total: 'total', top3: 'top3', avg: 'avg', players: 'players' }[f.measure] || 'total';
+  const cols = LEADER_COLUMNS[f.pos];
+  // On the toggle positions, also score every format, to say whether the fantasy leader holds up under all three.
+  const alts = PPR_POSITIONS.includes(f.pos) && f.stat === 'fantasy' ? SCORINGS.map((x) => `alt_${x.v}`) : [];
+  const colSql = (c) => (c === 'fantasy' ? pointsSql(side, f.scoring) : `coalesce((${STATS[c].sql})::DOUBLE, 0)`);
+  const altSql = (a) => pointsSql(side, a.slice(4));
+  const all = [...cols, ...alts];
+  // One number per column for each school: total, best three players, or per player.
+  const measure = (c) => ({
+    total: `sum(${c})`,
+    top3: `sum(${c}) filter (where rn_${c} <= 3)`,
+    avg: `sum(${c}) / count(*)`,
+  }[f.measure] || `sum(${c})`);
+  const sortCol = f.stat === 'players' ? 'players' : f.stat;
+  const sortPlayer = f.stat === 'players' ? 'fantasy' : f.stat; // whose best player to show
 
   return `
 with by_season as (${bySeasonSql(f)}),
 per_player as (
-  select f.player_id, arg_max(f.team, f.season) as team, coalesce(${valueSql}, 0)::DOUBLE as v,
-    ${pointsSql(side, f.scoring)}::DOUBLE as pts
-    ${alts.map((a) => `, ${pointsSql(side, a)}::DOUBLE as v_${a}`).join('')}
+  select f.player_id, arg_max(f.team, f.season) as team
+    ${all.map((c) => `,\n    ${c.startsWith('alt_') ? altSql(c) : colSql(c)}::DOUBLE as ${c}`).join('')}
   from by_season f
   group by f.player_id
 ),
 j as (
-  select ${grp} as grp, p.player_name, p.college as school, p.college_conference as conference, s.*,
-    row_number() over (partition by ${grp} order by s.v desc) as rn
-    ${alts.map((a) => `, row_number() over (partition by ${grp} order by s.v_${a} desc) as rn_${a}`).join('')}
+  select ${grp} as grp, p.player_name, p.college as school, p.college_conference as conference, s.*
+    ${all.map((c) => `,\n    row_number() over (partition by ${grp} order by s.${c} desc) as rn_${c}`).join('')}
   from per_player s
   join dim_players p using (player_id)
   where ${where.join('\n    and ')}
@@ -134,32 +147,25 @@ g as (
     any_value(conference) as conference,
     count(*)::INTEGER as players,
     count(distinct school)::INTEGER as schools,
-    sum(v)::DOUBLE as total,
-    (sum(v) filter (where rn <= 3))::DOUBLE as top3,
-    (sum(v) / count(*))::DOUBLE as avg,
-    sum(pts)::DOUBLE as fantasy,
-    arg_max(player_name, v) as top_player,
-    arg_max(school, v) as top_school,
-    max(v)::DOUBLE as top_value
-    ${alts.map((a) => `,
-    sum(v_${a})::DOUBLE as total_${a},
-    (sum(v_${a}) filter (where rn_${a} <= 3))::DOUBLE as top3_${a},
-    (sum(v_${a}) / count(*))::DOUBLE as avg_${a}`).join('')}
+    arg_max(player_name, ${sortPlayer}) as top_player,
+    arg_max(school, ${sortPlayer}) as top_school,
+    max(${sortPlayer})::DOUBLE as top_value
+    ${all.map((c) => `,\n    (${measure(c)})::DOUBLE as ${c}`).join('')}
   from j
   group by 1
 )
 select * from g
 where ${f.measure === 'avg' ? `players >= ${MIN_PLAYERS}` : 'true'}
-order by ${rankCol} desc, total desc, name
+order by ${sortCol} desc, players desc, name
 limit ${TOP_N}
 `;
 }
 
 // Which scoring formats the leader also wins: compares rows under each format with the same measure.
 export function leaderUnderEach(rows, f) {
-  if (!hasScoring(f) || f.measure === 'players' || rows.length < 2) return null;
+  if (!hasScoring(f) || rows.length < 2) return null;
   return SCORINGS.map((s) => {
-    const key = `${f.measure}_${s.v}`;
+    const key = `alt_${s.v}`;
     const best = rows.reduce((a, b) => ((b[key] ?? -Infinity) > (a[key] ?? -Infinity) ? b : a));
     return { scoring: s, name: best.name };
   });

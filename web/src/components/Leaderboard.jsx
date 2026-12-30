@@ -1,9 +1,10 @@
-import { fmt, STATS } from '../lib/stats.js';
-import { TOP_N, leaderPos, statName, fantasyName, hasScoring, leaderUnderEach, SCORING_NOTES } from '../lib/leaders.js';
+import { fmt } from '../lib/stats.js';
+import {
+  TOP_N, LEADER_COLUMNS, leaderPos, statName, columnLabel, columnDecimals, hasScoring, leaderUnderEach, SCORING_NOTES,
+} from '../lib/leaders.js';
 
-const VALUE = { total: (r) => r.total, top3: (r) => r.top3, avg: (r) => r.avg, players: (r) => r.players };
-const decimalsFor = (f) => (f.stat === 'fantasy' ? 0 : STATS[f.stat].decimals ?? 0);
-const fmtMeasure = (f, m, v) => (m === 'players' || m === 'fantasy' ? fmt(v) : fmt(v, m === 'avg' ? Math.max(1, decimalsFor(f)) : decimalsFor(f)));
+// One cell: whole numbers for totals, one decimal per player (sacks always keep theirs).
+const fmtCol = (f, c, v) => (c === 'players' ? fmt(v) : fmt(v, f.measure === 'avg' ? Math.max(1, columnDecimals(c)) : columnDecimals(c)));
 // "PPR points", "fantasy points", "receiving yards"
 const unit = (f) => (hasScoring(f) ? statName(f) : statName(f).toLowerCase());
 
@@ -12,19 +13,21 @@ export function Verdict({ rows, f, colorFor }) {
   if (rows.length === 0) return null;
   const pos = leaderPos(f.pos);
   const [a, b] = rows;
-  const value = VALUE[f.measure] || VALUE.total;
-  const tie = b && value(a) === value(b);
-  const diff = b ? value(a) - value(b) : null;
+  const key = f.stat;
+  const tie = b && a[key] === b[key];
+  const diff = b ? a[key] - b[key] : null;
   const who = f.status === 'active' ? `active ${pos.noun}` : pos.noun;
-  const when = f.season === 'career' ? ' over their NFL careers' :` in ${f.season}${f.seasonType === 'POST' ? ' playoffs' : ''}`;
-  const n = (v) => fmtMeasure(f, f.measure, v);
+  const when = f.season === 'career' ? ' over their NFL careers' : ` in ${f.season}${f.seasonType === 'POST' ? ' playoffs' : ''}`;
+  const n = (v) => fmtCol(f, key, v);
+  const more = (suffix = '') => (b ? `, ${n(diff)} more than ${b.name}${suffix}` : '');
 
-  const detail = {
-    total: `${n(a.total)} ${unit(f)} from ${a.players} ${who}${when}${b ? `, ${n(diff)} more than ${b.name}` : ''}.`,
-    top3: `Its top 3 ${pos.noun} have ${n(a.top3)} ${unit(f)}${when}${b ? `, ${n(diff)} more than ${b.name}'s top 3` : ''}.`,
-    avg: `${n(a.avg)} ${unit(f)} per player from ${a.players} ${who}${when}${b ? `, ${n(diff)} more than ${b.name}` : ''}.`,
-    players: `${a.players} ${who}${when}${b ? `, ${diff} more than ${b.name}` : ''}.`,
-  }[f.measure];
+  const detail = f.stat === 'players'
+    ? `${a.players} ${who}${when}${b ? `, ${diff} more than ${b.name}` : ''}.`
+    : {
+      total: `${n(a[key])} ${unit(f)} from ${a.players} ${who}${when}${more()}.`,
+      top3: `Its top 3 ${pos.noun} have ${n(a[key])} ${unit(f)}${when}${more("'s top 3")}.`,
+      avg: `${n(a[key])} ${unit(f)} per player from ${a.players} ${who}${when}${more()}.`,
+    }[f.measure];
 
   const each = leaderUnderEach(rows, f);
   const sweep = each && each.every((e) => e.name === a.name);
@@ -50,23 +53,13 @@ export function Verdict({ rows, f, colorFor }) {
   );
 }
 
-// Top schools (or conferences) for one position. Tapping a row opens it in Compare; tapping a column header
-// ranks by that column.
+// Top schools (or conferences) for one position, every stat as a column. Tapping a column header ranks by it;
+// tapping a row opens that school in Compare.
 export default function Leaderboard({ rows, f, colorFor, onPick, set }) {
   const byConf = f.group === 'conference';
-  const value = VALUE[f.measure] || VALUE.total;
-  const max = Math.max(...rows.map(value), 0) || 1;
   const pos = leaderPos(f.pos);
-  // [column, header, filters that rank by it]. Per player stays under "More stats & filters" and only
-  // shows as a column while it's the ranking.
-  const cols = [
-    ['total', statName(f), { measure: 'total' }],
-    ['top3', 'Top 3', { measure: 'top3' }],
-    f.measure === 'avg' && ['avg', 'Per player', { measure: 'avg' }],
-    f.stat !== 'fantasy' && ['fantasy', fantasyName(f), { stat: 'fantasy', measure: 'total' }],
-    ['players', `${pos.v}s`, { measure: 'players' }],
-  ].filter(Boolean);
-  const cls = (m) => (m === f.measure ? 'num-col lb-value' : 'num-col muted-cell');
+  const cols = [...LEADER_COLUMNS[f.pos], 'players'];
+  const max = Math.max(...rows.map((r) => r[f.stat] ?? 0), 0) || 1;
 
   if (rows.length === 0) return <p className="empty">No {byConf ? 'conferences' : 'schools'} match these filters.</p>;
 
@@ -83,11 +76,11 @@ export default function Leaderboard({ rows, f, colorFor, onPick, set }) {
               <th scope="col" className="lb-rank">#</th>
               <th scope="col">{byConf ? 'Conference' : 'School'}</th>
               <th scope="col" className="lb-bar" aria-hidden="true"></th>
-              {cols.map(([m, label, patch]) => (
-                <th key={m} scope="col" className={m === f.measure ? 'num-col ranked' : 'num-col'}
-                  aria-sort={m === f.measure ? 'descending' : undefined}>
-                  <button type="button" className="sort-btn" onClick={() => set(patch)} data-track={`rank:${m}`}>
-                    {label}{m === f.measure ? ' ▼' : ''}
+              {cols.map((c) => (
+                <th key={c} scope="col" className={c === f.stat ? 'num-col ranked' : 'num-col'}
+                  aria-sort={c === f.stat ? 'descending' : undefined}>
+                  <button type="button" className="sort-btn" onClick={() => set({ stat: c })} data-track={`rank:${c}`}>
+                    {columnLabel(f, c)}{c === f.stat ? ' ▼' : ''}
                   </button>
                 </th>
               ))}
@@ -108,13 +101,18 @@ export default function Leaderboard({ rows, f, colorFor, onPick, set }) {
                     {!byConf && <small>{r.conference}</small>}
                   </th>
                   <td className="lb-bar" aria-hidden="true">
-                    <div style={{ width: `${Math.max(0, value(r) / max) * 100}%`, background: color }} />
+                    <div style={{ width: `${Math.max(0, (r[f.stat] ?? 0) / max) * 100}%`, background: color }} />
                   </td>
-                  {cols.map(([m]) => <td key={m} className={cls(m)}>{fmtMeasure(f, m, r[m])}</td>)}
+                  {cols.map((c) => (
+                    <td key={c} className={c === f.stat ? 'num-col lb-value' : 'num-col muted-cell'}>{fmtCol(f, c, r[c])}</td>
+                  ))}
                   {byConf && <td className="num-col muted-cell">{fmt(r.schools)}</td>}
                   <td className="lb-top">
                     {r.top_player}
-                    <small>{fmt(r.top_value, f.stat === 'fantasy' ? 1 : decimalsFor(f))}{byConf ? ` · ${r.top_school}` : ''}</small>
+                    <small>
+                      {fmt(r.top_value, f.stat === 'fantasy' || f.stat === 'players' ? 1 : columnDecimals(f.stat))}
+                      {byConf ? ` · ${r.top_school}` : ''}
+                    </small>
                   </td>
                 </tr>
               );
@@ -122,7 +120,11 @@ export default function Leaderboard({ rows, f, colorFor, onPick, set }) {
           </tbody>
         </table>
       </div>
-      <p className="footnote">{SCORING_NOTES[pos.side]}</p>
+      <p className="footnote">
+        {f.measure === 'top3' ? 'Each column counts only the best three players in that stat. '
+          : f.measure === 'avg' ? 'Each column is per player. ' : ''}
+        {SCORING_NOTES[pos.side]}
+      </p>
       {(f.season === 'career' || Number(f.season) < 1999) && (
         <p className="footnote">Some players who started before 1999 are missing their earlier seasons, so these
           totals can run a bit low. <a href="#/about">Details</a></p>

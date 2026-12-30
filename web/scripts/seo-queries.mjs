@@ -3,7 +3,8 @@
 //   node web/scripts/seo-queries.mjs          -> {"current": <SQL for the default season>}
 //   node web/scripts/seo-queries.mjs 2026     -> {"positions": [...one ranking query per position...]}
 import {
-  LEADER_POSITIONS, PPR_POSITIONS, SCORING_NOTES, buildLeaderQuery, currentSeasonSql, normalizeLeaders,
+  LEADER_POSITIONS, LEADER_COLUMNS, PPR_POSITIONS, SCORING_NOTES, buildLeaderQuery, currentSeasonSql, normalizeLeaders,
+  columnLabel, columnDecimals,
 } from '../src/lib/leaders.js';
 
 const season = process.argv[2];
@@ -17,6 +18,9 @@ if (!season) {
   console.log(JSON.stringify({
     positions: LEADER_POSITIONS.map((p) => ({
       ...p,
+      columns: [...LEADER_COLUMNS[p.v], 'players'].map((c) => ({
+        key: c, label: columnLabel({ pos: p.v, scoring: 'ppr' }, c), decimals: columnDecimals(c),
+      })),
       ppr: PPR_POSITIONS.includes(p.v),
       note: SCORING_NOTES[p.side],
       sql: buildLeaderQuery(normalizeLeaders({ ...base, pos: p.v })),

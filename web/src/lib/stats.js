@@ -50,6 +50,7 @@ const BASE_COLS = [
   'games', 'completions', 'pass_attempts', 'passing_yards', 'passing_tds', 'interceptions_thrown',
   'carries', 'rushing_yards', 'rushing_tds', 'targets', 'receptions', 'receiving_yards', 'receiving_tds',
   'total_tackles', 'tackles_for_loss', 'sacks', 'qb_hits', 'interceptions', 'passes_defended', 'forced_fumbles',
+  'solo_tackles', 'assisted_tackles', 'defensive_tds',
 ];
 
 // Which games count: regular season only (the default, like official career totals), full season

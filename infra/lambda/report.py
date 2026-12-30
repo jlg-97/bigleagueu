@@ -25,8 +25,9 @@ import boto3
 PT = ZoneInfo("America/Los_Angeles")
 BOTS = re.compile(r"bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|headless|monitor|scan|okhttp|go-http",
                   re.I)
-PAGES = ["stats", "compare", "leaders", "about", "terms", "privacy"]
-PAGE_NAMES = {"stats": "Stats", "compare": "Compare", "leaders": "Leaderboard", "about": "About / FAQ",
+PAGES = ["home", "stats", "compare", "u", "about", "terms", "privacy"]
+PAGE_NAMES = {"home": "Home", "stats": "Stats", "compare": "Compare", "u": "Position U", "leaders": "Leaderboard (old)",
+              "about": "About / FAQ",
               "terms": "Terms", "privacy": "Privacy"}
 
 s3 = boto3.client("s3")
@@ -163,7 +164,7 @@ def build_email(week_start, cur, prev, site):
                 "Time counts only while the tab is on screen; visits under 2 seconds are skipped.")
         + table("What people used", ["Feature", "Uses"], clicks,
                 "filter:x = a filter changed (once per tab view), sort:x = a column sorted, out:x = a link to another "
-                "site, teams = a Teams breakdown opened, leader_row = a Leaderboard row opened in Compare.")
+                "site, teams = a Teams breakdown opened, leader_row = a Position U row opened in Compare, u_card:X = a home page card opened.")
         + table("Where visitors came from", ["Site", "Visits"], refs)
         + table("Devices", ["Device", "Visits"], devices,
                 "Countries and U.S. states: CloudFront console, Reports and analytics, Viewers.")

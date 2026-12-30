@@ -3,7 +3,7 @@ import { MAX_SELECTIONS } from '../config.js';
 
 // Chips for the chosen schools / conferences, plus a search box that also matches
 // other names (typing "Berkeley" finds California, "Louisiana State" finds LSU).
-export default function Picker({ selections, colors, schools, conferences, onChange }) {
+export default function Picker({ selections, colors, schools, conferences, onChange, label, placeholder }) {
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -51,7 +51,7 @@ export default function Picker({ selections, colors, schools, conferences, onCha
 
   return (
     <div className="field grow">
-      <label className="lbl" htmlFor="picker">Schools or conferences (up to {MAX_SELECTIONS})</label>
+      <label className="lbl" htmlFor="picker">{label || `Schools or conferences (up to ${MAX_SELECTIONS})`}</label>
       <div className="chips">
         {selections.map((s, i) => (
           <span key={s.kind + s.name} className="chip" style={{ background: colors[i] }}>
@@ -69,7 +69,7 @@ export default function Picker({ selections, colors, schools, conferences, onCha
               aria-controls="picker-list"
               aria-activedescendant={open && matches[active] ? `opt-${active}` : undefined}
               autoComplete="off"
-              placeholder="+ Add school or conference"
+              placeholder={placeholder || '+ Add school or conference'}
               value={text}
               onChange={(e) => { setText(e.target.value); setOpen(true); setActive(0); }}
               onFocus={() => setOpen(true)}

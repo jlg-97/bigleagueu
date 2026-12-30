@@ -12,14 +12,14 @@ export default function Header({ route, meta }) {
   return (
     <header className="site-header">
       <div className="wrap header-row">
-        <a href="#/stats" className="brand" aria-label={SITE_NAME}>
+        <a href="#/" className="brand" aria-label={SITE_NAME}>
           <Logo />
           <Wordmark />
         </a>
         <nav aria-label="Main" className="nav">
           {link('stats', 'Stats')}
           {link('compare', 'Compare')}
-          {link('leaders', 'Leaderboard')}
+          {link('u', 'Position U')}
           {link('about', 'About / FAQ')}
         </nav>
         <div className="header-right">

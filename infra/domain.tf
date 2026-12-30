@@ -65,7 +65,9 @@ resource "aws_cloudfront_function" "www_redirect" {
   code    = <<-JS
     // Paths people type or share without the "#", sent to the matching tab.
     var ROUTES = {
-      '/stats': 'stats', '/compare': 'compare', '/leaders': 'leaders', '/leaderboard': 'leaders',
+      '/stats': 'stats', '/compare': 'compare', '/u': 'u', '/position-u': 'u', '/leaders': 'u', '/leaderboard': 'u',
+      '/qbu': 'u?pos=QB', '/rbu': 'u?pos=RB', '/wru': 'u?pos=WR', '/teu': 'u?pos=TE',
+      '/dlu': 'u?pos=DL', '/lbu': 'u?pos=LB', '/dbu': 'u?pos=DB',
       '/about': 'about', '/faq': 'about', '/terms': 'terms', '/privacy': 'privacy'
     };
 

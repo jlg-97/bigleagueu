@@ -51,9 +51,22 @@ export default function About() {
       <p>
         A <strong>†</strong> next to a name means that player's career started before 1999, but his earlier seasons
         didn't pass our checks, so we left them out rather than risk showing wrong numbers. His career totals count
-        1999 on only, and he won't appear in pre-1999 seasons. School and conference totals on the Leaderboard include
+        1999 on only, and he won't appear in pre-1999 seasons. School and conference totals on Position U include
         these partial careers, so totals that reach back before 1999 can run a bit low. Players who retired before 1999
         aren't included yet.
+      </p>
+
+      <h2>How does Position U pick a winner?</h2>
+      <p>
+        By default, each school gets the fantasy points of its active NFL alumni at that position for the current
+        regular season (last season's, until a new one is a few weeks old). Offense uses common fantasy football
+        scoring: 0.1 per rushing or receiving yard, 6 per rushing or receiving TD, 0.04 per passing yard, 4 per passing
+        TD and -2 per interception. Receivers, running backs and tight ends can switch between PPR (1 per catch),
+        .5 PPR and 0 PPR. Defense uses common IDP scoring: 1.5 per solo tackle, 0.75 per assisted tackle, 2 per tackle
+        for loss, 4 per sack, 4 per interception, 4 per forced fumble, 1.5 per pass defended and 6 per TD. Fumbles,
+        2-point conversions, fumble recoveries and safeties aren't in the data, so they're left out. Under "More stats
+        &amp; filters" you can rank by a single stat instead, count only each school's top 3 or go per player, and
+        change the season.
       </p>
 
       <h2>Why are some stats blank for older seasons?</h2>

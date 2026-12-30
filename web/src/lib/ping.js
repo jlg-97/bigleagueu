@@ -1,7 +1,7 @@
 // Cookie-free usage counts. Each event is one tiny request to our own domain (/api/p), answered by CloudFront
 // with an empty 204 and written to its access logs; a weekly Lambda turns the logs into totals.
 // Nothing is stored in the browser and no ID follows anyone between visits or pages.
-//   view   a tab was opened         p=stats|compare|leaders|about|terms|privacy, r=referring site on arrival
+//   view   a tab was opened         p=home|stats|compare|u|about|terms|privacy, r=referring site on arrival
 //   time   seconds a tab was shown  p, s (skipped under 2s, capped at 30 min)
 //   click  something was used       p, k (e.g. share, coffee, sort:receiving_yards, filter:season)
 const ENDPOINT = '/api/p';

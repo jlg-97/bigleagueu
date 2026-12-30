@@ -94,7 +94,7 @@ export function Privacy() {
       <h2>Anonymous usage counts</h2>
       <p>
         To learn which parts of the site people use, the site sends a small request to our own domain when you open a
-        tab (Stats, Compare, Leaderboard and so on), use a feature (like changing a filter, sorting a column or tapping
+        page (Home, Stats, Compare, Position U and so on), use a feature (like changing a filter, sorting a column or tapping
         Share), or leave a tab (how many seconds it was on screen). When you arrive from another site, it also sends that
         site's domain (for example reddit.com), never the full page address. These requests carry no cookies and no ID,
         so they can't be tied together to follow you from page to page or visit to visit. We only look at weekly totals.

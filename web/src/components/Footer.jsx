@@ -7,7 +7,7 @@ export default function Footer({ meta }) {
     <footer className="site-footer">
       <div className="wrap footer-grid">
         <div className="footer-brand">
-          <a href="#/stats" className="brand" aria-label={SITE_NAME}>
+          <a href="#/" className="brand" aria-label={SITE_NAME}>
             <Logo size={26} />
             <Wordmark />
           </a>
@@ -17,7 +17,7 @@ export default function Footer({ meta }) {
         <nav className="footer-links" aria-label="Footer">
           <a href="#/stats">Stats</a>
           <a href="#/compare">Compare</a>
-          <a href="#/leaders">Leaderboard</a>
+          <a href="#/u">Position U</a>
           <a href="#/about">About / FAQ</a>
           <a className="footer-coffee" href={KOFI_URL} target="_blank" rel="noopener noreferrer">
             <CoffeeIcon size={16} /> Buy me a coffee

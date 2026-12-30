@@ -10,7 +10,8 @@
 
 - **Stats:** every NFL player by college, filterable by side of ball, position, NFL conference, division, team, season, and active vs all-time.
 - **Compare:** up to four schools or conferences head to head (for example Ohio State vs LSU receivers), with sortable player tables and summary cards.
-- **Leaderboard:** the top 25 schools or conferences at a position (QBU, RBU, WRU, TEU, DLU, LBU, DBU) by total, per-player average or number of players.
+- **Home:** a school search and this season's winner at every position (Who is WRU? QBU? DBU?).
+- **Position U:** the top 25 schools or conferences at a position (QBU, RBU, WRU, TEU, DLU, LBU, DBU), ranked by fantasy points with common scoring (PPR, .5 PPR or 0 PPR on offense, IDP on defense), or by any single stat, as a total, top 3, per-player average or number of players.
 - **Careers back to 1983:** nflverse stats start in 1999, so earlier regular seasons are added from Wikipedia, but only for players whose numbers pass three accuracy checks.
 - **Regular season by default:** career totals match official numbers, with full season and playoffs one click away.
 - **Shareable links:** every filter lives in the URL, so a comparison can be texted as a link.

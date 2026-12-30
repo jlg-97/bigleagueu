@@ -22,7 +22,11 @@ resource "aws_route53_record" "spf" {
   name    = var.domain_name
   type    = "TXT"
   ttl     = 3600
-  records = ["v=spf1 include:spf.improvmx.com include:amazonses.com ~all"]
+  records = [
+    "v=spf1 include:spf.improvmx.com include:amazonses.com ~all",
+    # Proves to Google Search Console that we own the domain. Must stay in this same record.
+    "google-site-verification=TFFTgazuv-DwXLXUjU-SG_XHlB5DCICXqlJSdfwFGRA",
+  ]
 }
 
 resource "aws_route53_record" "dmarc" {

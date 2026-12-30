@@ -66,10 +66,10 @@ resource "aws_cloudfront_function" "www_redirect" {
     // Paths people type or share without the "#", sent to the matching tab.
     var ROUTES = {
       '/stats': 'stats', '/compare': 'compare', '/u': 'u', '/position-u': 'u', '/leaders': 'u', '/leaderboard': 'u',
-      '/qbu': 'u?pos=QB', '/rbu': 'u?pos=RB', '/wru': 'u?pos=WR', '/teu': 'u?pos=TE',
-      '/dlu': 'u?pos=DL', '/lbu': 'u?pos=LB', '/dbu': 'u?pos=DB',
       '/about': 'about', '/faq': 'about', '/terms': 'terms', '/privacy': 'privacy'
     };
+    // Plain-HTML pages for search engines (scripts/build_seo_pages.py), each stored as <name>/index.html.
+    var PAGES = { '/qbu': 1, '/rbu': 1, '/wru': 1, '/teu': 1, '/dlu': 1, '/lbu': 1, '/dbu': 1 };
 
     function handler(event) {
       var host = event.request.headers.host.value;
@@ -81,6 +81,10 @@ resource "aws_cloudfront_function" "www_redirect" {
         };
       }
       var path = event.request.uri.toLowerCase().replace(/\/+$/, '');
+      if (PAGES[path]) {
+        event.request.uri = path + '/index.html';
+        return event.request;
+      }
       if (ROUTES[path]) {
         return {
           statusCode: 302,

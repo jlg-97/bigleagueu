@@ -17,6 +17,8 @@ DIST=${DISTRIBUTION_ID:-$(terraform -chdir=infra output -raw distribution_id)}
 YEAR="public, max-age=31536000, immutable"
 
 (cd web && npm run build)
+# Plain-HTML pages for search engines (/wru and friends), the sitemap and the home page's text summary.
+python3 scripts/build_seo_pages.py --data data/site --dist web/dist
 
 # 1a. Big .wasm files (the DuckDB engine and its Parquet extension) are stored brotli-compressed, because
 #     CloudFront won't compress files over 10 MB. Their names never change content, so each is compressed

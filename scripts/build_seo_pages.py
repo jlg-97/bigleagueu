@@ -1,0 +1,285 @@
+"""Static pages for search engines: /wru, /rbu, /qbu, /teu, /dlu, /lbu and /dbu.
+
+The site itself draws everything with JavaScript after the page loads, so search engines see almost nothing.
+These pages are plain HTML with the same rankings the live site shows, rebuilt on every deploy. The script
+also writes sitemap.xml and puts a short text summary into the home page for search engines (the app
+replaces it as soon as it loads).
+
+Run after `npm run build`, from the repo root:
+    python scripts/build_seo_pages.py --data data/site --dist web/dist
+"""
+import argparse
+import html
+import json
+import re
+import subprocess
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from pathlib import Path
+
+import duckdb
+
+SITE = "https://bigleagueu.com"
+NAV = [("Stats", "/#/stats"), ("Compare", "/#/compare"), ("Position U", "/#/u"), ("About / FAQ", "/#/about")]
+KOFI = "https://ko-fi.com/bigleagueu"
+LOGO = (
+    '<svg width="{s}" height="{s}" viewBox="0 0 100 100" aria-hidden="true">'
+    '<rect x="18" y="22" width="10" height="58" rx="2" fill="#1d3557"/>'
+    '<rect x="32" y="50" width="10" height="30" rx="2" fill="#1d3557"/>'
+    '<rect x="46" y="58" width="10" height="22" rx="2" fill="#1d3557"/>'
+    '<rect x="60" y="50" width="10" height="30" rx="2" fill="#1d3557"/>'
+    '<rect x="74" y="12" width="10" height="68" rx="2" fill="#BB0000"/></svg>'
+)
+e = html.escape
+SINGULAR = {"quarterbacks": "quarterback", "running backs": "running back", "receivers": "receiver",
+            "tight ends": "tight end", "defensive linemen": "defensive lineman", "linebackers": "linebacker",
+            "defensive backs": "defensive back"}
+
+
+# --- School colors, same rule as web/src/lib/colors.js: darken until readable on white ---------------------
+def _lin(c):
+    c /= 255
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _readable(hex_color):
+    rgb = [int(hex_color[i:i + 2], 16) for i in (1, 3, 5)]
+    for _ in range(20):
+        r, g, b = (_lin(max(0, min(255, round(v)))) for v in rgb)
+        if 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) >= 4.5:
+            break
+        rgb = [v * 0.9 for v in rgb]
+    return "#" + "".join(f"{max(0, min(255, round(v))):02x}" for v in rgb)
+
+
+def school_color(info):
+    for c in (info or {}).get("color"), (info or {}).get("alt_color"):
+        if isinstance(c, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", c):
+            return _readable(c)
+    return "#1d3557"
+
+
+# --- Formatting --------------------------------------------------------------------------------------------
+def num(v, decimals=0):
+    return f"{v:,.{decimals}f}" if v is not None else "–"
+
+
+def node_json(*args):
+    out = subprocess.run(["node", "web/scripts/seo-queries.mjs", *args], check=True, capture_output=True, text=True)
+    return json.loads(out.stdout)
+
+
+def rows(con, sql):
+    r = con.execute(sql)
+    cols = [d[0] for d in r.description]
+    return [dict(zip(cols, row)) for row in r.fetchall()]
+
+
+# --- Page parts ---------------------------------------------------------------------------------------------
+def header():
+    links = "".join(f'<a class="nav-link{" active" if l == "Position U" else ""}" href="{h}">{l}</a>' for l, h in NAV)
+    return f"""<header class="site-header"><div class="wrap header-row">
+  <a href="/" class="brand" aria-label="Big League U">{LOGO.format(s=30)}<span>Big League <span class="u">U</span></span></a>
+  <nav aria-label="Main" class="nav">{links}</nav>
+  <div class="header-right"><a class="coffee" href="{KOFI}" target="_blank" rel="noopener noreferrer">Buy me coffee</a></div>
+</div></header>"""
+
+
+def footer(updated):
+    return f"""<footer class="site-footer">
+  <div class="wrap footer-legal">
+    <p>Stats from <a href="https://github.com/nflverse">nflverse</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
+    and <a href="https://collegefootballdata.com">CollegeFootballData.com</a>, with pre-1999 seasons from
+    <a href="https://en.wikipedia.org">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
+    <a href="/#/about">Full sources</a>. Not affiliated with or endorsed by the NFL, its teams, the NCAA or any college.
+    Team and school names and colors are used only to identify them. Stats may lag official sources.</p>
+    <p class="footer-legal-links"><a href="/#/terms">Terms of Use</a> · <a href="/#/privacy">Privacy</a> ·
+    <a href="mailto:contact@bigleagueu.com">contact@bigleagueu.com</a></p>
+    <p>Data as of {e(updated)} · © {datetime.now().year} Big League U</p>
+  </div>
+</footer>"""
+
+
+# Counts a view of this page the same cookie-free way the app does (see web/src/lib/ping.js).
+PING = """<script>
+(function(){try{if(/^(localhost|127\\.|\\[::1\\])/.test(location.hostname))return;var p={v:'1',t:'view',p:'%s'};var h=document.referrer&&new URL(document.referrer).hostname.replace(/^www\\./,'');
+if(h&&h!==location.hostname.replace(/^www\\./,''))p.r=h;var u='/api/p?'+new URLSearchParams(p);
+if(!(navigator.sendBeacon&&navigator.sendBeacon(u)))fetch(u,{method:'POST',keepalive:true});}catch(x){}})();
+</script>"""
+
+
+def position_page(pos, ranked, all_pos, season, updated, css, colors):
+    u, noun, label = pos["u"], pos["noun"], pos["label"]
+    slug = u.lower()
+    a, b = ranked[0], ranked[1] if len(ranked) > 1 else None
+    unit = "PPR points" if pos["ppr"] else "fantasy points"
+    color = lambda r: colors.get(r["name"], "#1d3557")  # noqa: E731
+
+    verdict = f"{a['name']} is {u} in {season}"
+    detail = (f"Its {a['players']} active NFL {noun} have {num(a['total'])} {unit} this regular season"
+              + (f", {num(a['total'] - b['total'])} more than {b['name']}." if b else "."))
+    formats = ""
+    if pos["ppr"] and b:
+        leaders = {s: max(ranked, key=lambda r: r[f"total_{s}"] or 0)["name"] for s in ("ppr", "half", "std")}
+        if len(set(leaders.values())) == 1:
+            formats = "It leads in PPR, .5 PPR and 0 PPR scoring."
+        else:
+            formats = f"Leader by scoring: PPR {leaders['ppr']} · .5 PPR {leaders['half']} · 0 PPR {leaders['std']}."
+
+    faq = [
+        (f"Who is {u} right now?", f"{verdict}. {detail} {formats}".strip()),
+        (f"How is {u} decided?",
+         f"Each school gets the fantasy points of its active NFL {noun} for the {season} regular season. {pos['note']}"),
+    ]
+    if b:
+        faq.append((f"Is {a['name']} or {b['name']} {u}?",
+                    f"{a['name']}, by {num(a['total'] - b['total'])} {unit} in {season}. {a['name']}'s top {SINGULAR.get(noun, noun)} is "
+                    f"{a['top_player']} ({num(a['top_value'], 1)}); {b['name']}'s is {b['top_player']} ({num(b['top_value'], 1)})."))
+    faq.append((f"Which school is {u} all-time?",
+                "Career totals rank differently. Open the interactive rankings, then set Season to Career and Players "
+                "to All-time under More stats & filters."))
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in faq]}
+
+    peak = max(r["total"] for r in ranked) or 1
+    body_rows = "".join(f"""
+      <tr>
+        <td class="lb-rank">{i}</td>
+        <th scope="row" class="has-school" style="--sc:{color(r)}"><span class="lb-name">{e(r['name'])}</span><small>{e(r['conference'] or '')}</small></th>
+        <td class="lb-bar" aria-hidden="true"><div style="width:{max(0, r['total'] / peak) * 100:.1f}%;background:{color(r)}"></div></td>
+        <td class="num-col lb-value">{num(r['total'])}</td>
+        <td class="num-col muted-cell">{num(r['top3'])}</td>
+        <td class="num-col muted-cell">{num(r['avg'], 1)}</td>
+        <td class="num-col muted-cell">{r['players']}</td>
+        <td class="lb-top">{e(r['top_player'])}<small>{num(r['top_value'], 1)}</small></td>
+      </tr>""" for i, r in enumerate(ranked, 1))
+    pills = "".join(f'<a class="pill{" on" if p["v"] == pos["v"] else ""}" href="/{p["u"].lower()}">{p["u"]}</a>' for p in all_pos)
+    faq_html = "".join(f"<h3>{e(q)}</h3><p>{e(ans)}</p>" for q, ans in faq)
+    title = f"Who Is {u}? NFL {label.title()} Ranked by College ({season}) | Big League U"
+    desc = f"{verdict}: {detail} See the top {len(ranked)} schools, updated daily."
+    live = f"/#/u?pos={pos['v']}"
+
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff8e7">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{SITE}/{slug}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Big League U">
+<meta property="og:title" content="{e(f'Who is {u}? {verdict}.')}">
+<meta property="og:description" content="{e(detail)}">
+<meta property="og:url" content="{SITE}/{slug}">
+<meta property="og:image" content="{SITE}/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="{css}">
+<script type="application/ld+json">{json.dumps(ld).replace("</", "<\\/")}</script>
+</head>
+<body>
+{header()}
+<main class="wrap main">
+  <div class="page-head"><div>
+    <span class="lbl">Position U</span>
+    <h1>Who is {u}?</h1>
+    <p class="sub">{e(label)} · active NFL players · {season} regular season · updated {e(updated)}</p>
+  </div></div>
+  <section class="verdict">
+    <p class="verdict-head"><span style="color:{color(a)}">{e(a['name'])}</span> is {u}</p>
+    <p class="verdict-detail">{e(detail)}</p>
+    {f'<p class="verdict-formats">{e(formats)}</p>' if formats else ''}
+  </section>
+  <p class="seo-actions"><a class="seo-cta" href="{live}">Compare these schools yourself</a>
+    <span>Change the scoring, season, NFL team and more in the interactive rankings.</span></p>
+  <nav class="pills" aria-label="Other positions">{pills}</nav>
+  <section class="table-section" aria-label="Rankings">
+    <div class="table-head"><h2>Top {len(ranked)} schools for {e(noun)}</h2><span class="hint">{season} regular season, active players</span></div>
+    <div class="table-scroll"><table class="t lb">
+      <thead><tr><th scope="col" class="lb-rank">#</th><th scope="col">School</th><th scope="col" class="lb-bar" aria-hidden="true"></th>
+        <th scope="col" class="num-col ranked">{e(unit.capitalize() if not pos['ppr'] else unit)}</th><th scope="col" class="num-col">Top 3</th>
+        <th scope="col" class="num-col">Per player</th><th scope="col" class="num-col">{pos['v']}s</th><th scope="col">Top player</th></tr></thead>
+      <tbody>{body_rows}
+      </tbody>
+    </table></div>
+    <p class="footnote">{e(pos['note'])}</p>
+  </section>
+  <section class="seo-faq">
+    <h2>Questions</h2>
+    {faq_html}
+  </section>
+</main>
+{footer(updated)}
+{PING % slug}
+</body>
+</html>
+"""
+
+
+def home_summary(winners, season):
+    items = "".join(
+        f'<li><a href="/{p["u"].lower()}">Who is {p["u"]}?</a> {e(r["name"])}, {num(r["total"])} '
+        f'{"PPR points" if p["ppr"] else "fantasy points"} from its active NFL {e(p["noun"])} ({season}).</li>'
+        for p, r in winners)
+    return (f'<main class="wrap main"><h1>Which college really produces NFL talent?</h1>'
+            f'<p>Every NFL player, traced back to his college. Rank and compare schools by position, team and season.</p>'
+            f'<h2>Position U right now</h2><ul>{items}</ul></main>')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="data/site")
+    ap.add_argument("--dist", default="web/dist")
+    args = ap.parse_args()
+    data, dist = Path(args.data), Path(args.dist)
+
+    index_path = dist / "index.html"
+    index = index_path.read_text()
+    css = re.search(r'href="\.?/?(assets/[^"]+\.css)"', index)
+    if not css:
+        raise SystemExit("Couldn't find the site's stylesheet in web/dist/index.html. Run npm run build first.")
+    css = "/" + css.group(1)
+
+    meta = json.loads((data / "meta.json").read_text())
+    stamp = datetime.fromisoformat(meta["data_as_of"].replace("Z", "+00:00")).astimezone(ZoneInfo("America/Los_Angeles"))
+    updated = f"{stamp:%B} {stamp.day}, {stamp.year}"
+
+    con = duckdb.connect()
+    for t in ("dim_players", "dim_schools", "fct_player_season"):
+        con.execute(f"create view {t} as select * from read_parquet('{data / (t + '.parquet')}')")
+    season = rows(con, node_json()["current"])[0]["season"]
+    positions = node_json(str(season))["positions"]
+    colors = {r["school"]: school_color(r) for r in rows(con, "select school, color, alt_color from dim_schools")}
+
+    winners = []
+    for pos in positions:
+        ranked = rows(con, pos["sql"])
+        if not ranked:
+            print(f"No rows for {pos['u']}, skipping")
+            continue
+        out = dist / pos["u"].lower() / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(position_page(pos, ranked, positions, season, updated, css, colors))
+        winners.append((pos, ranked[0]))
+        print(f"{pos['u']}: {ranked[0]['name']} ({ranked[0]['total']:,.0f}) -> {out}")
+
+    # Home page text for search engines, inside the element the app takes over.
+    index = re.sub(r'<div id="root">.*?</div>', lambda m: f'<div id="root">{home_summary(winners, season)}</div>',
+                   index, count=1, flags=re.S)
+    index_path.write_text(index)
+
+    lastmod = stamp.date().isoformat()
+    urls = [f"{SITE}/"] + [f"{SITE}/{p['u'].lower()}" for p, _ in winners]
+    (dist / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{u}</loc><lastmod>{lastmod}</lastmod><changefreq>daily</changefreq></url>\n" for u in urls)
+        + "</urlset>\n")
+    print(f"Wrote {len(winners)} position pages, home page summary and sitemap ({len(urls)} URLs)")
+
+
+if __name__ == "__main__":
+    main()

@@ -27,6 +27,8 @@ BOTS = re.compile(r"bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget
                   re.I)
 PAGES = ["home", "stats", "compare", "u", "about", "terms", "privacy"]
 PAGE_NAMES = {"home": "Home", "stats": "Stats", "compare": "Compare", "u": "Position U", "leaders": "Leaderboard (old)",
+              "qbu": "QBU page", "rbu": "RBU page", "wru": "WRU page", "teu": "TEU page",
+              "dlu": "DLU page", "lbu": "LBU page", "dbu": "DBU page",
               "about": "About / FAQ",
               "terms": "Terms", "privacy": "Privacy"}
 

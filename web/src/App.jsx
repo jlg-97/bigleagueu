@@ -63,6 +63,7 @@ export default function App() {
   const [copied, setCopied] = useState(false);
   const [result, setResult] = useState({ page: null, rows: [] }); // rows tagged with the page that asked for them
   const [homeRows, setHomeRows] = useState(null);
+  const [homeSeason, setHomeSeason] = useState(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(null);
   const [slow, setSlow] = useState(false); // first load taking long: offer a reload
@@ -94,7 +95,16 @@ export default function App() {
   // First load: start the in-browser database and read the lookup lists.
   useEffect(() => {
     const slowTimer = setTimeout(() => setSlow(true), 20000);
-    fetch('data/meta.json', { cache: 'no-cache' }).then((r) => r.json()).then(setMeta).catch(() => {});
+    const metaReady = fetch('data/meta.json', { cache: 'no-cache' }).then((r) => r.json())
+      .then((m) => { setMeta(m); return m; }).catch(() => null);
+    // The home cards, saved at deploy time (data/home.json), so they show before the database is ready.
+    const snapshot = fetch('data/home.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!j?.rows?.length) return null;
+        setHomeRows(j.rows);
+        setHomeSeason(j.season);
+        return j;
+      }).catch(() => null);
     (async () => {
       try {
         const schoolRows = await query('select school, conference, color, alt_color, search_terms from dim_schools order by nfl_players desc');
@@ -121,7 +131,13 @@ export default function App() {
           season: okSeason(k, v.season),
           ...(k === 'u' && v.limitConf !== 'ALL' && !confs.has(v.limitConf) ? { limitConf: 'ALL' } : {}),
         }])));
-        query(buildHomeQuery(String(currentSeason))).then(setHomeRows).catch((e) => { console.error(e); setHomeRows([]); });
+        // Without a saved copy that matches today's data, work the cards out here instead.
+        const [saved, m] = await Promise.all([snapshot, metaReady]);
+        if (!saved || (m && saved.data_as_of !== m.data_as_of)) {
+          query(buildHomeQuery(String(currentSeason)))
+            .then((r) => { setHomeRows(r); setHomeSeason(currentSeason); })
+            .catch((e) => { console.error(e); if (!saved) setHomeRows([]); });
+        }
       } catch (e) {
         console.error(e);
         setError("Couldn't load the stats. Check your connection and try again.");
@@ -264,7 +280,7 @@ export default function App() {
         ) : route === 'home' ? (
           <>
             {loadProblems}
-            <Home rows={homeRows} season={lookups?.currentSeason} lookups={lookups} onPickSchool={pickSchool} />
+            <Home rows={homeRows} season={homeSeason} lookups={lookups} onPickSchool={pickSchool} />
           </>
         ) : (
           <>

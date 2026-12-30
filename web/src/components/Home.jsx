@@ -6,7 +6,9 @@ import { schoolColor } from '../lib/colors.js';
 // The front door (logo or bare bigleagueu.com): a school search and this season's top 3 at every position.
 export default function Home({ rows, season, lookups, onPickSchool }) {
   const byPos = (v) => rows?.filter((r) => r.pos === v) ?? [];
-  const color = (school) => schoolColor(lookups?.schoolColors[school]);
+  const byColor = Object.fromEntries((rows ?? []).filter((r) => r.color).map((r) => [r.school, r.color]));
+  // Saved cards carry their own colors, so they look right before the school list has loaded.
+  const color = (school) => byColor[school] ?? schoolColor(lookups?.schoolColors[school]);
 
   return (
     <>

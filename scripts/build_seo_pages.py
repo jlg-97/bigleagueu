@@ -2,8 +2,9 @@
 
 The site itself draws everything with JavaScript after the page loads, so search engines see almost nothing.
 These pages are plain HTML with the same rankings the live site shows, rebuilt on every deploy. The script
-also writes sitemap.xml and puts a short text summary into the home page for search engines (the app
-replaces it as soon as it loads).
+also writes sitemap.xml, puts a short text summary into the home page for search engines (the app
+replaces it as soon as it loads), and saves the home page's "Position U right now" cards to data/home.json,
+so the cards show up before the in-browser database has finished loading.
 
 Run after `npm run build`, from the repo root:
     python scripts/build_seo_pages.py --data data/site --dist web/dist
@@ -250,7 +251,8 @@ def main():
     for t in ("dim_players", "dim_schools", "fct_player_season"):
         con.execute(f"create view {t} as select * from read_parquet('{data / (t + '.parquet')}')")
     season = rows(con, node_json()["current"])[0]["season"]
-    positions = node_json(str(season))["positions"]
+    built = node_json(str(season))
+    positions = built["positions"]
     colors = {r["school"]: school_color(r) for r in rows(con, "select school, color, alt_color from dim_schools")}
 
     winners = []
@@ -264,6 +266,16 @@ def main():
         out.write_text(position_page(pos, ranked, positions, season, updated, css, colors))
         winners.append((pos, ranked[0]))
         print(f"{pos['u']}: {ranked[0]['name']} ({ranked[0]['fantasy']:,.0f}) -> {out}")
+
+    # The home page's cards, worked out by the site's own query, so the page can show them right away.
+    # Same data and code as the live site; it's rebuilt and uploaded with the data on every deploy.
+    cards = rows(con, built["home"])
+    for r in cards:
+        r["color"] = colors.get(r["school"], "#1d3557")
+    (dist / "data").mkdir(parents=True, exist_ok=True)
+    (dist / "data" / "home.json").write_text(json.dumps(
+        {"data_as_of": meta["data_as_of"], "season": season, "rows": cards}, default=float))
+    print(f"Wrote home page cards ({len(cards)} rows) -> {dist / 'data' / 'home.json'}")
 
     # Home page text for search engines, inside the element the app takes over.
     index = re.sub(r'<div id="root">.*?</div>', lambda m: f'<div id="root">{home_summary(winners, season)}</div>',

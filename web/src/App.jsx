@@ -61,6 +61,7 @@ export default function App() {
     if (fromUrl && !PLAIN_PAGES.includes(r)) init[pageOf(r)] = fix(pageOf(r), { ...init[pageOf(r)], ...fromUrl });
     return init;
   });
+  const resolveSelections = useRef(null); // set once the school list loads: fixes up a link's schools and conferences
   const [copied, setCopied] = useState(false);
   const [result, setResult] = useState({ page: null, rows: [], f: null }); // rows tagged with the page and filters that asked for them
   const [homeRows, setHomeRows] = useState(null);
@@ -80,6 +81,8 @@ export default function App() {
       setRoute(r);
       window.scrollTo(0, 0);
       const fromUrl = paramsToFilters(params);
+      // Once the school list is loaded, a link opened in a running tab gets the same clean-up as a fresh visit.
+      if (fromUrl && resolveSelections.current) fromUrl.selections = resolveSelections.current(fromUrl.selections);
       if (fromUrl && !PLAIN_PAGES.includes(r)) {
         setFilters((all) => {
           const cur = all[pageOf(r)];
@@ -137,6 +140,7 @@ export default function App() {
         };
         const valid = (sel) => sel.map(asKnown).filter(Boolean)
           .filter((x, i, all) => all.findIndex((y) => y.kind === x.kind && y.name === x.name) === i);
+        resolveSelections.current = valid;
         const okSeason = (k, v) => (v === 'career' || seasons.includes(Number(v)) ? v : seasonDefaults.current[k]);
         const confs = new Set([...confSet].filter((c) => c && c !== 'Other'));
         setFilters((all) => Object.fromEntries(Object.entries(all).map(([k, v]) => [k, {

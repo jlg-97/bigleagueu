@@ -45,6 +45,9 @@ export const STAT_NAMES = {
 // What the ranked number is called: "PPR points" on the toggle positions, "Fantasy points" elsewhere.
 export const statName = (f) =>
   hasScoring(f) ? SCORINGS.find((s) => s.v === f.scoring).label : STAT_NAMES[f.stat];
+// The fantasy points column, shown next to whatever stat the ranking uses.
+export const fantasyName = (f) =>
+  PPR_POSITIONS.includes(f.pos) ? SCORINGS.find((s) => s.v === f.scoring).label : 'Fantasy points';
 
 export const MEASURES = [
   { v: 'total', label: 'Total' },
@@ -111,7 +114,8 @@ export function buildLeaderQuery(f) {
   return `
 with by_season as (${bySeasonSql(f)}),
 per_player as (
-  select f.player_id, arg_max(f.team, f.season) as team, coalesce(${valueSql}, 0)::DOUBLE as v
+  select f.player_id, arg_max(f.team, f.season) as team, coalesce(${valueSql}, 0)::DOUBLE as v,
+    ${pointsSql(side, f.scoring)}::DOUBLE as pts
     ${alts.map((a) => `, ${pointsSql(side, a)}::DOUBLE as v_${a}`).join('')}
   from by_season f
   group by f.player_id
@@ -133,6 +137,7 @@ g as (
     sum(v)::DOUBLE as total,
     (sum(v) filter (where rn <= 3))::DOUBLE as top3,
     (sum(v) / count(*))::DOUBLE as avg,
+    sum(pts)::DOUBLE as fantasy,
     arg_max(player_name, v) as top_player,
     arg_max(school, v) as top_school,
     max(v)::DOUBLE as top_value

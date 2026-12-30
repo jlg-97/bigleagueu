@@ -3,7 +3,7 @@ import { Segmented, Select } from './Filters.jsx';
 import { SEASON_TYPES } from '../lib/stats.js';
 import { NFL_TEAMS, DIVISIONS } from '../lib/nflTeams.js';
 import {
-  LEADER_POSITIONS, LEADER_STATS, STAT_NAMES, MEASURES, MIN_PLAYERS, SCORINGS, hasScoring, leaderPos,
+  LEADER_POSITIONS, LEADER_STATS, STAT_NAMES, MEASURES, MIN_PLAYERS, SCORINGS, PPR_POSITIONS, leaderPos,
 } from '../lib/leaders.js';
 
 // Position U controls: position buttons and the PPR toggle up top, everything else under "More stats & filters".
@@ -31,7 +31,7 @@ export default function LeaderFilters({ f, set, conferences, seasons, defaultSea
             ))}
           </div>
         </div>
-        {hasScoring(f) && (
+        {PPR_POSITIONS.includes(f.pos) && (
           <Segmented label="Scoring" value={f.scoring} onChange={(scoring) => set({ scoring })}
             options={SCORINGS.map((s) => [s.v, <>{s.short}<span className="pts-word"> points</span></>])} />
         )}

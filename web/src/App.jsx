@@ -293,7 +293,7 @@ export default function App() {
             {lookups && page === 'u' && gamesNote}
             {lookups && page === 'u' && result.page === 'u' && <Verdict rows={rows} f={f} colorFor={leaderColor} />}
             {lookups && page === 'u' && result.page === 'u' && (
-              <Leaderboard rows={rows} f={f} colorFor={leaderColor} onPick={pickLeader} />
+              <Leaderboard rows={rows} f={f} colorFor={leaderColor} onPick={pickLeader} set={set} />
             )}
             {lookups && page !== 'u' && (
               <Filters f={f} set={set} colors={colors} schools={lookups.schools} conferences={lookups.conferences} seasons={lookups.seasons} />

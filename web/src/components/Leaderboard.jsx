@@ -1,9 +1,9 @@
 import { fmt, STATS } from '../lib/stats.js';
-import { TOP_N, leaderPos, statName, hasScoring, leaderUnderEach, SCORING_NOTES } from '../lib/leaders.js';
+import { TOP_N, leaderPos, statName, fantasyName, hasScoring, leaderUnderEach, SCORING_NOTES } from '../lib/leaders.js';
 
 const VALUE = { total: (r) => r.total, top3: (r) => r.top3, avg: (r) => r.avg, players: (r) => r.players };
 const decimalsFor = (f) => (f.stat === 'fantasy' ? 0 : STATS[f.stat].decimals ?? 0);
-const fmtMeasure = (f, m, v) => (m === 'players' ? fmt(v) : fmt(v, m === 'avg' ? Math.max(1, decimalsFor(f)) : decimalsFor(f)));
+const fmtMeasure = (f, m, v) => (m === 'players' || m === 'fantasy' ? fmt(v) : fmt(v, m === 'avg' ? Math.max(1, decimalsFor(f)) : decimalsFor(f)));
 // "PPR points", "fantasy points", "receiving yards"
 const unit = (f) => (hasScoring(f) ? statName(f) : statName(f).toLowerCase());
 
@@ -50,18 +50,22 @@ export function Verdict({ rows, f, colorFor }) {
   );
 }
 
-// Top schools (or conferences) for one position. Tapping a row opens it in Compare.
-export default function Leaderboard({ rows, f, colorFor, onPick }) {
+// Top schools (or conferences) for one position. Tapping a row opens it in Compare; tapping a column header
+// ranks by that column.
+export default function Leaderboard({ rows, f, colorFor, onPick, set }) {
   const byConf = f.group === 'conference';
   const value = VALUE[f.measure] || VALUE.total;
   const max = Math.max(...rows.map(value), 0) || 1;
   const pos = leaderPos(f.pos);
+  // [column, header, filters that rank by it]. Per player stays under "More stats & filters" and only
+  // shows as a column while it's the ranking.
   const cols = [
-    ['total', statName(f)],
-    ['top3', 'Top 3'],
-    ['avg', 'Per player'],
-    ['players', `${pos.v}s`],
-  ];
+    ['total', statName(f), { measure: 'total' }],
+    ['top3', 'Top 3', { measure: 'top3' }],
+    f.measure === 'avg' && ['avg', 'Per player', { measure: 'avg' }],
+    f.stat !== 'fantasy' && ['fantasy', fantasyName(f), { stat: 'fantasy', measure: 'total' }],
+    ['players', `${pos.v}s`, { measure: 'players' }],
+  ].filter(Boolean);
   const cls = (m) => (m === f.measure ? 'num-col lb-value' : 'num-col muted-cell');
 
   if (rows.length === 0) return <p className="empty">No {byConf ? 'conferences' : 'schools'} match these filters.</p>;
@@ -70,7 +74,7 @@ export default function Leaderboard({ rows, f, colorFor, onPick }) {
     <section className="table-section" aria-label="Rankings">
       <div className="table-head">
         <h2>Top {Math.min(TOP_N, rows.length)} {byConf ? 'conferences' : 'schools'}</h2>
-        <span className="hint">Select a {byConf ? 'conference' : 'school'} to compare it</span>
+        <span className="hint">Select a column to rank by it, or a {byConf ? 'conference' : 'school'} to compare it</span>
       </div>
       <div className="table-scroll">
         <table className="t lb">
@@ -79,7 +83,14 @@ export default function Leaderboard({ rows, f, colorFor, onPick }) {
               <th scope="col" className="lb-rank">#</th>
               <th scope="col">{byConf ? 'Conference' : 'School'}</th>
               <th scope="col" className="lb-bar" aria-hidden="true"></th>
-              {cols.map(([m, label]) => <th key={m} scope="col" className={m === f.measure ? 'num-col ranked' : 'num-col'}>{label}</th>)}
+              {cols.map(([m, label, patch]) => (
+                <th key={m} scope="col" className={m === f.measure ? 'num-col ranked' : 'num-col'}
+                  aria-sort={m === f.measure ? 'descending' : undefined}>
+                  <button type="button" className="sort-btn" onClick={() => set(patch)} data-track={`rank:${m}`}>
+                    {label}{m === f.measure ? ' ▼' : ''}
+                  </button>
+                </th>
+              ))}
               {byConf && <th scope="col" className="num-col">Schools</th>}
               <th scope="col">Top player</th>
             </tr>
@@ -111,7 +122,7 @@ export default function Leaderboard({ rows, f, colorFor, onPick }) {
           </tbody>
         </table>
       </div>
-      {f.stat === 'fantasy' && <p className="footnote">{SCORING_NOTES[pos.side]}</p>}
+      <p className="footnote">{SCORING_NOTES[pos.side]}</p>
       {(f.season === 'career' || Number(f.season) < 1999) && (
         <p className="footnote">Some players who started before 1999 are missing their earlier seasons, so these
           totals can run a bit low. <a href="#/about">Details</a></p>

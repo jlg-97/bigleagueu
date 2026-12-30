@@ -149,7 +149,6 @@ def position_page(pos, ranked, all_pos, season, updated, css, colors):
         <td class="lb-bar" aria-hidden="true"><div style="width:{max(0, r['total'] / peak) * 100:.1f}%;background:{color(r)}"></div></td>
         <td class="num-col lb-value">{num(r['total'])}</td>
         <td class="num-col muted-cell">{num(r['top3'])}</td>
-        <td class="num-col muted-cell">{num(r['avg'], 1)}</td>
         <td class="num-col muted-cell">{r['players']}</td>
         <td class="lb-top">{e(r['top_player'])}<small>{num(r['top_value'], 1)}</small></td>
       </tr>""" for i, r in enumerate(ranked, 1))
@@ -202,7 +201,7 @@ def position_page(pos, ranked, all_pos, season, updated, css, colors):
     <div class="table-scroll"><table class="t lb">
       <thead><tr><th scope="col" class="lb-rank">#</th><th scope="col">School</th><th scope="col" class="lb-bar" aria-hidden="true"></th>
         <th scope="col" class="num-col ranked">{e(unit.capitalize() if not pos['ppr'] else unit)}</th><th scope="col" class="num-col">Top 3</th>
-        <th scope="col" class="num-col">Per player</th><th scope="col" class="num-col">{pos['v']}s</th><th scope="col">Top player</th></tr></thead>
+        <th scope="col" class="num-col">{pos['v']}s</th><th scope="col">Top player</th></tr></thead>
       <tbody>{body_rows}
       </tbody>
     </table></div>

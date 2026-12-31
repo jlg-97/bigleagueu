@@ -1,5 +1,6 @@
 select
     gsis_id                      as player_id,
+    pfr_id,
     display_name                 as player_name,
     position,
     position_group,

@@ -76,6 +76,10 @@ def margin(a, b):
     return num(rounded(a) - rounded(b))
 
 
+def lead(a, b, name):
+    return f", just ahead of {name}" if rounded(a) == rounded(b) else f", {margin(a, b)} more than {name}"
+
+
 def node_json(*args):
     out = subprocess.run(["node", "web/scripts/seo-queries.mjs", *args], check=True, capture_output=True, text=True)
     return json.loads(out.stdout)
@@ -129,7 +133,7 @@ def position_page(pos, ranked, all_pos, season, updated, css, colors):
 
     verdict = f"{a['name']} is {u} in {season}"
     detail = (f"Its {a['players']} active NFL {noun} have {num(a['fantasy'])} {unit} this regular season"
-              + (f", {margin(a['fantasy'], b['fantasy'])} more than {b['name']}." if b else "."))
+              + (lead(a["fantasy"], b["fantasy"], b["name"]) if b else "") + ".")
     formats = ""
     if pos["ppr"] and b:
         leaders = {s: max(ranked, key=lambda r: r[f"alt_{s}"] or 0)["name"] for s in ("ppr", "half", "std")}
@@ -145,7 +149,7 @@ def position_page(pos, ranked, all_pos, season, updated, css, colors):
     ]
     if b:
         faq.append((f"Is {a['name']} or {b['name']} {u}?",
-                    f"{a['name']}, by {margin(a['fantasy'], b['fantasy'])} {unit} in {season}. {a['name']}'s top {SINGULAR.get(noun, noun)} is "
+                    f"{a['name']}, {'by a hair' if rounded(a['fantasy']) == rounded(b['fantasy']) else 'by ' + margin(a['fantasy'], b['fantasy']) + ' ' + unit} in {season}. {a['name']}'s top {SINGULAR.get(noun, noun)} is "
                     f"{a['top_player']} ({num(a['top_value'], 1)}); {b['name']}'s is {b['top_player']} ({num(b['top_value'], 1)})."))
     faq.append((f"Which school is {u} all-time?",
                 "Career totals rank differently. Open the interactive rankings, then set Season to Career and Players "
@@ -236,7 +240,7 @@ def home_summary(winners, season):
         f'{"PPR points" if p["ppr"] else "fantasy points"} from its active NFL {e(p["noun"])} ({season}).</li>'
         for p, r in winners)
     return (f'<main class="wrap main seo-summary"><h1>Which college really produces NFL talent?</h1>'
-            f'<p>Every NFL player, traced back to his college. Rank and compare schools by position, team and season.</p>'
+            f'<p>NFL players, traced back to their colleges. Rank and compare schools by position, team and season.</p>'
             f'<h2>Position U right now</h2><ul>{items}</ul></main>')
 
 

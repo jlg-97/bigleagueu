@@ -8,7 +8,7 @@
 
 ## What it does
 
-- **Stats:** every NFL player by college, filterable by side of ball, position, NFL conference, division, team, season, and active vs all-time.
+- **Stats:** NFL players by college (kickers, punters and long snappers aren't included yet), filterable by side of ball, position, NFL conference, division, team, season, and active vs all-time.
 - **Compare:** up to four schools or conferences head to head (for example Ohio State vs LSU receivers), with sortable player tables and summary cards.
 - **Home:** a school search and this season's winner at every position (Who is WRU? QBU? DBU?).
 - **Position U:** the top 25 schools or conferences at a position (QBU, RBU, WRU, TEU, DLU, LBU, DBU), ranked by fantasy points with common scoring (PPR, .5 PPR or 0 PPR on offense, IDP on defense), or by any single stat, as a total, top 3, per-player average or number of players.
@@ -105,6 +105,7 @@ so regular refreshes never touch Wikipedia. Details are in [`ingest/pre1999/READ
 - **College matching.** nflverse college names are matched to CollegeFootballData programs through cleaning rules, alternate names and an alias seed. A dbt test fails the build if more than 5% of players are unmatched (currently about 1%).
 - **Current conference.** Schools are grouped by the conference they play in today, for every season.
 - **Correct or blank, never guessed.** Pre-1999 numbers are only used when they reproduce official career totals exactly; one Wikipedia typo (a 2-touchdown error) was enough to exclude a player. Tackles before 1994, when teams didn't record them consistently, are left blank.
+- **Games played.** nflverse's weekly stats only list players who recorded a stat, which misses most of an offensive lineman's games. From 2013 on, games also come from nflverse's snap counts, and a dbt test fails the build if linemen's games drop. Before 2013 linemen's games are left blank.
 - **Today's franchises.** Older seasons are listed under the current franchise (Oilers as TEN, Raiders as LV) so team filters work across eras, and a traded player's season is credited to his last team, the same rule nflverse seasons use.
 - **Accurate "Data as of."** nflverse's own `timestamp.json` is written at the end of its job and can lag the data, so the pipeline reads each file's upload time from the GitHub Releases API instead.
 - **Reliable scheduling.** GitHub's built-in cron is best-effort and skipped runs in testing, so AWS EventBridge is the clock and GitHub does the work.
@@ -141,7 +142,7 @@ cd web && npm install && npm run dev
 
 ## Data sources and credits
 
-- **NFL stats, rosters, draft picks and Pro Bowls:** [nflverse](https://github.com/nflverse), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Draft and Pro Bowl data is originally compiled by [Pro Football Reference](https://www.pro-football-reference.com) and redistributed by nflverse.
+- **NFL stats, rosters, draft picks and Pro Bowls:** [nflverse](https://github.com/nflverse), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Draft, Pro Bowl and snap count data is originally compiled by [Pro Football Reference](https://www.pro-football-reference.com) and redistributed by nflverse.
 - **School conferences and colors:** data provided by [CollegeFootballData.com](https://collegefootballdata.com), under its [terms of use](https://collegefootballdata.com/terms).
 - **Pre-1999 seasons:** adapted from [English Wikipedia](https://en.wikipedia.org) player articles by Wikipedia's editors, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The adapted files (`transform/seeds/pre1999_*.csv` and `ingest/pre1999/`) are shared under the same license, and every row links to the article revision used.
 - **Player matching:** [Wikidata](https://www.wikidata.org) (CC0).

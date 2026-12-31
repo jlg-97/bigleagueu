@@ -8,6 +8,7 @@ sources:
       - name: players
       - name: player_stats
       - name: draft_picks
+      - name: snap_counts
 
   - name: cfbd
     tables:

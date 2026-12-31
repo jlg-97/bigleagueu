@@ -19,7 +19,9 @@ select
     t.division                                     as nfl_division,
     p.rookie_season,
     p.last_season,
-    p.last_season = cs.season                      as is_active,
+    -- With an NFL team at some point this season. ">=" because nflverse moves players to the next season in the
+    -- spring, months before that season has any stats: "=" would empty every "active" list until September.
+    p.last_season >= cs.season                     as is_active,
     p.draft_year,
     p.draft_round,
     p.draft_pick,
@@ -35,5 +37,6 @@ left join {{ ref('dim_schools') }} s on s.school = pc.school
 left join {{ ref('stg_draft_picks') }} d using (player_id)
 left join {{ ref('nfl_teams') }} t on t.team = p.latest_team
 left join {{ ref('pre1999_players') }} pp using (player_id)
--- only players who have recorded at least one stat
-where p.player_id in (select distinct player_id from {{ ref('stg_player_stats') }})
+-- only players who have recorded at least one stat or been on the field for at least one play
+where p.player_id in (select player_id from {{ ref('stg_player_stats') }})
+   or p.player_id in (select player_id from {{ ref('stg_games_played') }})

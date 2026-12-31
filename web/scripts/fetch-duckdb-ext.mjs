@@ -1,5 +1,5 @@
 // Mirror the DuckDB extensions the site needs, so visitors load them from bigleagueu.com instead of
-// extensions.duckdb.org. Runs before every build (npm "prebuild"/"predev"); skips files already downloaded.
+// extensions.duckdb.org. Not used right now (the engine and extension load from their public CDNs); run by hand with npm run fetch-ext.
 // The version must match the DuckDB engine inside @duckdb/duckdb-wasm (see src/lib/duckdb-ext.json).
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';

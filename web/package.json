@@ -6,9 +6,7 @@
   "scripts": {
     "fetch-ext": "node scripts/fetch-duckdb-ext.mjs",
     "sync-data": "mkdir -p public/data && cp ../data/site/*.parquet ../data/site/meta.json public/data/",
-    "predev": "npm run fetch-ext",
     "dev": "npm run sync-data && vite",
-    "prebuild": "npm run fetch-ext",
     "build": "npm run sync-data && vite build",
     "preview": "vite preview"
   },

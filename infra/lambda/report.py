@@ -1,7 +1,7 @@
 """Monday report: last week's visits and usage, from CloudFront's access logs, emailed through SES.
 
 Two sources in the same logs:
-  * Page loads: every GET of the site's page. Content blockers can't stop these, so they are the floor.
+  * Page loads: every GET of the site's page or a Position U page (/wru). Content blockers can't stop these, so they are the floor.
   * Pings to /api/p (see web/src/lib/ping.js): tabs viewed, features used, seconds on each tab. No cookies or IDs.
 Visitors per day: an IP address and browser are hashed with a random salt made fresh for each run and never stored,
 so the codes can't be reversed or matched across reports.
@@ -31,6 +31,9 @@ PAGE_NAMES = {"home": "Home", "stats": "Stats", "compare": "Compare", "u": "Posi
               "dlu": "DLU page", "lbu": "LBU page", "dbu": "DBU page",
               "about": "About / FAQ",
               "terms": "Terms", "privacy": "Privacy"}
+
+# Every address that is a page. The Position U pages (/wru) are where most Google visitors land.
+PAGE_STEMS = {"/", "/index.html"} | {f"/{u}" for u in ("qbu", "rbu", "wru", "teu", "dlu", "lbu", "dbu")}
 
 s3 = boto3.client("s3")
 
@@ -71,7 +74,7 @@ def read_logs(bucket, prefix, dist, start_utc, end_utc):
 def summarize(rows, own_host, salt):
     out = {
         "loads": 0, "loads_by_day": Counter(), "visitors_by_day": defaultdict(set), "visitors": set(),
-        "referrers": Counter(), "devices": Counter(),
+        "referrers": Counter(), "devices": Counter(), "landings": Counter(),
         "views": Counter(), "times": defaultdict(list), "clicks": Counter(), "pings": 0,
     }
     for r in rows:
@@ -94,7 +97,7 @@ def summarize(rows, own_host, salt):
             elif t == "click" and q.get("k"):
                 out["clicks"][q["k"]] += 1
             continue
-        if method == "GET" and stem in ("/", "/index.html") and status in ("200", "304"):
+        if method == "GET" and stem in PAGE_STEMS and status in ("200", "304"):
             out["loads"] += 1
             out["loads_by_day"][day] += 1
             who = hashlib.sha256(f"{salt}|{r.get('c-ip')}|{ua}".encode()).hexdigest()
@@ -103,10 +106,9 @@ def summarize(rows, own_host, salt):
             ref = unq(r.get("cs(Referer)", "-"))
             host = urlparse(ref).hostname if ref not in ("-", "") else None
             host = (host or "").removeprefix("www.")
-            if host and host != own_host:
-                out["referrers"][host] += 1
-            elif not host:
-                out["referrers"]["(direct or app)"] += 1
+            if host != own_host:  # arrived from outside, not from another page here
+                out["referrers"][host or "(direct or app)"] += 1
+                out["landings"]["Home page or app" if stem in ("/", "/index.html") else stem] += 1
             out["devices"]["Phone or tablet" if re.search(r"Mobi|Android|iPhone|iPad", ua) else "Computer"] += 1
     return out
 
@@ -149,6 +151,7 @@ def build_email(week_start, cur, prev, site):
                      fmt_secs(statistics.median(t)) if t else "-", fmt_secs(statistics.mean(t)) if t else "-"))
     clicks = [(k, f"{v:,}") for k, v in cur["clicks"].most_common(20)]
     refs = [(k, f"{v:,}") for k, v in cur["referrers"].most_common(10)]
+    lands = [(k, f"{v:,}") for k, v in cur["landings"].most_common()]
     devices = [(k, f"{v:,}") for k, v in cur["devices"].most_common()]
 
     summary = (
@@ -168,6 +171,7 @@ def build_email(week_start, cur, prev, site):
                 "filter:x = a filter changed (once per tab view), sort:x = a column sorted, out:x = a link to another "
                 "site, teams = a Teams breakdown opened, leader_row = a Position U row opened in Compare, u_card:X = a home page card opened.")
         + table("Where visitors came from", ["Site", "Visits"], refs)
+        + table("Where they landed", ["Page", "Visits"], lands)
         + table("Devices", ["Device", "Visits"], devices,
                 "Countries and U.S. states: CloudFront console, Reports and analytics, Viewers.")
         + "<p style='color:#666;font-size:12px;margin-top:24px'>Visits are page loads, which content blockers can't "

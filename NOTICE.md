@@ -5,9 +5,9 @@ each dataset keeps its own license and terms.
 
 | Source | What we use | License or terms | How we credit it |
 |---|---|---|---|
-| [nflverse](https://github.com/nflverse/nflverse-data) | Players, rosters, weekly player stats (1999 on), draft picks, Pro Bowls and All-Pros | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Site footer and About page, this file |
-| [Pro Football Reference](https://www.pro-football-reference.com) | Draft, Pro Bowl and All-Pro data, as redistributed by nflverse | Received through nflverse; nothing is downloaded from Sports Reference sites | About page, this file |
-| [CollegeFootballData.com](https://collegefootballdata.com) | Each school's current conference, classification and colors (`/teams`) | [CFBD Terms of Use](https://collegefootballdata.com/terms); attribution optional, commercial use allowed | "Data provided by CollegeFootballData.com" on the About page, site footer |
+| [nflverse](https://github.com/nflverse/nflverse-data) | Players, rosters, weekly player stats (1999 on), snap counts (2013 on, for games played), draft picks, Pro Bowls and All-Pros | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Site footer and About page, this file |
+| [Pro Football Reference](https://www.pro-football-reference.com) | Draft, Pro Bowl, All-Pro and snap count data, as redistributed by nflverse | Received through nflverse; nothing is downloaded from Sports Reference sites | About page, this file |
+| [CollegeFootballData.com](https://collegefootballdata.com) | Each school's current conference, classification, colors, mascot and alternate names (`/teams`) | [CFBD Terms of Use](https://collegefootballdata.com/terms); attribution optional, commercial use allowed | "Data provided by CollegeFootballData.com" on the About page, site footer |
 | [English Wikipedia](https://en.wikipedia.org) | Pre-1999 regular season stats from player articles, and player lines for the 3 games of 1999-2000 that nflverse lacks | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Site footer and About page; every row links to the article revision used |
 | [Wikidata](https://www.wikidata.org) | ESPN IDs used to find players' Wikipedia articles | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | This file (not required) |
 
@@ -41,4 +41,4 @@ Built with [DuckDB](https://duckdb.org) and DuckDB-WASM (MIT), [dbt](https://www
 [React](https://react.dev) (MIT), [Vite](https://vite.dev) (MIT), [nflreadpy](https://github.com/nflverse/nflreadpy)
 (MIT), [Polars](https://pola.rs) (MIT), Beautiful Soup (MIT) and pandas (BSD 3-Clause). Fonts are
 [Inter](https://rsms.me/inter/) and [Space Grotesk](https://github.com/floriankarsten/space-grotesk), both under the
-SIL Open Font License, served by Google Fonts.
+SIL Open Font License, bundled with the site through Fontsource.

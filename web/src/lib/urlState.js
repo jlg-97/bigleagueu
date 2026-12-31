@@ -2,6 +2,7 @@
 // #/compare?s=Ohio+State&s=LSU&pos=WR&season=career&games=POST   (conferences use s=conf:SEC)
 import { MAX_SELECTIONS } from '../config.js';
 import { POSITIONS } from './stats.js';
+import { NFL_TEAMS, DIVISIONS } from './nflTeams.js';
 
 // filter key -> short URL name
 const KEYS = {
@@ -41,6 +42,9 @@ export function paramsToFilters(params) {
   if (patch.measure && !['total', 'top3', 'avg', 'players'].includes(patch.measure)) delete patch.measure;
   if (patch.scoring && !['ppr', 'half', 'std'].includes(patch.scoring)) delete patch.scoring;
   if (patch.group && !['school', 'conference'].includes(patch.group)) delete patch.group;
+  if (patch.nflConf && !['AFC', 'NFC'].includes(patch.nflConf)) delete patch.nflConf;
+  if (patch.division && !DIVISIONS.includes(patch.division)) delete patch.division;
+  if (patch.team && !NFL_TEAMS.some((t) => t.code === patch.team)) delete patch.team;
   if (patch.status && !['active', 'all'].includes(patch.status)) delete patch.status;
   if (patch.seasonType && !['ALL', 'REG', 'POST'].includes(patch.seasonType)) delete patch.seasonType;
   return patch;

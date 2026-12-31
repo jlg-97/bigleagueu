@@ -230,7 +230,7 @@ export default function App() {
       ? f.group === 'conference' ? `Which conference is ${uPos.u}?` : `Who is ${uPos.u}?`
       : page === 'compare'
       ? f.selections.map((s) => s.name).join(' vs ') || 'Pick schools or conferences to compare'
-      : f.selections.map((s) => s.name).join(', ') || 'Every NFL player, by college';
+      : f.selections.map((s) => s.name).join(', ') || 'All NFL players, by college';
   useEffect(() => {
     document.title = DOC_PAGES.includes(route)
       ? `${{ about: 'About', terms: 'Terms of Use', privacy: 'Privacy Policy' }[route]} | ${SITE_NAME}`
@@ -344,7 +344,7 @@ export default function App() {
             {(page === 'stats' || (page === 'compare' && f.selections.length > 0)) && lookups && (
               <PlayerTable rows={rows} view={view} colors={shownColors} defaultSort={defaultSort}
                 coversPre1999={shownF.season === 'career' || Number(shownF.season) < 1999}
-                loading={busy && result.f !== f}
+                loading={busy && result.f !== f} filters={shownF}
                 emptyText={f.seasonType === 'POST' && Number(f.season) < 1999
                   ? 'Playoff stats before 1999 aren\'t included. Try Regular season.'
                   : f.seasonType === 'POST' && f.season === String(lookups.seasons[0])

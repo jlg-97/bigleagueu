@@ -12,10 +12,10 @@ export default function About() {
       <h2>Where does the data come from?</h2>
       <ul>
         <li>
-          <strong>NFL stats, rosters, draft picks and Pro Bowls:</strong>{' '}
+          <strong>NFL stats, games played, rosters, draft picks and Pro Bowls:</strong>{' '}
           <a href="https://github.com/nflverse">nflverse</a>, a free, open source NFL data project, under the{' '}
-          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> license. nflverse's draft and Pro Bowl
-          data is originally compiled by <a href="https://www.pro-football-reference.com">Pro Football Reference</a>.
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> license. nflverse's draft, Pro Bowl
+          and snap count data is originally compiled by <a href="https://www.pro-football-reference.com">Pro Football Reference</a>.
         </li>
         <li>
           <strong>School conferences and colors:</strong>{' '}
@@ -47,6 +47,12 @@ export default function About() {
         playoff numbers the same way.
       </p>
 
+      <h2>Which players are included?</h2>
+      <p>
+        Everyone who has played on offense or defense since 1999. Kickers, punters and long snappers aren't included
+        yet.
+      </p>
+
       <h2>What does the † mean?</h2>
       <p>
         A <strong>†</strong> next to a name means that player's career started before 1999, but his earlier seasons
@@ -72,7 +78,17 @@ export default function About() {
       <h2>Why are some stats blank for older seasons?</h2>
       <p>
         Teams didn't record tackles consistently before 1994, so tackles are blank for 1983 to 1993. Even today, tackle
-        counts are unofficial and can differ between sources. Tackles for loss are blank for every season before 1999.
+        counts are unofficial and can differ between sources. Tackles for loss are blank before 1999 and from 2003 to
+        2011, QB hits from 2003 to 2005 and targets from 2003 to 2008, because nflverse doesn't have them. Fantasy
+        points for defensive players in those seasons leave out tackles for loss, so they run low.
+      </p>
+
+      <h2>How are games played counted?</h2>
+      <p>
+        From 2013 on, <strong>GP</strong> counts every game a player was on the field for, including special teams.
+        nflverse doesn't have that for 1999 to 2012, so in those seasons GP counts only games where he recorded a stat,
+        which can miss a few. Offensive linemen rarely record a stat, so their games before 2013 are left blank. For the
+        season in progress, a player who recorded no stats can take an extra day or so to show up.
       </p>
 
       <h2>Are any games missing?</h2>
@@ -123,7 +139,10 @@ export default function About() {
       </p>
 
       <h2>What counts as active?</h2>
-      <p>A player who has recorded a stat in the current NFL season.</p>
+      <p>
+        A player who has been with an NFL team at any point this season, including on injured reserve or a practice
+        squad. Lists for a single season show only players who got into a game.
+      </p>
 
       <h2>Why are a few players missing a school?</h2>
       <p>About 1% of players have a college name we could not match to a program yet. We add fixes regularly.</p>

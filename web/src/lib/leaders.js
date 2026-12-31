@@ -63,8 +63,7 @@ export const MEASURES = [
 export const MIN_PLAYERS = 3; // "Per player" needs at least this many, so one star can't top the list
 export const TOP_N = 25;
 
-// Common fantasy football scoring. Fumbles, 2-point conversions, fumble recoveries and safeties
-// aren't in the data, so they're left out.
+// Common fantasy football scoring. Fumbles, 2-point conversions, fumble recoveries and safeties aren't counted.
 const c = (col) => `coalesce(sum(f.${col}), 0)`;
 const offenseSql = (rec) => `(${rec} * ${c('receptions')}
     + 0.1 * (${c('receiving_yards')} + ${c('rushing_yards')}) + 6 * (${c('receiving_tds')} + ${c('rushing_tds')})
@@ -104,7 +103,7 @@ export function normalizeLeaders(f) {
 export function buildLeaderQuery(f) {
   const byConf = f.group === 'conference';
   const side = leaderPos(f.pos).side;
-  const where = [`p.position_group = ${lit(f.pos)}`, 'p.college is not null'];
+  const where = [`p.position_group = ${lit(f.pos)}`, "p.college <> 'Unknown'"];
   if (f.status === 'active') where.push('p.is_active');
   if (f.teams) where.push(`s.team in (${f.teams.map(lit).join(', ')})`);
   if (byConf) where.push(`p.college_conference is not null and p.college_conference <> 'Other'`);
@@ -114,7 +113,8 @@ export function buildLeaderQuery(f) {
   const cols = LEADER_COLUMNS[f.pos];
   // On the toggle positions, also score every format, to say whether the fantasy leader holds up under all three.
   const alts = PPR_POSITIONS.includes(f.pos) && f.stat === 'fantasy' ? SCORINGS.map((x) => `alt_${x.v}`) : [];
-  const colSql = (c) => (c === 'fantasy' ? pointsSql(side, f.scoring) : `coalesce((${STATS[c].sql})::DOUBLE, 0)`);
+  // Stats nobody recorded that season stay blank, not 0.
+  const colSql = (c) => (c === 'fantasy' ? pointsSql(side, f.scoring) : `(${STATS[c].sql})`);
   const altSql = (a) => pointsSql(side, a.slice(4));
   const all = [...cols, ...alts];
   // One number per column for each school: total, best three players, or per player.
@@ -136,7 +136,7 @@ per_player as (
 ),
 j as (
   select ${grp} as grp, p.player_name, p.college as school, p.college_conference as conference, s.*
-    ${all.map((c) => `,\n    row_number() over (partition by ${grp} order by s.${c} desc) as rn_${c}`).join('')}
+    ${all.map((c) => `,\n    row_number() over (partition by ${grp} order by s.${c} desc nulls last) as rn_${c}`).join('')}
   from per_player s
   join dim_players p using (player_id)
   where ${where.join('\n    and ')}
@@ -156,7 +156,7 @@ g as (
 )
 select * from g
 where ${f.measure === 'avg' ? `players >= ${MIN_PLAYERS}` : 'true'}
-order by ${sortCol} desc, players desc, name
+order by ${sortCol} desc nulls last, players desc, name
 limit ${TOP_N}
 `;
 }
@@ -198,7 +198,7 @@ j as (
     case when p.side = 'D' then def_pts else off_pts end as v
   from pts
   join dim_players p using (player_id)
-  where p.is_active and p.college is not null and p.position_group in (${positions})
+  where p.is_active and p.college <> 'Unknown' and p.position_group in (${positions})
 ),
 g as (
   select pos, school, sum(v)::DOUBLE as total, count(*)::INTEGER as players,

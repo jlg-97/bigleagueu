@@ -1,4 +1,4 @@
-import { fmt } from '../lib/stats.js';
+import { fmt, dataNotes } from '../lib/stats.js';
 import {
   TOP_N, SCORINGS, LEADER_COLUMNS, leaderPos, statName, columnLabel, columnDecimals, hasScoring, leaderUnderEach, SCORING_NOTES,
 } from '../lib/leaders.js';
@@ -13,19 +13,19 @@ const unit = (f) => (hasScoring(f) ? statName(f) : statName(f).toLowerCase());
 
 // "Ohio State is WRU" with the numbers behind it.
 export function Verdict({ rows, f, colorFor }) {
-  if (rows.length === 0) return null;
+  if (rows.length === 0 || rows[0][f.stat] == null) return null; // nothing to rank by
   const pos = leaderPos(f.pos);
   const [a, b] = rows;
   const key = f.stat;
   const tie = b && a[key] === b[key];
-  const diff = b ? shown(f, key, a[key]) - shown(f, key, b[key]) : null;
+  const diff = b && b[key] != null ? shown(f, key, a[key]) - shown(f, key, b[key]) : null;
   const who = f.status === 'active' ? `active ${pos.noun}` : pos.noun;
   const when = f.season === 'career' ? ' over their NFL careers' : ` in ${f.season}${f.seasonType === 'POST' ? ' playoffs' : ''}`;
   const n = (v) => fmtCol(f, key, v);
   // "1,314 PPR points", but "875 points (0 PPR)" rather than "875 0 PPR points".
   const short = SCORINGS.find((x) => x.v === f.scoring)?.short;
   const amount = (v) => (hasScoring(f) && f.scoring !== 'ppr' ? `${n(v)} points (${short})` : `${n(v)} ${unit(f)}`);
-  const more = (suffix = '') => (b ? `, ${n(diff)} more than ${b.name}${suffix}` : '');
+  const more = (suffix = '') => (!b || diff == null ? '' : diff === 0 ? `, just ahead of ${b.name}${suffix}` : `, ${n(diff)} more than ${b.name}${suffix}`);
 
   const detail = f.stat === 'players'
     ? `${a.players} ${who}${when}${b ? `, ${diff} more than ${b.name}` : ''}.`
@@ -75,6 +75,9 @@ export default function Leaderboard({ rows, f, colorFor, onPick, set }) {
         <h2>Top {Math.min(TOP_N, rows.length)} {byConf ? 'conferences' : 'schools'}</h2>
         <span className="hint">Select a column to rank by it, or a {byConf ? 'conference' : 'school'} to compare it</span>
       </div>
+      {rows[0][f.stat] == null && (
+        <p className="games-note">{statName(f)} aren&apos;t available for this season. Select another column to rank by.</p>
+      )}
       <div className="table-scroll">
         <table className="t lb">
           <thead>
@@ -131,6 +134,9 @@ export default function Leaderboard({ rows, f, colorFor, onPick, set }) {
           : f.measure === 'avg' ? 'Each column is per player. ' : ''}
         {SCORING_NOTES[pos.side]}
       </p>
+      {pos.side === 'D' && dataNotes({ season: f.season, side: 'D' }).slice(0, 1).map((n) => (
+        /^Tackles for loss/.test(n) && <p key={n} className="footnote">{n} Fantasy points from those seasons run low.</p>
+      ))}
       {(f.season === 'career' || Number(f.season) < 1999) && (
         <p className="footnote">Some players who started before 1999 are missing their earlier seasons, so these
           totals can run a bit low. <a href="#/about">Details</a></p>

@@ -56,7 +56,7 @@ export default function Home({ rows, season, lookups, onPickSchool }) {
       <section className="hero">
         <span className="lbl">College football alumni in the NFL</span>
         <h1>Which college really produces NFL talent?</h1>
-        <p className="sub">Every NFL player, traced back to his college. Rank and compare schools by position, team and season.</p>
+        <p className="sub">NFL players, traced back to their colleges. Rank and compare schools by position, team and season.</p>
         <div className="hero-search">
           {!lookups && (
             <div className="field grow">
@@ -154,7 +154,7 @@ export default function Home({ rows, season, lookups, onPickSchool }) {
       <section className="home-links" aria-label="More ways to explore">
         <a className="home-link" href="#/stats">
           <strong>Stats<span className="arr" aria-hidden="true">→</span></strong>
-          <span>Every NFL player and his college, with filters for position, team and season.</span>
+          <span>NFL players and their colleges, with filters for position, team and season.</span>
         </a>
         <a className="home-link" href="#/compare">
           <strong>Compare<span className="arr" aria-hidden="true">→</span></strong>

@@ -162,5 +162,21 @@ where ${where.join('\n  and ')}
 `;
 }
 
+// What the data can't tell you for the chosen season (or a career that may span it).
+export function dataNotes({ season, side, pos }) {
+  const covers = (from, to) => season === 'career' || (Number(season) >= from && Number(season) <= to);
+  const notes = [];
+  if (side === 'D' && covers(2003, 2011)) {
+    notes.push(`Tackles for loss aren't available for 2003 to 2011${covers(2003, 2005) ? ', or QB hits for 2003 to 2005' : ''}.`);
+  }
+  if (['WR', 'TE'].includes(pos) && covers(2003, 2008)) notes.push("Targets aren't available for 2003 to 2008.");
+  if (covers(1999, 2012)) {
+    notes.push(pos === 'OL'
+      ? `Games for offensive linemen aren't available before 2013${season === 'career' ? ', so careers count 2013 on only' : ''}.`
+      : 'For 1999 to 2012, GP counts only games where a player recorded a stat, so it can run low.');
+  }
+  return notes;
+}
+
 export const fmt = (v, decimals = 0) =>
   v == null || Number.isNaN(v) ? '–' : Number(v).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });

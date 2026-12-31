@@ -16,6 +16,7 @@ SOURCES = {
     "rosters": ("rosters", "roster_"),
     "player_stats": ("stats_player", "stats_player_week_"),
     "draft_picks": ("draft_picks", "draft_picks.parquet"),
+    "snap_counts": ("snap_counts", "snap_counts_"),
 }
 
 

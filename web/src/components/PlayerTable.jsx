@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
-import { STATS, fmt } from '../lib/stats.js';
+import { STATS, fmt, dataNotes } from '../lib/stats.js';
 
 const PAGE = 100;
 const TEXT_COLS = [
@@ -49,7 +49,7 @@ function TeamsCell({ teams, open, onToggle }) {
   );
 }
 
-export default function PlayerTable({ rows, view, colors, defaultSort, emptyText = 'No players match these filters.', coversPre1999 = false, loading = false }) {
+export default function PlayerTable({ rows, view, colors, defaultSort, emptyText = 'No players match these filters.', coversPre1999 = false, loading = false, filters }) {
   const [sort, setSort] = useState({ key: defaultSort, dir: 'desc' });
   const [shown, setShown] = useState(PAGE);
   const [openTeams, setOpenTeams] = useState(null);
@@ -127,6 +127,7 @@ export default function PlayerTable({ rows, view, colors, defaultSort, emptyText
         </button>
       )}
       {players.length === 0 && <p className="empty">{loading ? 'Loading players…' : emptyText}</p>}
+      {players.length > 0 && filters && dataNotes(filters).map((n) => <p key={n} className="footnote">{n}</p>)}
       {coversPre1999 && players.some((r) => r.pre1999_status === 'missing') && (
         <p className="footnote">† Stats before 1999 aren't available for this player, so totals include 1999 on only.{' '}
           <a href="#/about">Why?</a></p>

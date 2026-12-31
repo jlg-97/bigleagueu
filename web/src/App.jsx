@@ -230,7 +230,7 @@ export default function App() {
       ? f.group === 'conference' ? `Which conference is ${uPos.u}?` : `Who is ${uPos.u}?`
       : page === 'compare'
       ? f.selections.map((s) => s.name).join(' vs ') || 'Pick schools or conferences to compare'
-      : f.selections.map((s) => s.name).join(', ') || 'All NFL players, by college';
+      : f.selections.map((s) => s.name).join(', ') || 'NFL players, by college';
   useEffect(() => {
     document.title = DOC_PAGES.includes(route)
       ? `${{ about: 'About', terms: 'Terms of Use', privacy: 'Privacy Policy' }[route]} | ${SITE_NAME}`

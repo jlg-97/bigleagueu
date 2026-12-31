@@ -49,8 +49,9 @@ export default function About() {
 
       <h2>Which players are included?</h2>
       <p>
-        Everyone who has played on offense or defense since 1999. Kickers, punters and long snappers aren't included
-        yet.
+        Offensive and defensive players who have played in an NFL game since 1999. For 1999 to 2012, players who never
+        recorded a stat, mostly offensive linemen, are missing because nflverse has no record of their games. Kickers,
+        punters and long snappers aren't included yet.
       </p>
 
       <h2>What does the † mean?</h2>

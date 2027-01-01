@@ -36,7 +36,8 @@ SYNONYMS = {
                   "yds": "receiving_yards", "yards": "receiving_yards", "receiving yards": "receiving_yards",
                   "td": "receiving_tds", "tds": "receiving_tds", "touchdowns": "receiving_tds", "receiving touchdowns": "receiving_tds"},
     "defense": {"comb": "total_tackles", "cmb": "total_tackles", "combined tackles": "total_tackles", "total tackles": "total_tackles",
-                "tot": "total_tackles", "total": "total_tackles", "solo": "solo_tackles", "ast": "assisted_tackles",
+                "tot": "total_tackles", "total": "total_tackles", "solo": "solo_tackles", "solo tackles": "solo_tackles",
+                "ast": "assisted_tackles", "asst": "assisted_tackles",
                 "assisted tackles": "assisted_tackles", "sck": "sacks", "scks": "sacks", "sk": "sacks", "sack": "sacks", "sacks": "sacks",
                 "tfl": "tackles_for_loss", "tackles for loss": "tackles_for_loss", "int": "interceptions",
                 "interceptions": "interceptions", "pd": "passes_defended", "passes defended": "passes_defended",
@@ -172,6 +173,7 @@ def parse_table(table, defense_ok=True):
     # If there is no group row, the table is all one category: infer it from its columns.
     grouped = not all(g == s or g == "" for g, s in pairs)
     single = None if grouped else infer_cat(subs)
+    has_combined = any(x in ("combined tackles", "comb", "cmb") for x in subs)
     mapping = {}
     for i, (g, s) in enumerate(pairs):
         if s in GAMES or g in GAMES and s in ("", g):
@@ -190,7 +192,10 @@ def parse_table(table, defense_ok=True):
                 key = "tackles"
             stat = SYNONYMS[cat].get(key)
             if cat == "defense" and s == "tackles":
-                stat = "solo_tackles" if any(x in ("combined tackles", "comb", "cmb") for x in subs) else "total_tackles"
+                stat = "solo_tackles" if has_combined else "total_tackles"
+            # Many tables read "Comb | Total | Ast", where "Total" is the solo count.
+            if cat == "defense" and has_combined and s in ("total", "total tackles", "tot"):
+                stat = "solo_tackles"
         if stat and stat not in mapping.values():
             mapping[i] = stat
     if not mapping:

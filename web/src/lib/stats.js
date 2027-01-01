@@ -18,6 +18,10 @@ export const POSITIONS = {
   ],
 };
 
+// Two stats added together. A season can have one and not the other (a receiver's pre-1999 rushing is often blank),
+// so a blank side counts as 0. Blank only when both sides are blank.
+const eitherSum = (a, b) => `sum(coalesce(f.${a} + f.${b}, f.${a}, f.${b}))`;
+
 // Every stat the site can show: SQL to compute it per player, column label, decimals.
 export const STATS = {
   games: { label: 'GP', sql: 'sum(f.games)' },
@@ -34,8 +38,8 @@ export const STATS = {
   receiving_yards: { label: 'Rec Yds', card: 'Receiving yards', sql: 'sum(f.receiving_yards)' },
   rec_ypg: { label: 'Yds/G', sql: 'sum(f.receiving_yards) / nullif(sum(f.games), 0)', decimals: 1, noTotal: true },
   receiving_tds: { label: 'Rec TD', card: 'Receiving TDs', sql: 'sum(f.receiving_tds)' },
-  scrimmage_yards: { label: 'Scrim Yds', card: 'Scrimmage yards', sql: 'sum(f.rushing_yards + f.receiving_yards)' },
-  scrimmage_tds: { label: 'Scrim TD', card: 'Scrimmage TDs', sql: 'sum(f.rushing_tds + f.receiving_tds)' },
+  scrimmage_yards: { label: 'Scrim Yds', card: 'Scrimmage yards', sql: eitherSum('rushing_yards', 'receiving_yards') },
+  scrimmage_tds: { label: 'Scrim TD', card: 'Scrimmage TDs', sql: eitherSum('rushing_tds', 'receiving_tds') },
   total_tackles: { label: 'Tkl', card: 'Tackles', sql: 'sum(f.total_tackles)' },
   tackles_for_loss: { label: 'TFL', sql: 'sum(f.tackles_for_loss)' },
   sacks: { label: 'Sacks', card: 'Sacks', sql: 'sum(f.sacks)', decimals: 1 },

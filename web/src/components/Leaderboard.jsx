@@ -2,6 +2,7 @@ import { fmt, dataNotes } from '../lib/stats.js';
 import {
   TOP_N, SCORINGS, LEADER_COLUMNS, leaderPos, statName, columnLabel, columnDecimals, hasScoring, leaderUnderEach, SCORING_NOTES,
 } from '../lib/leaders.js';
+import SchoolLink, { useSchoolPage } from './SchoolLink.jsx';
 
 // One cell: whole numbers for totals, one decimal per player (sacks always keep theirs).
 const colDecimals = (f, c) => (c === 'players' ? 0 : f.measure === 'avg' ? Math.max(1, columnDecimals(c)) : columnDecimals(c));
@@ -37,14 +38,15 @@ export function Verdict({ rows, f, colorFor }) {
 
   const each = leaderUnderEach(rows, f);
   const sweep = each && each.every((e) => e.name === a.name);
+  const label = (r) => (f.group === 'conference' ? r.name : <SchoolLink name={r.name} />);
 
   return (
     <section className="verdict" aria-live="polite">
       <p className="verdict-head">
         {tie ? (
-          <><span style={{ color: colorFor(a, 0) }}>{a.name}</span> and <span style={{ color: colorFor(b, 1) }}>{b.name}</span> are tied for {pos.u}</>
+          <><span style={{ color: colorFor(a, 0) }}>{label(a)}</span> and <span style={{ color: colorFor(b, 1) }}>{label(b)}</span> are tied for {pos.u}</>
         ) : (
-          <><span style={{ color: colorFor(a, 0) }}>{a.name}</span> is {pos.u}</>
+          <><span style={{ color: colorFor(a, 0) }}>{label(a)}</span> is {pos.u}</>
         )}
       </p>
       {!tie && <p className="verdict-detail">{detail}</p>}
@@ -60,9 +62,15 @@ export function Verdict({ rows, f, colorFor }) {
 }
 
 // Top schools (or conferences) for one position, every stat as a column. Tapping a column header ranks by it;
-// tapping a row opens that school in Compare.
+// tapping a row opens that school's page (or Compare, for conferences and the few schools without a page).
 export default function Leaderboard({ rows, f, colorFor, onPick, set }) {
   const byConf = f.group === 'conference';
+  const pageOf = useSchoolPage();
+  const open = (name) => {
+    const href = byConf ? null : pageOf(name);
+    if (href) window.location.assign(href);
+    else onPick(name);
+  };
   const pos = leaderPos(f.pos);
   const cols = [...LEADER_COLUMNS[f.pos], 'players'];
   const max = Math.max(...rows.map((r) => r[f.stat] ?? 0), 0) || 1;
@@ -73,7 +81,7 @@ export default function Leaderboard({ rows, f, colorFor, onPick, set }) {
     <section className="table-section" aria-label="Rankings">
       <div className="table-head">
         <h2>Top {Math.min(TOP_N, rows.length)} {byConf ? 'conferences' : 'schools'}</h2>
-        <span className="hint">Select a column to rank by it, or a {byConf ? 'conference' : 'school'} to compare it</span>
+        <span className="hint">Select a column to rank by it, or a {byConf ? 'conference to compare it' : 'school to open its page'}</span>
       </div>
       {rows[0][f.stat] == null && (
         <p className="games-note">{statName(f)} aren&apos;t available for this season. Select another column to rank by.</p>
@@ -101,12 +109,14 @@ export default function Leaderboard({ rows, f, colorFor, onPick, set }) {
             {rows.map((r, i) => {
               const color = colorFor(r, i);
               return (
-                <tr key={r.name} className="lb-row" onClick={() => onPick(r.name)} data-track="leader_row">
+                <tr key={r.name} className="lb-row" onClick={() => open(r.name)} data-track="leader_row">
                   <td className="lb-rank">{i + 1}</td>
                   <th scope="row" className="has-school" style={{ '--sc': color }}>
-                    <button type="button" className="lb-name" onClick={(e) => { e.stopPropagation(); onPick(r.name); }}>
-                      {r.name}
-                    </button>
+                    {!byConf && pageOf(r.name) ? <SchoolLink name={r.name} className="lb-name" /> : (
+                      <button type="button" className="lb-name" onClick={(e) => { e.stopPropagation(); onPick(r.name); }}>
+                        {r.name}
+                      </button>
+                    )}
                     {!byConf && <small>{r.conference}</small>}
                   </th>
                   <td className="lb-bar" aria-hidden="true">
@@ -120,7 +130,7 @@ export default function Leaderboard({ rows, f, colorFor, onPick, set }) {
                     {r.top_player}
                     <small>
                       {fmt(r.top_value, f.stat === 'fantasy' || f.stat === 'players' ? 1 : columnDecimals(f.stat))}
-                      {byConf ? ` · ${r.top_school}` : ''}
+                      {byConf && <> · <SchoolLink name={r.top_school} /></>}
                     </small>
                   </td>
                 </tr>

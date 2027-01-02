@@ -144,7 +144,8 @@ a { color: var(--ink); }
   .brand { order: 1; flex: 1; font-size: 20px; }
   .brand { font-size: 19px; gap: 8px; }
   .coffee { order: 2; height: 36px; padding: 0 12px; gap: 6px; font-size: 13px; }
-  .nav { order: 3; width: 100%; gap: 18px; }
+  .nav { order: 3; width: 100%; gap: 8px 12px; justify-content: space-between; font-size: 14px; white-space: nowrap; }
+  .nav-long { display: none; }
   .lb-bar { display: none; }
   .more-toggle { display: inline-flex; align-items: center; }
   .filters .field.sel { max-width: none; }
@@ -313,3 +314,9 @@ a.lb-name:hover { text-decoration: underline; }
   .t.sp-t .sp-blank, .t.sp-t .sp-group th:not(:first-child) { display: none; }
   .t.sp-t .sp-group { background: #f8f1e1; }
 }
+
+/* A school's name, linked to its page */
+.school-link { color: inherit; text-decoration: underline; text-decoration-color: var(--field); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.school-link:hover { text-decoration-color: currentColor; }
+.chip .school-link, .verdict-head .school-link { text-decoration: none; }
+.chip .school-link:hover, .verdict-head .school-link:hover { text-decoration: underline; }

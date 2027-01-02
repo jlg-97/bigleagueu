@@ -92,8 +92,8 @@ def rows(con, sql):
 
 
 # --- Page parts ---------------------------------------------------------------------------------------------
-def header():
-    links = "".join(f'<a class="nav-link{" active" if l == "Position U" else ""}" href="{h}">{l}</a>' for l, h in NAV)
+def header(active="Position U"):
+    links = "".join(f'<a class="nav-link{" active" if l == active else ""}" href="{h}">{l}</a>' for l, h in NAV)
     return f"""<header class="site-header"><div class="wrap header-row">
   <a href="/" class="brand" aria-label="Big League U">{LOGO.format(s=30)}<span>Big League <span class="u">U</span></span></a>
   <nav aria-label="Main" class="nav">{links}</nav>

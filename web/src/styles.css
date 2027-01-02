@@ -275,10 +275,15 @@ a.pill { display: inline-flex; align-items: center; justify-content: center; tex
 /* School pages (/ohio-state and so on, built by scripts/build_school_pages.py) */
 .sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .sp-card { min-height: 0; }
-.t.sp-t thead th { padding: 12px 16px; font: 600 12px Inter, sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-.t.sp-t td:nth-child(4) { white-space: normal; min-width: 220px; line-height: 1.4; }
+.t.sp-t th, .t.sp-t td { padding-left: 12px; padding-right: 12px; }
+.sp-t td.num-col { font-variant-numeric: tabular-nums; }
 .sp-t th small { margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
-.t.sp-t .sp-group th { max-width: none; background: var(--head); font: 700 16px 'Space Grotesk', sans-serif; box-shadow: none; }
+/* each position group starts with its own column headers */
+.t.sp-t .sp-group th { background: #f8f1e1; box-shadow: none; font: 600 12px Inter, sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.t.sp-t .sp-group th:not(:first-child) { position: static; }
+.t.sp-t .sp-group th:first-child { font: 700 16px 'Space Grotesk', sans-serif; color: var(--ink); text-transform: none; letter-spacing: 0; }
+.t.sp-t .sp-group .sp-blank { background: #f8f1e1; }
+.t.sp-t tbody:not(:last-child) tr:last-child > * { border-bottom: 1px solid #f1e9d8; }
 .sp-group span { margin-left: 4px; color: var(--muted); font-weight: 500; }
 .sp-leaders h3 { margin: 0; font: 700 16px 'Space Grotesk', sans-serif; }
 .sp-leaders ol { margin: 0; padding: 0; list-style: none; font-size: 15px; }
@@ -291,18 +296,17 @@ a.pill { display: inline-flex; align-items: center; justify-content: center; tex
 @media (max-width: 640px) {
   .sp-grid:has(.sp-card) { grid-template-columns: 1fr 1fr; gap: 10px; }
   .sp-card { padding: 16px 12px 12px; }
-  /* each player becomes a small block, so the stats show without scrolling sideways */
+  /* each player becomes a small block with a label over every stat, so nothing needs sideways scrolling */
   .sp-t, .sp-t tbody { display: block; }
-  .sp-t thead { display: none; }
-  .sp-t tbody tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 12px; padding: 10px 14px 10px 16px; border-bottom: 1px solid #f1e9d8; }
+  .sp-t tbody tr { display: grid; grid-template-columns: 24px 48px repeat(5, minmax(0, 1fr)); gap: 4px 6px; padding: 10px 12px 10px 16px; border-bottom: 1px solid #f1e9d8; }
   .sp-t tbody tr:not(.sp-group) { box-shadow: inset 5px 0 0 var(--sc); }
-  .sp-t tbody tr:last-child { border-bottom: 0; }
-  .t.sp-t tbody th, .t.sp-t tbody td { position: static; max-width: none; padding: 0; border: 0; box-shadow: none; white-space: normal; font-size: 14px; }
-  .t.sp-t tbody th { background: none; font-size: 15px; }
-  .t.sp-t tbody td:nth-child(4) { order: 1; flex-basis: 100%; }
-  .t.sp-t tbody td:nth-child(5) { order: 2; font-size: 13px; }
-  .t.sp-t tbody td:nth-child(3) { order: 3; }
-  .t.sp-t tbody td:nth-child(3):not(.sp-none)::after { content: " fantasy pts"; font-weight: 500; font-size: 13px; }
-  .t.sp-t tbody td.sp-none { display: none; }
-  .t.sp-t .sp-group { background: var(--head); }
+  .t.sp-t tbody tr > * { position: static; max-width: none; padding: 0; border: 0 !important; box-shadow: none; white-space: normal; font-size: 14px; }
+  .t.sp-t tbody th { grid-column: 1 / -1; background: none; font-size: 15px; }
+  .t.sp-t .sp-team, .t.sp-t .sp-draft { grid-row: 2; font-size: 13px; white-space: nowrap; }
+  .t.sp-t .sp-team { grid-column: 1 / 5; }
+  .t.sp-t .sp-draft { grid-column: 5 / -1; text-align: right; }
+  .t.sp-t td.num-col { grid-row: 3; align-self: end; text-align: left; }
+  .t.sp-t td.num-col::before { content: attr(data-l); display: block; font-size: 11px; line-height: 1.2; font-weight: 500; color: var(--muted); }
+  .t.sp-t .sp-blank, .t.sp-t .sp-group th:not(:first-child) { display: none; }
+  .t.sp-t .sp-group { background: #f8f1e1; }
 }

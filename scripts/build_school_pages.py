@@ -20,18 +20,21 @@ import duckdb
 
 from build_seo_pages import PING, SITE, e, footer, header, node_json, num, rows, school_color
 
-# position group -> heading, singular, the stats shown for the season (column, short label, decimals)
+# position group -> heading and the stat columns it shows (fct_player_season column, header, decimals).
+# Same headers as the site's own tables. Every group has five, so the columns line up down the page.
+REC = [("targets", "Tgt", 0), ("receptions", "Rec", 0), ("receiving_yards", "Rec Yds", 0), ("rec_ypg", "Yds/G", 1), ("receiving_tds", "Rec TD", 0)]
 GROUPS = {
-    "QB": ("Quarterbacks", [("passing_yards", "pass yds", 0), ("passing_tds", "pass TD", 0), ("interceptions_thrown", "INT", 0), ("rushing_yards", "rush yds", 0)]),
-    "RB": ("Running backs", [("rushing_yards", "rush yds", 0), ("rushing_tds", "rush TD", 0), ("receptions", "rec", 0), ("receiving_yards", "rec yds", 0)]),
-    "WR": ("Wide receivers", [("receptions", "rec", 0), ("receiving_yards", "yds", 0), ("receiving_tds", "TD", 0)]),
-    "TE": ("Tight ends", [("receptions", "rec", 0), ("receiving_yards", "yds", 0), ("receiving_tds", "TD", 0)]),
+    "QB": ("Quarterbacks", [("passing_yards", "Pass Yds", 0), ("passing_tds", "Pass TD", 0), ("interceptions_thrown", "INT", 0), ("rushing_yards", "Rush Yds", 0), ("rushing_tds", "Rush TD", 0)]),
+    "RB": ("Running backs", [("rushing_yards", "Rush Yds", 0), ("rushing_tds", "Rush TD", 0), ("receptions", "Rec", 0), ("receiving_yards", "Rec Yds", 0), ("receiving_tds", "Rec TD", 0)]),
+    "WR": ("Wide receivers", REC),
+    "TE": ("Tight ends", REC),
     "OL": ("Offensive line", []),
-    "DL": ("Defensive line", [("total_tackles", "tackles", 0), ("sacks", "sacks", 1), ("tackles_for_loss", "TFL", 0)]),
-    "LB": ("Linebackers", [("total_tackles", "tackles", 0), ("sacks", "sacks", 1), ("interceptions", "INT", 0)]),
-    "DB": ("Defensive backs", [("total_tackles", "tackles", 0), ("interceptions", "INT", 0), ("passes_defended", "PD", 0)]),
+    "DL": ("Defensive line", [("total_tackles", "Tkl", 0), ("tackles_for_loss", "TFL", 0), ("sacks", "Sacks", 1), ("qb_hits", "QB Hits", 0), ("forced_fumbles", "FF", 0)]),
+    "LB": ("Linebackers", [("total_tackles", "Tkl", 0), ("tackles_for_loss", "TFL", 0), ("sacks", "Sacks", 1), ("interceptions", "INT", 0), ("passes_defended", "PD", 0)]),
+    "DB": ("Defensive backs", [("total_tackles", "Tkl", 0), ("tackles_for_loss", "TFL", 0), ("interceptions", "INT", 0), ("passes_defended", "PD", 0), ("forced_fumbles", "FF", 0)]),
     "SPEC": ("Special teams", []),
 }
+STAT_COLS = 5
 CAREER = [
     ("Passing yards", "sum(passing_yards)", 0), ("Rushing yards", "sum(rushing_yards)", 0),
     ("Receiving yards", "sum(receiving_yards)", 0),
@@ -53,18 +56,6 @@ def and_list(items):
     return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
 
 
-def stat_line(p):
-    if p["games"] is None:
-        return "No games this season"
-    parts = []  # zeros are left out: "12 games", not "12 games · 0 rec · 0 yds"
-    for c, label, d in GROUPS[p["position_group"]][1]:
-        if p[c]:
-            shown = num(p[c], d).removesuffix(".0")
-            parts.append(f"{shown} {label.rstrip('s') if shown == '1' and label in ('tackles', 'sacks') else label}")
-    games = f"{num(p['games'])} {'game' if p['games'] == 1 else 'games'}"
-    return " · ".join([games, *parts])
-
-
 def draft(p):
     if p["draft_round"] is None or p["draft_pick"] is None:
         return "Undrafted"
@@ -76,7 +67,7 @@ def school_page(con, school, season, updated, css, built, teams):
     info = rows(con, f"select * from dim_schools where school = '{lit}'")[0]
     color = school_color(info)
     path, conf = slug(school), info["conference"]
-    cols = ["games", *dict.fromkeys(c for _, stats in GROUPS.values() for c, _, _ in stats)]
+    cols = ["games", *dict.fromkeys(c for _, stats in GROUPS.values() for c, _, _ in stats if c != "rec_ypg")]
     players = rows(con, f"""
         with s as (select player_id, {', '.join(f'sum({c}) as {c}' for c in cols)},
                      {built['points']['O']}::DOUBLE as off_pts, {built['points']['D']}::DOUBLE as def_pts
@@ -86,6 +77,8 @@ def school_page(con, school, season, updated, css, built, teams):
                when position_group in ('DL', 'LB', 'DB') then def_pts end as fantasy
         from dim_players p left join s using (player_id)
         where p.is_active and p.college = '{lit}' order by p.player_name""")
+    for p in players:
+        p["rec_ypg"] = p["receiving_yards"] / p["games"] if p["games"] and p["receiving_yards"] is not None else None
     n = len(players)
     by_count = rows(con, f"""
         with c as (select college, count(*) as n from dim_players
@@ -126,10 +119,25 @@ def school_page(con, school, season, updated, css, built, teams):
         if not group:
             continue
         group.sort(key=lambda p: (-p["fantasy"] if p["fantasy"] is not None else 9999, -(p["games"] or 0), p["player_name"]))
-        sections += f'\n      <tr class="sp-group"><th scope="colgroup" colspan="5">{e(label)} <span>{len(group)}</span></th></tr>'
-        sections += "".join(f"""
+        stats = GROUPS[g][1]
+        scored = g not in ("OL", "SPEC")
+        pts = "PPR pts" if g in ("RB", "WR", "TE") else "Fantasy pts"
+        # Groups without stats get one blank cell in place of the points and stat columns.
+        blank = f'<td class="sp-blank" colspan="{STAT_COLS + 1}"></td>'
+        heads = ["GP", pts, *(h for _, h, _ in stats)] if scored else ["GP"]
+        sections += f'''
+      <tbody><tr class="sp-group"><th scope="col">{e(label)} <span>{len(group)}</span></th><th scope="col">NFL team</th>{
+            "".join(f'<th scope="col" class="num-col">{e(h)}</th>' for h in heads)}{"" if scored else blank}<th scope="col">Drafted</th></tr>'''
+        for p in group:
+            cells = [("GP", num(p["games"]), "")]
+            if scored:
+                cells.append((pts, num(p["fantasy"], 1), " lb-value"))
+                cells += [(h, num(p[c], d), "") for c, h, d in stats]
+            sections += f'''
       <tr style="--sc:{color}"><th scope="row" class="has-school">{e(p['player_name'])}<small>{e(p['position'])}</small></th>
-        <td>{e(teams.get(p['latest_team'], p['latest_team'] or '–'))}</td><td class="num-col lb-value{' sp-none' if p['fantasy'] is None else ''}">{num(p['fantasy'], 1)}</td><td>{e(stat_line(p))}</td><td class="muted-cell">{e(draft(p))}</td></tr>""" for p in group)
+        <td class="sp-team">{e(teams.get(p['latest_team'], p['latest_team'] or '–'))}</td>{
+            "".join(f'<td class="num-col{k}" data-l="{e(h)}">{v}</td>' for h, v, k in cells)}{"" if scored else blank}<td class="muted-cell sp-draft">{e(draft(p))}</td></tr>'''
+        sections += "\n      </tbody>"
 
     leaders, dagger = "", False
     tops = {}
@@ -216,11 +224,9 @@ def school_page(con, school, season, updated, css, built, teams):
   <section class="table-section" aria-labelledby="active">
     <div class="table-head"><h2 id="active">Every active {e(school)} player</h2><span class="hint">{n} players · {season} regular season</span></div>
     <div class="table-scroll"><table class="t sp-t">
-      <thead><tr><th scope="col">Player</th><th scope="col">NFL team</th><th scope="col" class="num-col">Fantasy pts</th><th scope="col">{season} stats</th><th scope="col">Drafted</th></tr></thead>
-      <tbody>{sections}
-      </tbody>
+      {sections}
     </table></div>
-    <p class="footnote">Fantasy points use common scoring: PPR on offense, IDP on defense. Linemen on offense and special teams don't score. Players count for the last college they played for. Team is each player's most recent one. Players who haven't appeared in an NFL game yet aren't listed.</p>
+    <p class="footnote">Fantasy points use common scoring: PPR on offense, IDP on defense. Offensive linemen and special teams don't score. Players count for the last college they played for. Team is each player's most recent one. Players who haven't appeared in an NFL game yet aren't listed.</p>
   </section>
   <section class="table-section" aria-labelledby="career">
     <div class="table-head"><h2 id="career">NFL career leaders from {e(school)}</h2><span class="hint">Regular season</span></div>

@@ -15,6 +15,7 @@
 - **Careers back to 1983:** nflverse stats start in 1999, so earlier regular seasons are added from Wikipedia, but only for players whose numbers pass three accuracy checks.
 - **Regular season by default:** career totals match official numbers, with full season and playoffs one click away.
 - **Search pages:** plain-HTML pages at /qbu, /rbu, /wru, /teu, /dlu, /lbu and /dbu, rebuilt on every deploy by `scripts/build_seo_pages.py` with the same rankings as Position U, so search engines can read them. The build also writes the sitemap and a text summary into the home page.
+- **School pages:** one per school with at least 5 active NFL players or a top 25 rank at any position (/ohio-state), listed at /schools and built by `scripts/build_school_pages.py`.
 - **Shareable links:** every filter lives in the URL, so a comparison can be texted as a link.
 - **Fresh on game days:** checks for new stats every 30 minutes during NFL game windows and nightly otherwise.
 

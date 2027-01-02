@@ -66,6 +66,7 @@ export default function App() {
   const [result, setResult] = useState({ page: null, rows: [], f: null }); // rows tagged with the page and filters that asked for them
   const [homeRows, setHomeRows] = useState(null);
   const [homeSeason, setHomeSeason] = useState(null);
+  const [schoolPages, setSchoolPages] = useState({}); // school -> its page (/ohio-state), for schools that have one
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(null);
   const [slow, setSlow] = useState(false); // first load taking long: offer a reload
@@ -107,6 +108,7 @@ export default function App() {
         if (!j?.rows?.length) return null;
         setHomeRows(j.rows);
         setHomeSeason(j.season);
+        setSchoolPages(j.pages ?? {});
         return j;
       }).catch(() => null);
     (async () => {
@@ -302,7 +304,7 @@ export default function App() {
         ) : route === 'home' ? (
           <>
             {loadProblems}
-            <Home rows={homeRows} season={homeSeason} lookups={lookups} onPickSchool={pickSchool} />
+            <Home rows={homeRows} season={homeSeason} lookups={lookups} pages={schoolPages} onPickSchool={pickSchool} />
           </>
         ) : (
           <>

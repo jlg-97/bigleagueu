@@ -1,7 +1,7 @@
 """Monday report: last week's visits and usage, from CloudFront's access logs, emailed through SES.
 
 Two sources in the same logs:
-  * Page loads: every GET of the site's page or a Position U page (/wru). Content blockers can't stop these, so they are the floor.
+  * Page loads: every GET of the site's page or a search page (/wru, /ohio-state). Content blockers can't stop these, so they are the floor.
   * Pings to /api/p (see web/src/lib/ping.js): tabs viewed, features used, seconds on each tab. No cookies or IDs.
 Visitors per day: an IP address and browser are hashed with a random salt made fresh for each run and never stored,
 so the codes can't be reversed or matched across reports.
@@ -29,11 +29,12 @@ PAGES = ["home", "stats", "compare", "u", "about", "terms", "privacy"]
 PAGE_NAMES = {"home": "Home", "stats": "Stats", "compare": "Compare", "u": "Position U", "leaders": "Leaderboard (old)",
               "qbu": "QBU page", "rbu": "RBU page", "wru": "WRU page", "teu": "TEU page",
               "dlu": "DLU page", "lbu": "LBU page", "dbu": "DBU page",
-              "about": "About / FAQ",
+              "schools": "All schools page", "about": "About / FAQ",
               "terms": "Terms", "privacy": "Privacy"}
 
-# Every address that is a page. The Position U pages (/wru) are where most Google visitors land.
-PAGE_STEMS = {"/", "/index.html"} | {f"/{u}" for u in ("qbu", "rbu", "wru", "teu", "dlu", "lbu", "dbu")}
+# Every address that is a page: the site itself, or one word (/wru, /ohio-state). Files have a dot, folders a second
+# slash, and an address that doesn't exist is logged as a 404, so none of those count.
+PAGE_STEM = re.compile(r"^/(index\.html|[a-z0-9-]+/?)?$", re.I)
 
 s3 = boto3.client("s3")
 
@@ -97,7 +98,7 @@ def summarize(rows, own_host, salt):
             elif t == "click" and q.get("k"):
                 out["clicks"][q["k"]] += 1
             continue
-        if method == "GET" and stem in PAGE_STEMS and status in ("200", "304"):
+        if method == "GET" and PAGE_STEM.match(stem) and status in ("200", "304"):
             out["loads"] += 1
             out["loads_by_day"][day] += 1
             who = hashlib.sha256(f"{salt}|{r.get('c-ip')}|{ua}".encode()).hexdigest()
@@ -108,7 +109,7 @@ def summarize(rows, own_host, salt):
             host = (host or "").removeprefix("www.")
             if host != own_host:  # arrived from outside, not from another page here
                 out["referrers"][host or "(direct or app)"] += 1
-                out["landings"]["Home page or app" if stem in ("/", "/index.html") else stem] += 1
+                out["landings"]["Home page or app" if stem in ("/", "/index.html") else stem.lower().rstrip("/")] += 1
             out["devices"]["Phone or tablet" if re.search(r"Mobi|Android|iPhone|iPad", ua) else "Computer"] += 1
     return out
 
@@ -144,14 +145,16 @@ def build_email(week_start, cur, prev, site):
 
     days = [week_start + timedelta(days=i) for i in range(7)]
     by_day = [(f"{d:%a %b %-d}", f"{len(cur['visitors_by_day'][d]):,}", f"{cur['loads_by_day'][d]:,}") for d in days]
-    tabs = []
+    tabs, schools = [], [(f"/{p}", f"{v:,}") for p, v in cur["views"].most_common() if p not in PAGE_NAMES][:15]
     for p in sorted(set(cur["views"]) | set(cur["times"]), key=lambda p: -cur["views"][p]):
+        if p not in PAGE_NAMES:  # school pages get their own table
+            continue
         t = cur["times"].get(p, [])
         tabs.append((PAGE_NAMES.get(p, p), f"{cur['views'][p]:,}",
                      fmt_secs(statistics.median(t)) if t else "-", fmt_secs(statistics.mean(t)) if t else "-"))
     clicks = [(k, f"{v:,}") for k, v in cur["clicks"].most_common(20)]
     refs = [(k, f"{v:,}") for k, v in cur["referrers"].most_common(10)]
-    lands = [(k, f"{v:,}") for k, v in cur["landings"].most_common()]
+    lands = [(k, f"{v:,}") for k, v in cur["landings"].most_common(25)]
     devices = [(k, f"{v:,}") for k, v in cur["devices"].most_common()]
 
     summary = (
@@ -167,6 +170,7 @@ def build_email(week_start, cur, prev, site):
         + table("By day", ["Day", "Visitors", "Visits"], by_day)
         + table("Tabs", ["Tab", "Views", "Median time", "Average time"], tabs,
                 "Time counts only while the tab is on screen; visits under 2 seconds are skipped.")
+        + table("Top school pages", ["Page", "Views"], schools)
         + table("What people used", ["Feature", "Uses"], clicks,
                 "filter:x = a filter changed (once per tab view), sort:x = a column sorted, out:x = a link to another "
                 "site, teams = a Teams breakdown opened, leader_row = a Position U row opened in Compare, u_card:X = a home page card opened.")

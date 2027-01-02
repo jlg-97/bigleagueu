@@ -6,6 +6,7 @@ sources:
       external_location: "read_parquet('../data/raw/nflverse/{name}.parquet')"
     tables:
       - name: players
+      - name: rosters
       - name: player_stats
       - name: draft_picks
       - name: snap_counts

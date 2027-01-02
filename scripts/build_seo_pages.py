@@ -6,6 +6,9 @@ also writes sitemap.xml, puts a short text summary into the home page for search
 replaces it as soon as it loads), and saves the home page's "Position U right now" cards to data/home.json,
 so the cards show up before the in-browser database has finished loading.
 
+build_school_pages.py runs next and adds the school pages (/ohio-state). This script decides which schools get one,
+so its links, the sitemap and home.json agree with them.
+
 Run after `npm run build`, from the repo root:
     python scripts/build_seo_pages.py --data data/site --dist web/dist
 """
@@ -14,6 +17,7 @@ import html
 import json
 import re
 import subprocess
+import unicodedata
 from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
 from zoneinfo import ZoneInfo
@@ -91,9 +95,37 @@ def rows(con, sql):
     return [dict(zip(cols, row)) for row in r.fetchall()]
 
 
+# --- Which schools get a page -------------------------------------------------------------------------------
+MIN_ACTIVE = 5   # a school needs this many active players...
+TOP_PLACE = 25   # ...or a place this high at any position (the rankings show 25)
+# Addresses already in use (see infra/domain.tf), which no school may take.
+RESERVED = {"schools", "stats", "compare", "u", "position-u", "leaders", "leaderboard", "about", "faq", "terms", "privacy",
+            "assets", "data", "api", "404", "qbu", "rbu", "wru", "teu", "dlu", "lbu", "dbu"}
+
+
+def slug(school):
+    s = unicodedata.normalize("NFKD", school).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", re.sub(r"[&'.]", "", s)).strip("-")
+
+
+def school_paths(con, cards):
+    """{school: address} for every school that gets a page. cards: the home query's rows (every school and position)."""
+    ranked = {r["school"] for r in cards if r["total"] > 0 and r["place"] <= TOP_PLACE}
+    paths = {}
+    for r in rows(con, """select s.school, count(*) filter (where p.is_active) as active
+                          from dim_schools s join dim_players p on p.college = s.school
+                          where s.school <> 'Unknown' group by 1 order by 1"""):
+        if r["active"] >= MIN_ACTIVE or r["school"] in ranked:
+            path = slug(r["school"])
+            if not path or path in RESERVED or path in paths.values():
+                raise SystemExit(f"Two pages would share the address /{path} ({r['school']})")
+            paths[r["school"]] = path
+    return paths
+
+
 # --- Page parts ---------------------------------------------------------------------------------------------
-def header():
-    links = "".join(f'<a class="nav-link{" active" if l == "Position U" else ""}" href="{h}">{l}</a>' for l, h in NAV)
+def header(active="Position U"):
+    links = "".join(f'<a class="nav-link{" active" if l == active else ""}" href="{h}">{l}</a>' for l, h in NAV)
     return f"""<header class="site-header"><div class="wrap header-row">
   <a href="/" class="brand" aria-label="Big League U">{LOGO.format(s=30)}<span>Big League <span class="u">U</span></span></a>
   <nav aria-label="Main" class="nav">{links}</nav>
@@ -109,7 +141,7 @@ def footer(updated):
     <a href="https://en.wikipedia.org">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
     <a href="/#/about">Full sources</a>. Not affiliated with or endorsed by the NFL, its teams, the NCAA or any college.
     Team and school names and colors are used only to identify them. Stats may lag official sources.</p>
-    <p class="footer-legal-links"><a href="/#/terms">Terms of Use</a> · <a href="/#/privacy">Privacy</a> ·
+    <p class="footer-legal-links"><a href="/schools">All schools</a> · <a href="/#/terms">Terms of Use</a> · <a href="/#/privacy">Privacy</a> ·
     <a href="mailto:contact@bigleagueu.com">contact@bigleagueu.com</a></p>
     <p>Data as of {e(updated)} · © {datetime.now().year} Big League U</p>
   </div>
@@ -124,7 +156,7 @@ if(!(navigator.sendBeacon&&navigator.sendBeacon(u)))fetch(u,{method:'POST',keepa
 </script>"""
 
 
-def position_page(pos, ranked, all_pos, season, updated, css, colors):
+def position_page(pos, ranked, all_pos, season, updated, css, colors, paths):
     u, noun, label = pos["u"], pos["noun"], pos["label"]
     slug = u.lower()
     a, b = ranked[0], ranked[1] if len(ranked) > 1 else None
@@ -157,12 +189,16 @@ def position_page(pos, ranked, all_pos, season, updated, css, colors):
     ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in faq]}
 
+    def school_name(r):
+        name, path = e(r["name"]), paths.get(r["name"])
+        return f'<a class="lb-name" href="/{path}">{name}</a>' if path else f'<span class="lb-name">{name}</span>'
+
     peak = max(r["fantasy"] for r in ranked) or 1
     cols = pos["columns"]
     body_rows = "".join(f"""
       <tr>
         <td class="lb-rank">{i}</td>
-        <th scope="row" class="has-school" style="--sc:{color(r)}"><span class="lb-name">{e(r['name'])}</span><small>{e(r['conference'] or '')}</small></th>
+        <th scope="row" class="has-school" style="--sc:{color(r)}">{school_name(r)}<small>{e(r['conference'] or '')}</small></th>
         <td class="lb-bar" aria-hidden="true"><div style="width:{max(0, r['fantasy'] / peak) * 100:.1f}%;background:{color(r)}"></div></td>
         {''.join(f'<td class="num-col {"lb-value" if c["key"] == "fantasy" else "muted-cell"}">{num(r[c["key"]], c["decimals"])}</td>' for c in cols)}
         <td class="lb-top">{e(r['top_player'])}<small>{num(r['top_value'], 1)}</small></td>
@@ -241,7 +277,7 @@ def home_summary(winners, season):
         for p, r in winners)
     return (f'<main class="wrap main seo-summary"><h1>Which college really produces NFL talent?</h1>'
             f'<p>NFL players, traced back to their colleges. Rank and compare schools by position, team and season.</p>'
-            f'<h2>Position U right now</h2><ul>{items}</ul></main>')
+            f'<h2>Position U right now</h2><ul>{items}</ul><p><a href="/schools">NFL players by college</a></p></main>')
 
 
 def main():
@@ -270,6 +306,9 @@ def main():
     positions = built["positions"]
     colors = {r["school"]: school_color(r) for r in rows(con, "select school, color, alt_color from dim_schools")}
 
+    cards = rows(con, built["home"])
+    paths = school_paths(con, cards)
+
     winners = []
     for pos in positions:
         ranked = rows(con, pos["sql"])
@@ -278,18 +317,17 @@ def main():
             continue
         out = dist / pos["u"].lower() / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(position_page(pos, ranked, positions, season, updated, css, colors))
+        out.write_text(position_page(pos, ranked, positions, season, updated, css, colors, paths))
         winners.append((pos, ranked[0]))
         print(f"{pos['u']}: {ranked[0]['name']} ({ranked[0]['fantasy']:,.0f}) -> {out}")
 
     # The home page's cards, worked out by the site's own query, so the page can show them right away.
     # Same data and code as the live site; it's rebuilt and uploaded with the data on every deploy.
-    cards = rows(con, built["home"])
     for r in cards:
         r["color"] = colors.get(r["school"], "#1d3557")
     (dist / "data").mkdir(parents=True, exist_ok=True)
     (dist / "data" / "home.json").write_text(json.dumps(
-        {"data_as_of": meta["data_as_of"], "season": season, "rows": cards}, default=float))
+        {"data_as_of": meta["data_as_of"], "season": season, "rows": cards, "pages": paths}, default=float))
     print(f"Wrote home page cards ({len(cards)} rows) -> {dist / 'data' / 'home.json'}")
 
     # Home page text for search engines, inside the element the app takes over.
@@ -299,6 +337,7 @@ def main():
 
     lastmod = stamp.date().isoformat()
     urls = [f"{SITE}/"] + [f"{SITE}/{p['u'].lower()}" for p, _ in winners]
+    urls += [f"{SITE}/schools"] + [f"{SITE}/{p}" for p in paths.values()]
     (dist / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{u}</loc><lastmod>{lastmod}</lastmod><changefreq>daily</changefreq></url>\n" for u in urls)

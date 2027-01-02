@@ -292,6 +292,9 @@ a.pill { display: inline-flex; align-items: center; justify-content: center; tex
 .sp-leaders b { font-variant-numeric: tabular-nums; }
 .sp-clubs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
 .sp-clubs li { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+a.lb-name { text-decoration: none; }
+a.lb-name:hover { text-decoration: underline; }
+.sp-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .sp-clubs b { margin-left: 4px; }
 @media (max-width: 640px) {
   .sp-grid:has(.sp-card) { grid-template-columns: 1fr 1fr; gap: 10px; }

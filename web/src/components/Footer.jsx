@@ -18,6 +18,7 @@ export default function Footer({ meta }) {
           <a href="#/stats">Stats</a>
           <a href="#/compare">Compare</a>
           <a href="#/u">Position U</a>
+          <a href="/schools" data-track="schools">All schools</a>
           <a href="#/about">About / FAQ</a>
           <a className="footer-coffee" href={KOFI_URL} target="_blank" rel="noopener noreferrer">
             <CoffeeIcon size={16} /> Buy me a coffee

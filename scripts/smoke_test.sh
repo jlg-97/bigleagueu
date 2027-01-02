@@ -17,6 +17,8 @@ for attempt in $(seq 1 10); do
   # fail when grep stops reading early, which pipefail then counts as a broken page.
   wru=$(curl -fsS --max-time 20 "$URL/wru/index.html") || wru=""
   case "$wru" in *"is WRU"*) ;; *) echo "  /wru didn't load or has no verdict"; ok=0 ;; esac
+  school=$(curl -fsS --max-time 20 "$URL/ohio-state/index.html") || school=""
+  case "$school" in *"Ohio State players in the NFL"*) ;; *) echo "  The Ohio State page didn't load"; ok=0 ;; esac
   if [ "$ok" = 1 ]; then echo "Smoke test passed: page, scripts ($scripts), data and search pages load."; exit 0; fi
   echo "Attempt $attempt: not ready yet, retrying in 30s"
   sleep 30

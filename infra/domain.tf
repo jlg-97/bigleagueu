@@ -68,8 +68,9 @@ resource "aws_cloudfront_function" "www_redirect" {
       '/stats': 'stats', '/compare': 'compare', '/u': 'u', '/position-u': 'u', '/leaders': 'u', '/leaderboard': 'u',
       '/about': 'about', '/faq': 'about', '/terms': 'terms', '/privacy': 'privacy'
     };
-    // Plain-HTML pages for search engines (scripts/build_seo_pages.py), each stored as <name>/index.html.
-    var PAGES = { '/qbu': 1, '/rbu': 1, '/wru': 1, '/teu': 1, '/dlu': 1, '/lbu': 1, '/dbu': 1 };
+    // Any other one-word address (/wru, /ohio-state, /schools) is a plain-HTML page for search engines, stored as
+    // <name>/index.html (scripts/build_seo_pages.py and build_school_pages.py). One that doesn't exist gets the 404 page.
+    var PAGE = /^\/[a-z0-9-]+$/;
 
     function handler(event) {
       var host = event.request.headers.host.value;
@@ -81,10 +82,6 @@ resource "aws_cloudfront_function" "www_redirect" {
         };
       }
       var path = event.request.uri.toLowerCase().replace(/\/+$/, '');
-      if (PAGES[path]) {
-        event.request.uri = path + '/index.html';
-        return event.request;
-      }
       if (ROUTES[path]) {
         return {
           statusCode: 302,
@@ -92,6 +89,7 @@ resource "aws_cloudfront_function" "www_redirect" {
           headers: { location: { value: 'https://${var.domain_name}/#/' + ROUTES[path] } }
         };
       }
+      if (PAGE.test(path)) event.request.uri = path + '/index.html';
       return event.request;
     }
   JS

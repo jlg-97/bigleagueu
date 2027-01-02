@@ -22,7 +22,7 @@ function standing(rows, school) {
 }
 
 // The front door (logo or bare bigleagueu.com): a school search and this season's top 3 at every position.
-export default function Home({ rows, season, lookups, onPickSchool }) {
+export default function Home({ rows, season, lookups, pages = {}, onPickSchool }) {
   const [picked, setPicked] = useState(readPicked);
   const byPos = (v) => rows?.filter((r) => r.pos === v) ?? [];
   // Saved cards carry their own colors, so they look right before the school list has loaded.
@@ -84,6 +84,9 @@ export default function Home({ rows, season, lookups, onPickSchool }) {
             <button type="button" className="link-btn" onClick={() => onPickSchool({ kind: 'school', name: picked })}>
               See every {picked} player
             </button>
+            {pages[picked] && (
+              <>{' '}or <a className="link-btn" href={`/${pages[picked]}`} data-track="school_page">open the {picked} page</a></>
+            )}
           </p>
         )}
       </section>

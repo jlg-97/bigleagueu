@@ -32,9 +32,6 @@ GROUPS = {
     "DB": ("Defensive backs", [("total_tackles", "tackles", 0), ("interceptions", "INT", 0), ("passes_defended", "PD", 0)]),
     "SPEC": ("Special teams", []),
 }
-# What puts the best player of each group first.
-SORT = {"QB": "passing_yards", "RB": "rushing_yards", "WR": "receiving_yards", "TE": "receiving_yards",
-        "DL": "sacks", "LB": "total_tackles", "DB": "total_tackles"}
 CAREER = [
     ("Passing yards", "sum(passing_yards)", 0), ("Rushing yards", "sum(rushing_yards)", 0),
     ("Receiving yards", "sum(receiving_yards)", 0),
@@ -81,9 +78,13 @@ def school_page(con, school, season, updated, css, built, teams):
     path, conf = slug(school), info["conference"]
     cols = ["games", *dict.fromkeys(c for _, stats in GROUPS.values() for c, _, _ in stats)]
     players = rows(con, f"""
-        with s as (select player_id, {', '.join(f'sum({c}) as {c}' for c in cols)}
-                   from fct_player_season where season = {season} and season_type = 'REG' group by 1)
-        select p.*, s.* exclude (player_id) from dim_players p left join s using (player_id)
+        with s as (select player_id, {', '.join(f'sum({c}) as {c}' for c in cols)},
+                     {built['points']['O']}::DOUBLE as off_pts, {built['points']['D']}::DOUBLE as def_pts
+                   from fct_player_season f where season = {season} and season_type = 'REG' group by 1)
+        select p.*, s.* exclude (player_id),
+          case when position_group in ('QB', 'RB', 'WR', 'TE') then off_pts
+               when position_group in ('DL', 'LB', 'DB') then def_pts end as fantasy
+        from dim_players p left join s using (player_id)
         where p.is_active and p.college = '{lit}' order by p.player_name""")
     n = len(players)
     by_count = rows(con, f"""
@@ -124,11 +125,11 @@ def school_page(con, school, season, updated, css, built, teams):
         group = [p for p in players if p["position_group"] == g]
         if not group:
             continue
-        group.sort(key=lambda p: (-(p[SORT[g]] or 0) if g in SORT else 0, -(p["games"] or 0), p["player_name"]))
-        sections += f'\n      <tr class="sp-group"><th scope="colgroup" colspan="4">{e(label)} <span>{len(group)}</span></th></tr>'
+        group.sort(key=lambda p: (-p["fantasy"] if p["fantasy"] is not None else 9999, -(p["games"] or 0), p["player_name"]))
+        sections += f'\n      <tr class="sp-group"><th scope="colgroup" colspan="5">{e(label)} <span>{len(group)}</span></th></tr>'
         sections += "".join(f"""
       <tr style="--sc:{color}"><th scope="row" class="has-school">{e(p['player_name'])}<small>{e(p['position'])}</small></th>
-        <td>{e(teams.get(p['latest_team'], p['latest_team'] or '–'))}</td><td>{e(stat_line(p))}</td><td class="muted-cell">{e(draft(p))}</td></tr>""" for p in group)
+        <td>{e(teams.get(p['latest_team'], p['latest_team'] or '–'))}</td><td class="num-col lb-value{' sp-none' if p['fantasy'] is None else ''}">{num(p['fantasy'], 1)}</td><td>{e(stat_line(p))}</td><td class="muted-cell">{e(draft(p))}</td></tr>""" for p in group)
 
     leaders, dagger = "", False
     tops = {}
@@ -215,11 +216,11 @@ def school_page(con, school, season, updated, css, built, teams):
   <section class="table-section" aria-labelledby="active">
     <div class="table-head"><h2 id="active">Every active {e(school)} player</h2><span class="hint">{n} players · {season} regular season</span></div>
     <div class="table-scroll"><table class="t sp-t">
-      <thead><tr><th scope="col">Player</th><th scope="col">NFL team</th><th scope="col">{season} stats</th><th scope="col">Drafted</th></tr></thead>
+      <thead><tr><th scope="col">Player</th><th scope="col">NFL team</th><th scope="col" class="num-col">Fantasy pts</th><th scope="col">{season} stats</th><th scope="col">Drafted</th></tr></thead>
       <tbody>{sections}
       </tbody>
     </table></div>
-    <p class="footnote">Players count for the last college they played for. Team is each player's most recent one. Players who haven't appeared in an NFL game yet aren't listed.</p>
+    <p class="footnote">Fantasy points use common scoring: PPR on offense, IDP on defense. Linemen on offense and special teams don't score. Players count for the last college they played for. Team is each player's most recent one. Players who haven't appeared in an NFL game yet aren't listed.</p>
   </section>
   <section class="table-section" aria-labelledby="career">
     <div class="table-head"><h2 id="career">NFL career leaders from {e(school)}</h2><span class="hint">Regular season</span></div>

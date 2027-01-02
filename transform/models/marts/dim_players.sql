@@ -14,14 +14,17 @@ select
     coalesce(s.conference, 'Other')                as college_conference,
     s.color                                        as college_color,
     s.alt_color                                    as college_alt_color,
-    p.latest_team,
+    -- the players file lags for some practice squad and injured reserve players; the roster has their real team
+    case when p.last_season >= cs.season then p.latest_team
+         else coalesce(r.team, p.latest_team) end   as latest_team,
     t.conference                                   as nfl_conference,
     t.division                                     as nfl_division,
     p.rookie_season,
     p.last_season,
     -- With an NFL team at some point this season. ">=" because nflverse moves players to the next season in the
     -- spring, months before that season has any stats: "=" would empty every "active" list until September.
-    p.last_season >= cs.season                     as is_active,
+    -- The roster catches practice squad and injured reserve players whose last_season hasn't caught up.
+    p.last_season >= cs.season or r.player_id is not null as is_active,
     p.draft_year,
     p.draft_round,
     p.draft_pick,
@@ -32,10 +35,12 @@ select
          then coalesce(pp.pre1999_status, 'missing') end as pre1999_status
 from {{ ref('stg_players') }} p
 cross join current_season cs
+left join {{ ref('stg_current_rosters') }} r using (player_id)
 left join {{ ref('int_player_college') }} pc using (player_id)
 left join {{ ref('dim_schools') }} s on s.school = pc.school
 left join {{ ref('stg_draft_picks') }} d using (player_id)
-left join {{ ref('nfl_teams') }} t on t.team = p.latest_team
+left join {{ ref('nfl_teams') }} t
+    on t.team = case when p.last_season >= cs.season then p.latest_team else coalesce(r.team, p.latest_team) end
 left join {{ ref('pre1999_players') }} pp using (player_id)
 -- only players who have recorded at least one stat or been on the field for at least one play
 where p.player_id in (select player_id from {{ ref('stg_player_stats') }})

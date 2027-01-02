@@ -234,7 +234,7 @@ def school_page(con, school, season, updated, css, built, teams, cards, paths):
 <script type="application/ld+json">{json.dumps(ld).replace("</", "<\\/")}</script>
 </head>
 <body>
-{header(None)}
+{header("Schools")}
 <main class="wrap main">
   <div class="page-head"><div>
     <span class="lbl">{e(conf)}</span>
@@ -312,7 +312,7 @@ def index_page(con, season, updated, css, cards, paths, colors):
 <link rel="stylesheet" href="{css}">
 </head>
 <body>
-{header(None)}
+{header("Schools")}
 <main class="wrap main">
   <div class="page-head"><div>
     <span class="lbl">All schools</span>

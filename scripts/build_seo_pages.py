@@ -26,7 +26,7 @@ from pathlib import Path
 import duckdb
 
 SITE = "https://bigleagueu.com"
-NAV = [("Stats", "/#/stats"), ("Compare", "/#/compare"), ("Position U", "/#/u"), ("About / FAQ", "/#/about")]
+NAV = [("Stats", "/#/stats"), ("Compare", "/#/compare"), ("Position U", "/#/u"), ("Schools", "/schools"), ('About<span class="nav-long"> / FAQ</span>', "/#/about")]
 KOFI = "https://ko-fi.com/bigleagueu"
 LOGO = (
     '<svg width="{s}" height="{s}" viewBox="0 0 100 100" aria-hidden="true">'

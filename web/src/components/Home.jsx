@@ -3,6 +3,7 @@ import Picker from './Picker.jsx';
 import { fmt } from '../lib/stats.js';
 import { LEADER_POSITIONS, PPR_POSITIONS } from '../lib/leaders.js';
 import { schoolColor } from '../lib/colors.js';
+import SchoolLink, { useSchoolPage } from './SchoolLink.jsx';
 
 // The school picked in "Find your school" lives in the link (#/?s=Ohio+State), so it can be shared.
 const onHome = () => window.location.hash.replace(/^#\/?/, '').split('?')[0] === '';
@@ -22,7 +23,8 @@ function standing(rows, school) {
 }
 
 // The front door (logo or bare bigleagueu.com): a school search and this season's top 3 at every position.
-export default function Home({ rows, season, lookups, pages = {}, onPickSchool }) {
+export default function Home({ rows, season, lookups, onPickSchool }) {
+  const pageOf = useSchoolPage();
   const [picked, setPicked] = useState(readPicked);
   const byPos = (v) => rows?.filter((r) => r.pos === v) ?? [];
   // Saved cards carry their own colors, so they look right before the school list has loaded.
@@ -76,16 +78,16 @@ export default function Home({ rows, season, lookups, pages = {}, onPickSchool }
         {picked && rows && (
           <p className="picked-line">
             {podium.length
-              ? <>{picked} is top 3 at {podium.map((x, i) => (
+              ? <><SchoolLink name={picked} /> is top 3 at {podium.map((x, i) => (
                 <span key={x.p.v}>{i ? ', ' : ''}<strong>{x.p.u}</strong> ({ordinal(x.row.rk)})</span>
               ))}.</>
-              : <>{picked} isn&apos;t top 3 at any position this season. Its rank at each one is below.</>}
+              : <><SchoolLink name={picked} /> isn&apos;t top 3 at any position this season. Its rank at each one is below.</>}
             {' '}
             <button type="button" className="link-btn" onClick={() => onPickSchool({ kind: 'school', name: picked })}>
               See every {picked} player
             </button>
-            {pages[picked] && (
-              <>{' '}or <a className="link-btn" href={`/${pages[picked]}`} data-track="school_page">open the {picked} page</a></>
+            {pageOf(picked) && (
+              <>{' '}or <a className="link-btn" href={pageOf(picked)} data-track="school_page">open the {picked} page</a></>
             )}
           </p>
         )}
@@ -106,12 +108,12 @@ export default function Home({ rows, season, lookups, pages = {}, onPickSchool }
             const hl = (r) => (mine?.row && r && mine.row.school === r.school ? ' hl' : '');
             return (
               <div key={p.v} className="u-col">
-                {/* The heading opens the shareable page (bigleagueu.com/wru); the tiles open the interactive rankings. */}
+                {/* The heading opens the shareable page (bigleagueu.com/wru); a tile opens its school's page. */}
                 <a className="u-title" href={`/${p.u.toLowerCase()}`} data-track={`u_page:${p.v}`}>
                   <span className="u-abbr">{p.u}</span>
                   <span className="u-pos">{p.label}</span>
                 </a>
-                <a className={`u-card${hl(first)}`} href={href} data-track={`u_card:${p.v}`}
+                <a className={`u-card${hl(first)}`} href={(first && pageOf(first.school)) ?? href} data-track={`u_card:${p.v}`}
                   style={{ '--sc': first ? color(first.school) : 'var(--field)' }}>
                   {first ? (
                     <>
@@ -127,7 +129,7 @@ export default function Home({ rows, season, lookups, pages = {}, onPickSchool }
                   {[0, 1].map((i) => {
                     const r = rest[i];
                     return r ? (
-                      <a key={i} className={`u-sub${hl(r)}`} href={href} style={{ '--sc': color(r.school) }}
+                      <a key={i} className={`u-sub${hl(r)}`} href={pageOf(r.school) ?? href} style={{ '--sc': color(r.school) }}
                         title={`${i + 2}. ${r.school}: ${fmt(r.total)} ${pts}`}>
                         <span className="u-sub-name" style={{ color: color(r.school) }}>{i + 2}. {r.school}</span>
                         <span className="u-sub-pts">{fmt(r.total)} pts</span>
@@ -136,7 +138,7 @@ export default function Home({ rows, season, lookups, pages = {}, onPickSchool }
                   })}
                 </div>
                 {mine && !(mine.row && mine.row.rk <= 3) && (
-                  <a className="u-mine" href={href} style={{ '--sc': color(picked) }}>
+                  <a className="u-mine" href={pageOf(picked) ?? href} style={{ '--sc': color(picked) }}>
                     <span className="u-mine-name">{mine.tied ? 'T-' : ''}{mine.place}. {picked}</span>
                     <span className="u-mine-pts">
                       {fmt(mine.row?.total ?? 0)} pts
@@ -162,6 +164,10 @@ export default function Home({ rows, season, lookups, pages = {}, onPickSchool }
         <a className="home-link" href="#/compare">
           <strong>Compare<span className="arr" aria-hidden="true">→</span></strong>
           <span>Put up to four schools or conferences side by side.</span>
+        </a>
+        <a className="home-link" href="/schools" data-track="schools">
+          <strong>Schools<span className="arr" aria-hidden="true">→</span></strong>
+          <span>A page for each school: active NFL players, position ranks and career leaders.</span>
         </a>
       </section>
     </>

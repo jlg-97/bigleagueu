@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect } from 'react';
 import { STATS, fmt, dataNotes } from '../lib/stats.js';
+import SchoolLink from './SchoolLink.jsx';
 
 const PAGE = 100;
 const TEXT_COLS = [
@@ -112,7 +113,7 @@ export default function PlayerTable({ rows, view, colors, defaultSort, emptyText
                   )}
                 </th>
                 <td>{r.position}</td>
-                <td style={{ color: r.sel_idx >= 0 ? colors[r.sel_idx] : undefined, fontWeight: 600 }}>{r.college}</td>
+                <td style={{ color: r.sel_idx >= 0 ? colors[r.sel_idx] : undefined, fontWeight: 600 }}><SchoolLink name={r.college} /></td>
                 <TeamsCell teams={r.teams} open={openTeams === r.player_id}
                   onToggle={() => setOpenTeams(openTeams === r.player_id ? null : r.player_id)} />
                 {view.cols.map((k) => <td key={k} className="num-col">{fmt(r[k], STATS[k].decimals ?? 0)}</td>)}

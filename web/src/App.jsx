@@ -5,6 +5,7 @@ import Filters from './components/Filters.jsx';
 import Cards from './components/Cards.jsx';
 import PlayerTable from './components/PlayerTable.jsx';
 import About from './components/About.jsx';
+import { SchoolPages } from './components/SchoolLink.jsx';
 import Home from './components/Home.jsx';
 import { Terms, Privacy } from './components/Legal.jsx';
 import { pageView, filterChanged } from './lib/ping.js';
@@ -296,7 +297,7 @@ export default function App() {
   );
 
   return (
-    <>
+    <SchoolPages.Provider value={schoolPages}>
       <Header route={route} meta={meta} />
       <main className="wrap main">
         {DOC_PAGES.includes(route) ? (
@@ -304,7 +305,7 @@ export default function App() {
         ) : route === 'home' ? (
           <>
             {loadProblems}
-            <Home rows={homeRows} season={homeSeason} lookups={lookups} pages={schoolPages} onPickSchool={pickSchool} />
+            <Home rows={homeRows} season={homeSeason} lookups={lookups} onPickSchool={pickSchool} />
           </>
         ) : (
           <>
@@ -361,6 +362,6 @@ export default function App() {
         </footer>
       </main>
       <Footer meta={meta} />
-    </>
+    </SchoolPages.Provider>
   );
 }

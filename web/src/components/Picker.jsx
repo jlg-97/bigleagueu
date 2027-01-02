@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { MAX_SELECTIONS } from '../config.js';
 import { conferenceTerms } from '../lib/conferences.js';
+import SchoolLink from './SchoolLink.jsx';
 
 // Chips for the chosen schools / conferences, plus a search box that also matches other names
 // (typing "Berkeley" finds California, "Buckeyes" Ohio State, "B1G" the Big Ten).
@@ -65,7 +66,7 @@ export default function Picker({ selections, colors, schools, conferences, onCha
       <div className="chips">
         {selections.map((s, i) => (
           <span key={s.kind + s.name} className="chip" style={{ background: colors[i] }}>
-            {s.name}{s.kind === 'conference' ? ' (conf.)' : ''}
+            {s.kind === 'conference' ? `${s.name} (conf.)` : <SchoolLink name={s.name} />}
             <button type="button" aria-label={`Remove ${s.name}`} onClick={() => onChange(selections.filter((_, j) => j !== i))}>×</button>
           </span>
         ))}

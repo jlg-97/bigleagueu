@@ -1,4 +1,5 @@
 import { STATS, fmt } from '../lib/stats.js';
+import SchoolLink from './SchoolLink.jsx';
 
 const EXTRA = { pro_bowls: { card: 'Pro Bowls (career)' } };
 
@@ -30,7 +31,7 @@ export default function Cards({ rows, selections, colors, view, status }) {
             <span className="lbl">{c.label}</span>
             {selections.map((s, i) => (
               <div className="card-line" key={s.kind + s.name}>
-                <span className="card-name" style={{ color: colors[i] }}>{s.name}</span>
+                <span className="card-name" style={{ color: colors[i] }}>{s.kind === 'school' ? <SchoolLink name={s.name} /> : s.name}</span>
                 <span className={!tie && leaders[0] !== i ? 'num muted' : 'num'}>{fmt(c.values[i], c.decimals)}</span>
               </div>
             ))}

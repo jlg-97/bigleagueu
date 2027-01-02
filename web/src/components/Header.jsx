@@ -20,7 +20,8 @@ export default function Header({ route, meta }) {
           {link('stats', 'Stats')}
           {link('compare', 'Compare')}
           {link('u', 'Position U')}
-          {link('about', 'About / FAQ')}
+          <a href="/schools" className="nav-link" data-track="schools">Schools</a>
+          {link('about', <>About<span className="nav-long"> / FAQ</span></>)}
         </nav>
         <div className="header-right">
           <div className="freshness">
